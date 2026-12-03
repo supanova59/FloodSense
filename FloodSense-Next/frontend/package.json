@@ -8,14 +8,16 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "node --import tsx --test tests/*.test.ts"
+    "test": "node --import tsx --test tests/*.test.ts",
+    "data:build": "node scripts/kml-to-geojson.mjs"
   },
   "dependencies": {
     "leaflet": "^1.9.4",
     "lucide-react": "^0.468.0",
-    "next": "^15.5.0",
+    "next": "^15.5.29",
     "react": "^19.1.0",
-    "react-dom": "^19.1.0"
+    "react-dom": "^19.1.0",
+    "socket.io-client": "^4.8.4"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.5",
@@ -26,11 +28,15 @@
     "autoprefixer": "^10.4.20",
     "eslint": "^9.39.5",
     "globals": "^17.14.0",
-    "postcss": "^8.4.49",
+    "postcss": "^8.5.34",
     "prettier": "^3.9.10",
     "tailwindcss": "^3.4.17",
     "tsx": "^4.23.15",
     "typescript": "^5.9.0",
     "typescript-eslint": "^8.72.1"
+  },
+  "overrides": {
+    "ws": "^8.23.1",
+    "postcss": "^8.5.34"
   }
 }
