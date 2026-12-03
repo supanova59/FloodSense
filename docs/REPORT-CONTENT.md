@@ -1,6 +1,6 @@
 # FloodSense report content — Review 2 working version
 
-Prepared 3 December 2026. Copy the chapter text into the teacher's Word template. Replace red placeholders with your team's actual details and change them to black. Keep the supplied institutional certificate/declaration wording; do not invent faculty names, USNs, signatures or approvals. Update the contents page after inserting screenshots. The deployment and AI sections below intentionally retain pending status until live verification.
+Prepared 4 December 2026. Copy the chapter text into the teacher's Word template. Replace red placeholders with your team's actual details and change them to black. Keep the supplied institutional certificate/declaration wording; do not invent faculty names, USNs, signatures or approvals. Update the contents page after inserting screenshots. The deployment and AI sections below intentionally retain pending status until live verification.
 
 **Project title:** FloodSense: A Web-Based Urban Flood Awareness and Community Reporting System
 
@@ -44,13 +44,13 @@ Development requires a computer capable of running a code editor, a modern brows
 | Leaflet | Interactive maps and geographic reference layers |
 | Node.js 24 | Backend JavaScript runtime |
 | Express | HTTP routes, middleware, validation and error responses |
-| MongoDB Atlas | Intended hosted document database |
+| MongoDB Atlas | Hosted document database |
 | Mongoose | Schemas, validation, indexes and database access |
 | Socket.IO | Area-specific event notifications |
 | Git and GitHub | Version history, issues, branches and reviewed pull requests |
 | Netlify | Existing frontend hosting and deployment previews |
-| Render | Recommended backend hosting; configuration and live verification pending |
-| OpenWeather | Optional current weather integration; live key verification pending |
+| Render | Hosted Express and Socket.IO backend |
+| OpenWeather | Current weather integration; live response verified 4 December 2026 |
 | Google Gemini API | Optional AI-assisted report categorisation; live verification pending |
 
 Environment variables supply deployment-specific URLs and credentials. Secret variables are not included in frontend bundles or committed to the repository.
@@ -107,7 +107,7 @@ Insert actual screenshots with these captions:
 
 ## 6. Integration of AI
 
-**Current status: implemented integration code; API-key configuration and live provider/hosted verification pending. Update this section after those checks pass.**
+**Current status: integration code and API-key/model configuration are complete; a successful live AI suggestion and hosted accept/dismiss check remain pending.**
 
 FloodSense includes an optional AI-assisted categorisation workflow for written street observations. An authenticated user can request a category suggestion from Google Gemini through the backend. Only the description is sent for classification; the interface informs the user before the request and advises against including personal information. The backend requests structured JSON with a category from a fixed set: flooding, pothole, drain blockage, traffic stuck or unsure.
 
@@ -139,9 +139,9 @@ Insert actual screenshots: Figure 7.1, backend folder organisation; Figure 7.2, 
 
 The frontend is hosted on Netlify at https://floodsenseweb.netlify.app. GitHub stores the source code, issues and pull requests. Changes are developed on separate branches, reviewed and tested before release. Branch protection requires approval before merging to main, and preview deployments support review without replacing the production version.
 
-The current completion plan keeps Next.js on Netlify and deploys the Express/Socket.IO backend as a Render Node web service connected to MongoDB Atlas. The backend requires a database-specific account, an Atlas network allowlist for the hosting service's outbound ranges, and server-side environment variables. Netlify receives only the backend origin for HTTP requests and the public socket URL. MongoDB credentials and AI/weather keys remain on the backend.
+The deployed system runs Next.js on Netlify and the Express/Socket.IO backend on Render, connected to MongoDB Atlas. The backend requires a database-specific account, an Atlas network allowlist for the hosting service's outbound ranges, and server-side environment variables. Netlify receives only the backend origin for HTTP requests and the public socket URL. MongoDB credentials and AI/weather keys remain on the backend.
 
-**Current status:** the complete hosted backend, live API keys and final production release have not yet been verified. The protected release pull request is awaiting approval. Do not describe the deployment above as a completed end-to-end release until health checks, login, submission, moderation and persistence succeed through the published Netlify site.
+**Verified status (4 December 2026):** release pull requests are merged. The hosted backend connects to Atlas; five areas and twelve reference streets are available. Production neighbourhood loading and socket connection were verified. The registered owner account and its submitted pending report were confirmed in MongoDB, and administrator access was enabled. OpenWeather returned a live Bellandur response with its observation timestamp. Live Gemini suggestions and the full administrator moderation workflow remain to be verified.
 
 The selected free backend hosting option can sleep during inactivity and take time to restart. This is a demonstration availability limitation rather than a substitute for security controls. Before the review, the team should open the website, allow startup to finish and run the demonstrated workflow. Deployment evidence should include the actual published URL and successful checks, without exposing secret settings.
 
@@ -149,7 +149,7 @@ The selected free backend hosting option can sleep during inactivity and take ti
 
 FloodSense demonstrates how a responsive web interface, structured APIs, document storage and moderated community reporting can be combined for neighbourhood-level flood awareness. The implementation separates scenario data from observations, validates report inputs and retains the original exploration interface alongside the backend-driven neighbourhood view. Its main educational outcomes include full-stack integration, role-based workflows, geographic data handling and collaborative version control.
 
-The remaining release tasks are to verify the hosted backend and MongoDB connection, configure and test external API keys, obtain the required pull-request approval and capture final report evidence. Future development can include verified dataset provenance, email verification and password recovery, richer moderation audit records, sustained multi-instance event delivery, accessibility evaluation and measured usability testing. A future predictive model would require suitable historical rainfall and flood measurements, documented labels, an evaluation protocol and demonstrated performance; the current reference point files alone are not sufficient.
+The remaining release tasks are to verify live Gemini categorisation and administrator moderation, align backend deployment with the main branch, and capture final report evidence. Future development can include verified dataset provenance, email verification and password recovery, richer moderation audit records, sustained multi-instance event delivery, accessibility evaluation and measured usability testing. A future predictive model would require suitable historical rainfall and flood measurements, documented labels, an evaluation protocol and demonstrated performance; the current reference point files alone are not sufficient.
 
 ## 10. References
 
@@ -175,3 +175,4 @@ The remaining release tasks are to verify the hosted backend and MongoDB connect
 - Update Chapter 8 only after hosted acceptance checks pass.
 - Do not claim all screens are live, a trained flood predictor exists, data is officially verified, or the system is certified safe for navigation.
 - See HOSTED-COMPLETION.md for remaining deployment steps.
+
