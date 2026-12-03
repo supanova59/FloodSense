@@ -6,6 +6,7 @@ process.env.MONGOMS_DOWNLOAD_DIR =
   path.resolve(__dirname, "../../backend/node_modules/.cache/mongodb");
 process.env.DATA_MODE = "synthetic";
 process.env.OPENWEATHER_API_KEY = "";
+process.env.GEMINI_API_KEY = "";
 const { MongoMemoryServer } = require("mongodb-memory-server");
 const mongoose = require("mongoose");
 const { io: client } = require("socket.io-client");
@@ -59,6 +60,8 @@ test("authenticated reporting, moderation, area integrity and observation consis
   assert.equal(registration.status, 201);
   assert.equal(registration.data.user.role, "resident");
   token = registration.data.token;
+  assert.equal((await request("ai/categorise", "POST", { description: "Blocked drain" })).status, 401);
+  assert.equal((await request("ai/categorise", "POST", { description: "Blocked drain" }, token)).status, 503);
   adminToken = (
     await request("auth/register", "POST", {
       name: "Reviewer",

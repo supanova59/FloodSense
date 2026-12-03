@@ -1,4 +1,5 @@
 "use client";
+import ReportCategoryAssistant from "./ReportCategoryAssistant";
 import { io } from "socket.io-client";
 import {
   CloudRain,
@@ -610,6 +611,7 @@ export default function StreetMonitor() {
               >
                 Submit for review
               </button>
+              <ReportCategoryAssistant />
             </form>
           </section>
           <section className="panel p-5">

@@ -1,4 +1,6 @@
 const axios = require("axios");
+const cache = new Map();
+const inflight = new Map();
 
 // Realistic fallback profiles for Bengaluru neighborhoods when OPENWEATHER_API_KEY is not configured
 const FALLBACK_WEATHER = {
@@ -39,18 +41,22 @@ const FALLBACK_WEATHER = {
   },
 };
 
-async function getAreaWeather(area) {
+async function fetchAreaWeather(area) {
   const apiKey = process.env.OPENWEATHER_API_KEY;
 
   if (apiKey && apiKey.trim() !== "") {
     try {
       const url = `https://api.openweathermap.org/data/2.5/weather?lat=${area.coordinates.lat}&lon=${area.coordinates.lng}&units=metric&appid=${apiKey}`;
       const { data } = await axios.get(url, { timeout: 5000 });
+      if (![data.main?.temp, data.main?.feels_like, data.main?.humidity, data.dt].every(Number.isFinite))
+        throw new Error("Invalid weather response");
 
       const rainfallMmPerHr =
         (data.rain &&
-          (data.rain["1h"] || (data.rain["3h"] ? data.rain["3h"] / 3 : 0))) ||
+          (data.rain["1h"] ?? (data.rain["3h"] ? data.rain["3h"] / 3 : 0))) ??
         0;
+      if (!Number.isFinite(rainfallMmPerHr) || rainfallMmPerHr < 0)
+        throw new Error("Invalid rainfall response");
 
       return {
         areaSlug: area.slug,
@@ -62,8 +68,8 @@ async function getAreaWeather(area) {
         rainfallMmPerHr: Number(rainfallMmPerHr.toFixed(1)),
         condition: data.weather?.[0]?.main || "Clouds",
         description: data.weather?.[0]?.description || "overcast clouds",
-        windKmph: Math.round((data.wind?.speed || 3) * 3.6),
-        observedAt: new Date().toISOString(),
+        windKmph: Number.isFinite(data.wind?.speed) ? Math.round(data.wind.speed * 3.6) : null,
+        observedAt: new Date(data.dt * 1000).toISOString(),
       };
     } catch (err) {
       console.warn("[WeatherService] Weather provider unavailable");
@@ -108,4 +114,17 @@ async function getAreaWeather(area) {
   };
 }
 
+async function getAreaWeather(area) {
+  const key = `${area.slug}:${area.coordinates.lat}:${area.coordinates.lng}:${process.env.DATA_MODE}:${Boolean(process.env.OPENWEATHER_API_KEY)}`;
+  const hit = cache.get(key);
+  if (hit && hit.expires > Date.now()) return hit.value;
+  if (inflight.has(key)) return inflight.get(key);
+  const request = fetchAreaWeather(area).then((value) => {
+    if (cache.size >= 100) cache.delete(cache.keys().next().value);
+    cache.set(key, { value, expires: Date.now() + (value.source === "OpenWeatherMap Live" ? 300000 : 30000) });
+    return value;
+  }).finally(() => inflight.delete(key));
+  inflight.set(key, request);
+  return request;
+}
 module.exports = { getAreaWeather };

@@ -3,6 +3,8 @@ const mongoose = require("mongoose");
 const c = require("../controllers/floodController");
 const { auth, admin } = require("../security");
 const rate = require("../rateLimit");
+const { wrap } = require("../security");
+const { suggestCategory } = require("../services/reportAssistant");
 router.get("/health", (req, res) =>
   res
     .status(mongoose.connection.readyState === 1 ? 200 : 503)
@@ -19,6 +21,9 @@ router.get("/reports/:slug", c.getReportsByArea);
 router.post("/reports", auth, rate("reports", 10, 3600000), c.createAreaReport);
 router.patch("/reports/:id/status", auth, admin, c.moderate);
 router.post("/ai/predict", rate("predict", 60), c.predictFloodRisk);
+router.post("/ai/categorise", auth, rate("ai-category", 10, 3600000), wrap(async (req, res) => {
+  res.json(await suggestCategory(req.body?.description));
+}));
 router.post(
   "/ai/simulate-rain/:slug",
   auth,

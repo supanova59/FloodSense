@@ -501,7 +501,7 @@ export default function Dashboard() {
                     ? "Loading reports…"
                     : reportError
                       ? "Report storage needs attention."
-                      : `${reports.length} reports · ${apiBase ? "Connected report service" : "Browser session · no backend connected"}`}
+                      : `${reports.length} reports · ${apiBase ? "Connected report service" : "Scenario reports · this browser session only"}`}
                 </p>
                 <div className="flex gap-3">
                   <button
