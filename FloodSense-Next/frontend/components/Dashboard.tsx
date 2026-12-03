@@ -441,7 +441,7 @@ export default function Dashboard() {
             </span>
             <span className="flex items-center gap-2 rounded-full bg-[#f0f6ff] px-3 py-1.5 text-[10px] font-bold tracking-wider text-blue-700">
               <span className="h-1.5 w-1.5 rounded-full bg-blue-500" />{" "}
-              {view === "streets" ? "COMMUNITY OBSERVATIONS" : "SIMULATED DATA"}
+              {view === "streets" ? "COMMUNITY OBSERVATIONS" : "PLANNING SCENARIO"}
             </span>
             <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#e4eafb] text-xs font-bold text-[#3b57a3]">
               FS
@@ -1364,3 +1364,4 @@ export default function Dashboard() {
     </div>
   );
 }
+

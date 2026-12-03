@@ -233,7 +233,7 @@ export default function RiskMap({
         <div
           ref={container}
           className="h-full w-full"
-          aria-label="Interactive map of demonstration flood risk and official BBMP flood locations around Bengaluru"
+          aria-label="Interactive map of demonstration flood risk and team-supplied BBMP reference locations around Bengaluru"
           role="region"
         />
         {!mapReady && !mapError && (
@@ -353,3 +353,4 @@ export default function RiskMap({
     </div>
   );
 }
+
