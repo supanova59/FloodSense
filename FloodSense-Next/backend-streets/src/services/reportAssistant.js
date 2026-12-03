@@ -9,6 +9,8 @@ async function suggestCategory(description) {
   const model = process.env.GEMINI_MODEL?.trim();
   if (!key || !model || !/^[a-zA-Z0-9.-]+$/.test(model))
     throw problem(503, "AI assistance is not configured. Choose a category manually.");
+  let stage = "request";
+  let finishReason = "unknown";
   try {
     const { data } = await axios.post(
       `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
@@ -25,12 +27,18 @@ async function suggestCategory(description) {
       { timeout: 10000, maxRedirects: 0, maxContentLength: 16384, headers: { "x-goog-api-key": key } },
     );
     const candidate = data.candidates?.[0];
+    stage = "response";
+    finishReason = ["STOP", "MAX_TOKENS", "SAFETY", "RECITATION", "OTHER"].includes(candidate?.finishReason) ? candidate.finishReason : "unknown";
     if (candidate?.finishReason !== "STOP") throw new Error("Incomplete response");
+    stage = "validation";
     const result = JSON.parse(candidate.content.parts.filter((p) => !p.thought).map((p) => p.text || "").join(""));
     if (!CATEGORIES.includes(result.category)) throw new Error("Invalid category");
     return { category: result.category, provider: "Google Gemini", model, requiresConfirmation: true };
-  } catch {
-    // Provider errors can contain request headers: never log or return them.
+  } catch (err) {
+    // Log only bounded diagnostic fields, never provider messages, headers or input.
+    const status = Number.isInteger(err.response?.status) && err.response.status >= 400 && err.response.status <= 599 ? err.response.status : null;
+    const code = ["ECONNABORTED", "ETIMEDOUT", "ENOTFOUND", "ECONNRESET", "ERR_NETWORK"].includes(err.code) ? err.code : "unknown";
+    console.warn("[ReportAssistant]", JSON.stringify({ stage, status, code, finishReason }));
     throw problem(503, "AI assistance is unavailable. Choose a category manually.");
   }
 }
