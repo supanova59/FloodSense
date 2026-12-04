@@ -31,6 +31,7 @@ import {
   type ZoneRain,
 } from "../lib/live";
 import { readStored, writeStored } from "../lib/storage";
+import { isFirstVisit } from "./Intro";
 
 export type DataMode = "live" | "simulation";
 export type LiveData = {
@@ -84,6 +85,9 @@ type AppState = {
   reportOpen: boolean;
   openReport: () => void;
   closeReport: () => void;
+  introOpen: boolean;
+  openIntro: () => void;
+  closeIntro: () => void;
 };
 
 const AppContext = createContext<AppState | null>(null);
@@ -124,12 +128,14 @@ export default function AppProvider({
   const [assigned, setAssignedState] = useState<string[]>([]);
   const [toast, setToast] = useState<Toast | null>(null);
   const [reportOpen, setReportOpen] = useState(false);
+  const [introOpen, setIntroOpen] = useState(false);
   const repository = useRef<ReportRepository | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
     const stored = readStored(MODE_KEY);
     if (stored === "live" || stored === "simulation") setModeState(stored);
+    if (isFirstVisit()) setIntroOpen(true);
   }, []);
   const setMode = useCallback((next: DataMode) => {
     setModeState(next);
@@ -368,6 +374,9 @@ export default function AppProvider({
     reportOpen,
     openReport: () => setReportOpen(true),
     closeReport: () => setReportOpen(false),
+    introOpen,
+    openIntro: () => setIntroOpen(true),
+    closeIntro: () => setIntroOpen(false),
   };
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
 }

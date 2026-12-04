@@ -16,8 +16,10 @@ import {
   SectionHeading,
   useSnapshotExport,
 } from "../ui";
+import { useT } from "../I18n";
 
 export default function OperationsView() {
+  const { t } = useT();
   const {
     riskList,
     risks,
@@ -78,7 +80,7 @@ export default function OperationsView() {
   return (
     <>
       <PageHeader
-        title="City operations"
+        title={t("nav.operations")}
         sub="A conceptual workspace for planning response coordination. No real dispatch."
         actions={
           <button onClick={exportSnapshot} className="btn-secondary">

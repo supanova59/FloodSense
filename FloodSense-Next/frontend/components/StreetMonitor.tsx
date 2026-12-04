@@ -19,9 +19,18 @@ import {
 } from "react";
 import { useApp } from "./AppProvider";
 import AuthDialog, { type User } from "./AuthDialog";
+import dynamic from "next/dynamic";
+
+const StreetMap = dynamic(() => import("./StreetMap"), {
+  ssr: false,
+  loading: () => (
+    <div className="skeleton h-[300px] w-full" aria-hidden="true" />
+  ),
+});
 import { DepthBadge, PageHeader } from "./ui";
 import { relativeTime } from "../lib/storage";
 import { isSampleSource } from "../lib/live";
+import { useT } from "./I18n";
 
 type Area = { slug: string; name: string };
 type Report = {
@@ -36,6 +45,7 @@ type Report = {
 type Street = {
   id: string;
   name: string;
+  coordinates?: { lat: number; lng: number } | null;
   currentWaterDepthCm: number | null;
   floodStatus: string;
   source: string;
@@ -105,6 +115,7 @@ function StreetSkeleton() {
 }
 
 export default function StreetMonitor() {
+  const { t } = useT();
   const { liveArea, setArea, mode, setMode, now, notify } = useApp();
   const [refreshTick, setRefreshTick] = useState(0);
   const [connection, setConnection] = useState("Periodic updates");
@@ -265,7 +276,7 @@ export default function StreetMonitor() {
   return (
     <>
       <PageHeader
-        title="My neighbourhood"
+        title={t("nav.neighbourhood")}
         sub="Street conditions, local observations and area alerts in one place."
         actions={
           <>
@@ -279,7 +290,7 @@ export default function StreetMonitor() {
             </button>
             <button className="btn-primary" onClick={startReport}>
               <Plus size={16} aria-hidden="true" />
-              Report a condition
+              {t("action.report")}
             </button>
           </>
         }
@@ -413,6 +424,22 @@ export default function StreetMonitor() {
           )}
           {dashboard && (
             <>
+              {dashboard.streets.some((s) => s.coordinates) && (
+                <StreetMap
+                  streets={dashboard.streets}
+                  onSelect={(id) => {
+                    const card = document.getElementById(`street-${id}`);
+                    const reduce = window.matchMedia(
+                      "(prefers-reduced-motion: reduce)",
+                    ).matches;
+                    card?.scrollIntoView({
+                      behavior: reduce ? "auto" : "smooth",
+                      block: "center",
+                    });
+                    card?.focus({ preventScroll: true });
+                  }}
+                />
+              )}
               <div className="grid gap-3 md:grid-cols-2">
                 {dashboard.streets.map((s) => {
                   const facts = [
@@ -431,7 +458,9 @@ export default function StreetMonitor() {
                   ].filter(Boolean) as { label: string; value: string }[];
                   return (
                     <article
-                      className="rounded-xl border border-slate-200 p-4"
+                      id={`street-${s.id}`}
+                      tabIndex={-1}
+                      className="scroll-mt-36 rounded-xl border border-slate-200 p-4 outline-none focus-visible:ring-4 focus-visible:ring-blue-200"
                       key={s.id}
                     >
                       <div className="flex items-start justify-between gap-3">

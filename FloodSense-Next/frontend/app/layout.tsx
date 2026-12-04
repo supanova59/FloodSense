@@ -3,7 +3,9 @@ import "leaflet/dist/leaflet.css";
 import type { Metadata, Viewport } from "next";
 import { DM_Sans, Manrope } from "next/font/google";
 import AppProvider from "../components/AppProvider";
+import I18nProvider from "../components/I18n";
 import AppShell from "../components/AppShell";
+import { THEME_BOOT_SCRIPT } from "../lib/theme";
 
 // Downloaded at build time and served from this site: no request to Google
 // when a visitor loads the page, and no flash of fallback text.
@@ -49,11 +51,20 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${body.variable} ${heading.variable}`}>
+    <html
+      lang="en"
+      className={`${body.variable} ${heading.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
+      </head>
       <body>
-        <AppProvider>
-          <AppShell>{children}</AppShell>
-        </AppProvider>
+        <I18nProvider>
+          <AppProvider>
+            <AppShell>{children}</AppShell>
+          </AppProvider>
+        </I18nProvider>
       </body>
     </html>
   );

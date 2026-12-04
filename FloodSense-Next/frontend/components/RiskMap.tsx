@@ -15,7 +15,12 @@ type Props = {
   risks: Record<string, number>;
   selected?: string;
   onSelect?: (id: string) => void;
-  route?: { usual: string[]; safer: string[] };
+  route?: {
+    usual: string[];
+    safer: string[];
+    /** Road geometry ([lat, lng]) to draw instead of straight stop-to-stop lines. */
+    roads?: { usual?: [number, number][]; safer?: [number, number][] };
+  };
   height?: string;
   /** Whether the BBMP reference layers start switched on. */
   bbmpDefaultVisible?: boolean;
@@ -232,8 +237,8 @@ export default function RiskMap({
             .map((id) => zones.find((z) => z.id === id))
             .filter((z): z is Zone => Boolean(z))
             .map((z) => [z.lat, z.lng] as [number, number]);
-        const a = coordinates(route.usual),
-          b = coordinates(route.safer);
+        const a = route.roads?.usual ?? coordinates(route.usual),
+          b = route.roads?.safer ?? coordinates(route.safer);
         if (a.length > 1) {
           const line = L.polyline(a, {
             color: "#8999ac",

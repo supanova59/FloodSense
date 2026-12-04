@@ -1,7 +1,8 @@
 "use client";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ArrowDownUp, Info } from "lucide-react";
 import { ZONES, findRoute, getZone, routeEstimate } from "../../lib/demo";
+import { roadRoute, type RoadRoute } from "../../lib/roads";
 import { useApp } from "../AppProvider";
 import RiskMap from "../RiskMapLoader";
 import {
@@ -11,6 +12,7 @@ import {
   ScenarioControls,
   SectionHeading,
 } from "../ui";
+import { useT } from "../I18n";
 
 function Stops({ path, dashed }: { path: string[]; dashed: boolean }) {
   const { risks } = useApp();
@@ -40,7 +42,33 @@ function Stops({ path, dashed }: { path: string[]; dashed: boolean }) {
   );
 }
 
+function RoadLine({
+  road,
+  loading,
+}: {
+  road: RoadRoute | null | undefined;
+  loading: boolean;
+}) {
+  if (loading)
+    return (
+      <p className="mt-2 text-xs text-slate-600">Loading road distance…</p>
+    );
+  if (!road)
+    return (
+      <p className="mt-2 text-xs text-slate-600">
+        Road distance unavailable; the map shows straight lines between stops.
+      </p>
+    );
+  return (
+    <p className="mt-2 text-xs text-slate-700">
+      By road: <b>{road.km.toFixed(1)} km</b> · about {Math.round(road.minutes)}{" "}
+      min without traffic
+    </p>
+  );
+}
+
 export default function RoutesView() {
+  const { t } = useT();
   const { risks, getRisk, mode } = useApp();
   const [from, setFrom] = useState("hebbal");
   const [to, setTo] = useState("bellandur");
@@ -53,9 +81,39 @@ export default function RoutesView() {
     [from, to, getRisk],
   );
   const same = normal.join() === safer.join();
+  const [roads, setRoads] = useState<{
+    key: string;
+    safer: RoadRoute | null;
+    usual: RoadRoute | null;
+  } | null>(null);
+  const roadKey = `${safer.join()}|${same ? "" : normal.join()}`;
+  useEffect(() => {
+    let cancelled = false;
+    const points = (ids: string[]) => ids.map((id) => getZone(id));
+    void Promise.all([
+      roadRoute(points(safer)),
+      same ? Promise.resolve(null) : roadRoute(points(normal)),
+    ]).then(([s, u]) => {
+      if (!cancelled) setRoads({ key: roadKey, safer: s, usual: u });
+    });
+    return () => {
+      cancelled = true;
+    };
+    // roadKey captures the stop sequences.
+  }, [roadKey]);
+  const current = roads?.key === roadKey ? roads : null;
+  const roadFor = (path: string[]) =>
+    path === safer ? current?.safer : current?.usual;
   const route = useMemo(
-    () => ({ usual: same ? [] : normal, safer }),
-    [same, normal, safer],
+    () => ({
+      usual: same ? [] : normal,
+      safer,
+      roads: {
+        safer: current?.safer?.coords,
+        usual: same ? undefined : current?.usual?.coords,
+      },
+    }),
+    [same, normal, safer, current],
   );
   const worst = (ids: string[]) =>
     ids.length ? Math.max(...ids.map((id) => risks[id])) : 0;
@@ -68,7 +126,7 @@ export default function RoutesView() {
   return (
     <>
       <PageHeader
-        title="Route intelligence"
+        title={t("nav.routes")}
         sub="Compare example paths across the demo road network using modelled flood exposure."
       />
       <div className="grid gap-5 xl:grid-cols-[.85fr_1.4fr]">
@@ -143,6 +201,7 @@ export default function RoutesView() {
                   </b>
                 </div>
                 <Stops path={item.route} dashed={item.dashed} />
+                <RoadLine road={roadFor(item.route)} loading={!current} />
                 <p className="mt-3 text-xs text-slate-600">
                   Peak exposure {worst(item.route)}/100 ·{" "}
                   {item.route.filter((id) => risks[id] >= 65).length} high-risk
@@ -167,8 +226,10 @@ export default function RoutesView() {
             </details>
             <p className="mt-2 flex gap-2 text-xs text-slate-600">
               <Info size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
-              *Synthetic relative timing over an illustrative six-zone graph. Do
-              not use for navigation or emergency decisions.
+              *Minutes are a synthetic relative estimate over an illustrative
+              six-zone graph. Road lines and distances come from the public OSRM
+              router using OpenStreetMap data (only the demo locations are
+              sent). Do not use for navigation or emergency decisions.
             </p>
           </section>
         </div>

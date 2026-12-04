@@ -18,9 +18,10 @@ import {
 import { AREAS } from "../lib/areas";
 import { useApp } from "./AppProvider";
 
-/** Marker / ring colours. Low = green, Watch = amber, High = red everywhere. */
+/** Marker / ring colours. Low = green, Watch = amber, High = red everywhere.
+ * White marker numbers keep at least 4.5:1 contrast on low and high. */
 export const SEVERITY_COLOR = {
-  low: "#059669",
+  low: "#047857",
   watch: "#f59e0b",
   high: "#e11d48",
 } as const;

@@ -15,6 +15,8 @@ export type Report = {
   note: string;
   minutes: number | null;
   timestamp?: number;
+  /** Downscaled JPEG data URL, kept only in browser-tab storage. */
+  photo?: string;
   /** sample = built-in example, community = this tab, confirmed = approved by the neighbourhood service */
   source?: "sample" | "community" | "confirmed";
 };

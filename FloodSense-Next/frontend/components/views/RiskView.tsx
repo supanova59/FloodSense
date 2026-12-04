@@ -10,8 +10,10 @@ import {
   SectionHeading,
   useSnapshotExport,
 } from "../ui";
+import { useT } from "../I18n";
 
 export default function RiskView() {
+  const { t } = useT();
   const {
     risks,
     riskList,
@@ -25,7 +27,7 @@ export default function RiskView() {
   return (
     <>
       <PageHeader
-        title="Risk explorer"
+        title={t("nav.risk")}
         sub="Compare modelled flood exposure across sample Bengaluru locations."
         actions={
           <button onClick={exportSnapshot} className="btn-secondary">

@@ -1,12 +1,36 @@
 "use client";
 import { useEffect, useState } from "react";
 import { ImageIcon, Plus, Trash2 } from "lucide-react";
-import { validateReport, type ReportInput } from "../lib/reports";
+import {
+  MAX_PHOTO_LENGTH,
+  validateReport,
+  type ReportInput,
+} from "../lib/reports";
 import { useApp } from "./AppProvider";
 import Modal from "./Modal";
 import { AreaSelect } from "./ui";
 
 const NOTE_LIMIT = 400;
+
+/** Downscale to at most 640 px and re-encode as JPEG so it fits tab storage. */
+async function shrinkPhoto(file: File): Promise<string | undefined> {
+  try {
+    const bitmap = await createImageBitmap(file);
+    const scale = Math.min(1, 640 / Math.max(bitmap.width, bitmap.height));
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    canvas.getContext("2d")?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+    bitmap.close();
+    for (const quality of [0.75, 0.6, 0.45]) {
+      const url = canvas.toDataURL("image/jpeg", quality);
+      if (url.length <= MAX_PHOTO_LENGTH) return url;
+    }
+  } catch {
+    // Fall through: the report is saved without the photo.
+  }
+  return undefined;
+}
 const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 export default function ReportDialog({
@@ -59,13 +83,16 @@ export default function ReportDialog({
           setError("");
           if (noteTooLong || imageError) return;
           try {
+            setBusy(true);
+            const photo =
+              image && mode === "session" ? await shrinkPhoto(image) : undefined;
             const input = validateReport({
               zone,
               cm: Number(depth),
               blocked,
               note,
+              photo,
             });
-            setBusy(true);
             await onSubmit(input);
             onClose();
           } catch (error) {
@@ -144,7 +171,11 @@ export default function ReportDialog({
           </p>
         </div>
         <div>
-          <span className="field-label">Photo (optional, preview only)</span>
+          <span className="field-label">
+            {mode === "session"
+              ? "Photo (optional, kept in this browser tab)"
+              : "Photo (optional, preview only)"}
+          </span>
           {image && preview ? (
             <div className="flex items-center gap-3 rounded-xl border border-slate-200 p-2">
               <img
@@ -155,7 +186,9 @@ export default function ReportDialog({
               <p className="min-w-0 flex-1 truncate text-sm text-slate-700">
                 {image.name}
                 <span className="block text-xs text-slate-600">
-                  Not uploaded or saved with the report
+                  {mode === "session"
+                    ? "A smaller copy is saved with the report in this tab only"
+                    : "Not uploaded or saved with the report"}
                 </span>
               </p>
               <button

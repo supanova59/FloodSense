@@ -1,6 +1,14 @@
 import { INITIAL_REPORTS, ZONES, type Report } from "./demo";
 
-export type ReportInput = Pick<Report, "zone" | "cm" | "blocked" | "note">;
+export type ReportInput = Pick<Report, "zone" | "cm" | "blocked" | "note"> & {
+  photo?: string;
+};
+/** Largest stored photo (data URL length), roughly 150 KB of JPEG. */
+export const MAX_PHOTO_LENGTH = 200_000;
+const isPhoto = (value: unknown): value is string =>
+  typeof value === "string" &&
+  value.length <= MAX_PHOTO_LENGTH &&
+  /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(value);
 export interface ReportRepository {
   mode: "session" | "api";
   list(signal?: AbortSignal): Promise<Report[]>;
@@ -19,9 +27,11 @@ export function validateReport(input: ReportInput): ReportInput {
     input.note.trim().length > 400
   )
     throw new Error("Check the observation fields (maximum 400 characters).");
+  const { photo, ...rest } = input;
   return {
-    ...input,
+    ...rest,
     note: input.note.trim() || "Waterlogging observed near this location.",
+    ...(isPhoto(photo) ? { photo } : {}),
   };
 }
 export function parseReports(value: unknown): Report[] {
@@ -106,7 +116,15 @@ export function createSessionRepository(
         minutes: null,
         source: "community",
       };
-      save([report, ...reports]);
+      try {
+        save([report, ...reports]);
+      } catch {
+        throw new Error(
+          report.photo
+            ? "Browser storage is full. Remove the photo and try again."
+            : "Browser storage is unavailable. Enable storage and retry.",
+        );
+      }
       return report;
     },
     async reset() {
@@ -143,7 +161,8 @@ export function createApiRepository(
       return parseReports(await call("/reports", { signal }));
     },
     async create(input) {
-      const clean = validateReport(input);
+      // Photos stay in the browser; the report service does not accept them.
+      const { photo: _photo, ...clean } = validateReport(input);
       return parseReports([
         await call("/reports", { method: "POST", body: JSON.stringify(clean) }),
       ])[0];

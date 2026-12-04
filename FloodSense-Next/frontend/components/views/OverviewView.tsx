@@ -14,6 +14,7 @@ import { ZONES, getZone, severity } from "../../lib/demo";
 import { reportAge } from "../../lib/reports";
 import { useApp } from "../AppProvider";
 import RiskExplanation from "../RiskExplanation";
+import { AlertToggle } from "../FloodAlerts";
 import RiskMap from "../RiskMapLoader";
 import {
   AreaSelect,
@@ -26,10 +27,12 @@ import {
   SectionHeading,
   useSnapshotExport,
 } from "../ui";
+import { useT } from "../I18n";
 
 const pad = (n: number) => n.toString().padStart(2, "0");
 
 export default function OverviewView() {
+  const { t } = useT();
   const {
     mode,
     scenarioFor,
@@ -82,7 +85,7 @@ export default function OverviewView() {
   return (
     <>
       <PageHeader
-        title="City overview"
+        title={t("page.overview")}
         sub="Flood exposure across sample Bengaluru locations, down to your route."
         actions={
           <>
@@ -97,7 +100,7 @@ export default function OverviewView() {
               onClick={openReport}
               className="btn-primary"
             >
-              <Plus size={16} aria-hidden="true" /> Report a condition
+              <Plus size={16} aria-hidden="true" /> {t("action.report")}
             </button>
           </>
         }
@@ -249,7 +252,7 @@ export default function OverviewView() {
               <div
                 className="relative flex h-[105px] w-[105px] shrink-0 items-center justify-center rounded-full"
                 style={{
-                  background: `conic-gradient(${SEVERITY_COLOR[level]} ${selectedRisk}%, #edf2f7 0)`,
+                  background: `conic-gradient(${SEVERITY_COLOR[level]} ${selectedRisk}%, var(--gauge-track) 0)`,
                 }}
                 role="img"
                 aria-label={`Risk score ${selectedRisk} out of 100`}
@@ -317,6 +320,7 @@ export default function OverviewView() {
               scenario={scenarioFor(area)}
               reports={scoreReports}
             />
+            <AlertToggle area={area} />
           </section>
         </div>
         <section className="panel panel-pad">

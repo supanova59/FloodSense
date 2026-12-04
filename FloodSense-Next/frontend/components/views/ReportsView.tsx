@@ -5,8 +5,12 @@ import { getZone } from "../../lib/demo";
 import { reportAge } from "../../lib/reports";
 import { useApp } from "../AppProvider";
 import { AreaSelect, DepthBadge, PageHeader, SectionHeading } from "../ui";
+import { useT } from "../I18n";
+
+const PAGE = 10;
 
 export default function ReportsView() {
+  const { t } = useT();
   const {
     reports,
     reportsLoading,
@@ -20,6 +24,8 @@ export default function ReportsView() {
   const [zone, setZone] = useState("all");
   const [depth, setDepth] = useState("all");
   const [confirmReset, setConfirmReset] = useState(false);
+  const [sort, setSort] = useState<"newest" | "oldest" | "deepest">("newest");
+  const [limit, setLimit] = useState(PAGE);
   const filtered = reports.filter(
     (r) =>
       (zone === "all" || zone === r.zone) &&
@@ -29,10 +35,20 @@ export default function ReportsView() {
         (depth === "severe" && r.cm >= 40)),
   );
   const filtering = zone !== "all" || depth !== "all";
+  const time = (r: (typeof reports)[number]) =>
+    r.timestamp ?? now - (r.minutes ?? 0) * 60000;
+  const sorted = [...filtered].sort((a, b) =>
+    sort === "deepest"
+      ? b.cm - a.cm || time(b) - time(a)
+      : sort === "oldest"
+        ? time(a) - time(b)
+        : time(b) - time(a),
+  );
+  const visible = sorted.slice(0, limit);
   return (
     <>
       <PageHeader
-        title="Community reports"
+        title={t("nav.reports")}
         sub="Local observations that add context to a changing city."
         actions={
           <button
@@ -40,7 +56,7 @@ export default function ReportsView() {
             onClick={openReport}
             className="btn-primary"
           >
-            <Plus size={16} aria-hidden="true" /> Report a condition
+            <Plus size={16} aria-hidden="true" /> {t("action.report")}
           </button>
         }
       />
@@ -123,7 +139,10 @@ export default function ReportsView() {
             <div className="min-w-[170px] flex-1">
               <AreaSelect
                 value={zone}
-                onChange={setZone}
+                onChange={(value) => {
+                  setZone(value);
+                  setLimit(PAGE);
+                }}
                 all
                 label="Filter by location"
               />
@@ -132,16 +151,30 @@ export default function ReportsView() {
               aria-label="Filter by water depth"
               className="field sm:max-w-[180px]"
               value={depth}
-              onChange={(e) => setDepth(e.target.value)}
+              onChange={(e) => {
+                setDepth(e.target.value);
+                setLimit(PAGE);
+              }}
             >
               <option value="all">All depths</option>
               <option value="minor">Under 20 cm</option>
               <option value="moderate">20–39 cm</option>
               <option value="severe">40 cm or more</option>
             </select>
+            <select
+              aria-label="Sort reports"
+              className="field sm:max-w-[170px]"
+              value={sort}
+              onChange={(e) => setSort(e.target.value as typeof sort)}
+            >
+              <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first</option>
+              <option value="deepest">Deepest water</option>
+            </select>
           </div>
           <p className="px-5 pt-4 text-xs text-slate-600" aria-live="polite">
-            Showing {filtered.length} of {reports.length} reports
+            Showing {visible.length} of {filtered.length}
+            {filtering ? ` matching (${reports.length} total)` : ""} reports
           </p>
           <div className="divide-y divide-slate-100 px-5">
             {filtered.length === 0 ? (
@@ -173,7 +206,7 @@ export default function ReportsView() {
                 </div>
               </div>
             ) : (
-              filtered.map((r) => (
+              visible.map((r) => (
                 <article key={r.id} className="py-5">
                   <div className="flex items-start justify-between gap-4">
                     <div className="min-w-0">
@@ -190,6 +223,14 @@ export default function ReportsView() {
                       <p className="mt-2 text-sm leading-relaxed text-slate-700">
                         {r.note}
                       </p>
+                      {r.photo && (
+                        <img
+                          src={r.photo}
+                          alt={`Photo reported at ${getZone(r.zone).name}`}
+                          className="mt-3 max-h-48 rounded-lg border border-slate-200 object-cover"
+                          loading="lazy"
+                        />
+                      )}
                     </div>
                     <span className="shrink-0 text-xs text-slate-600">
                       {reportAge(r, now)}
@@ -212,6 +253,17 @@ export default function ReportsView() {
               ))
             )}
           </div>
+          {sorted.length > visible.length && (
+            <div className="border-t border-slate-100 p-4 text-center">
+              <button
+                type="button"
+                className="btn-secondary"
+                onClick={() => setLimit(limit + PAGE)}
+              >
+                Show {Math.min(PAGE, sorted.length - visible.length)} more
+              </button>
+            </div>
+          )}
         </section>
         <div className="space-y-5">
           <div className="panel panel-pad">
