@@ -38,7 +38,7 @@ export function OfflineStreets({
   alertRank,
 }: {
   area: NeighbourhoodArea;
-  alertRank: number;
+  alertRank: number | null;
 }) {
   return (
     <div className="grid gap-3 md:grid-cols-2">
@@ -62,7 +62,7 @@ export function OfflineStreets({
               Weather outlook: {outlook.text}
             </p>
             <div className="mt-3 flex items-center justify-between text-xs text-slate-500">
-              <span>No moderated report in the last 24 h</span>
+              <span>Moderated reports unavailable · street condition unknown</span>
               <a
                 className="inline-flex items-center gap-1 font-semibold text-blue-700"
                 href={mapsLink(`${s.landmark}, ${area.name}, Bengaluru`)}

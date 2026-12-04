@@ -530,7 +530,7 @@ export default function StreetMonitor({
       <section className="panel space-y-4 p-5" aria-label="Streets">
         <h2 className="text-lg font-extrabold text-slate-800">Streets</h2>
         {mode === "offline" && localArea && (
-          <OfflineStreets area={localArea} alertRank={alertRank} />
+          <OfflineStreets area={localArea} alertRank={areaAlert ? alertRank : null} />
         )}
         {dashboard && (
           <>

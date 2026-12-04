@@ -77,9 +77,9 @@ test("parses rates, past totals and forecast windows", () => {
   assert.equal(a.tempC, 22.4);
   assert.equal(a.condition, "Moderate rain");
   assert.equal(a.rateMmHr, 8);
-  assert.equal(a.past3hMm, 1 + 1 + 8);
-  assert.equal(a.past24hMm, 23 * 1 + 8);
-  assert.equal(a.next6hMm, 35);
+  assert.equal(a.past3hMm, 3);
+  assert.equal(a.past24hMm, 24);
+  assert.equal(a.next6hMm, 43);
   assert.equal(a.next3hPeakMmHr, 20);
   assert.equal(a.next6hProbability, 70);
   assert.equal(a.hourly.length, 6);
@@ -108,6 +108,22 @@ test("fetchWeather reports HTTP failures clearly", async () => {
   await assert.rejects(fetchWeather(points, undefined, failing), /503/);
 });
 
+test("future rain does not become a current reading or historical total", () => {
+  const response = raw(0, 40, [0, 0, 0, 0, 0, 0], { precipitation: 0 });
+  const result = parseWeatherResponse(points.slice(0, 1), response, NOW).a;
+  assert.equal(result.rateMmHr, 0);
+  assert.equal(result.past3hMm, 0);
+  assert.equal(result.past24hMm, 0);
+  assert.equal(result.next6hMm, 40);
+});
+
+test("missing rainfall is unavailable rather than zero", () => {
+  assert.throws(() => parseWeatherResponse(points.slice(0, 1), raw(0, 0, [], { precipitation: null }), NOW), /missing current rainfall/);
+  const response = raw(0, 0, []);
+  response.hourly.precipitation[23] = NaN;
+  assert.throws(() => parseWeatherResponse(points.slice(0, 1), response, NOW), /missing rainfall/);
+});
+
 const base = (over: Partial<LocationWeather>): LocationWeather => ({
   ...parseWeatherResponse(points.slice(0, 1), raw(0, 0, []), NOW).a,
   ...over,
@@ -122,7 +138,7 @@ test("alert levels follow intensity, 24-hour totals and storms", () => {
   assert.equal(classifyWeather(base({ past24hMm: 70 })).level, "warning");
   assert.equal(
     classifyWeather(base({ past24hMm: 100, next6hMm: 20 })).level,
-    "severe",
+    "warning",
   );
   assert.equal(classifyWeather(base({ weatherCode: 95 })).level, "watch");
   const alert = buildAlert(base({ rateMmHr: 20 }), "Bellandur", true);

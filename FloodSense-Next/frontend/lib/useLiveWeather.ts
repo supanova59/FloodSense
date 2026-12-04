@@ -52,8 +52,10 @@ export function useLiveWeather(
           ? e.message
           : "Weather service did not respond.",
       );
-      // Keep showing the last good data if there is any.
-      setStatus((s) => (s === "ready" ? "ready" : "error"));
+      // Do not keep stale readings labelled as live or generating current alerts.
+      setData({});
+      setUpdatedAt(null);
+      setStatus("error");
     }
   }, []);
 

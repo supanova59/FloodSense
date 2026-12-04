@@ -358,13 +358,15 @@ export function nearbyBbmpPoints(
 }
 
 /** A plain-language street outlook from the area's weather level and the street type. */
-export function streetOutlook(streetType: string, alertRank: number) {
+export function streetOutlook(streetType: string, alertRank: number | null) {
+  if (alertRank === null)
+    return { tone: "watch" as const, text: "Weather unavailable; street condition unknown" };
   const exposed = /underpass|junction|service road/i.test(streetType);
   if (alertRank >= 3)
     return exposed
       ? {
           tone: "high" as const,
-          text: "Avoid: likely waterlogged in this rain",
+          text: "Heavy rain advisory; street condition unverified",
         }
       : { tone: "watch" as const, text: "Waterlogging possible" };
   if (alertRank === 2)
@@ -375,6 +377,6 @@ export function streetOutlook(streetType: string, alertRank: number) {
         }
       : { tone: "low" as const, text: "Expect slow traffic" };
   if (alertRank === 1)
-    return { tone: "low" as const, text: "Wet roads; no flooding expected" };
-  return { tone: "low" as const, text: "No rain-related issues expected" };
+    return { tone: "low" as const, text: "Rain advisory; flooding cannot be ruled out" };
+  return { tone: "low" as const, text: "No weather alert; street condition unverified" };
 }

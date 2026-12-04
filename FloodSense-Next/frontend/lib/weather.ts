@@ -149,16 +149,23 @@ export function parseLocation(
   if (temp === null || time === null || code === null)
     throw new Error("Weather response has invalid current conditions.");
   const times = h.time.map((t) => (num(t) ?? NaN) * 1000);
-  const mm = (h.precipitation as unknown[]).map((v) =>
-    Math.max(0, num(v) ?? 0),
-  );
+  const mm = (h.precipitation as unknown[]).map((v) => {
+    const value = num(v);
+    if (value === null || value < 0)
+      throw new Error("Weather response has missing rainfall data.");
+    return value;
+  });
+  if (times.length !== mm.length || times.some((t) => !Number.isFinite(t)))
+    throw new Error("Weather response has invalid hourly data.");
   const prob = Array.isArray(h.precipitation_probability)
     ? (h.precipitation_probability as unknown[]).map(num)
     : times.map(() => null);
   // Open-Meteo hourly precipitation at time T is the total over the preceding hour (T-1h..T).
-  // The hour "in progress" is therefore the first timestamp at or after now.
-  let cur = times.findIndex((t) => t >= now);
-  if (cur === -1) cur = times.length - 1;
+  // Use only completed hours for past totals; future hours belong to the outlook.
+  const next = times.findIndex((t) => t > now);
+  const cur = next === -1 ? times.length - 1 : next - 1;
+  if (cur < 23 || times.length < cur + 7)
+    throw new Error("Weather response has incomplete rainfall windows.");
   const sum = (from: number, to: number) =>
     mm.slice(Math.max(0, from), Math.max(0, to)).reduce((a, b) => a + b, 0);
   const past24 = sum(cur - 23, cur + 1);
@@ -168,8 +175,12 @@ export function parseLocation(
     .slice(cur + 1, cur + 7)
     .filter((p): p is number => p !== null);
   // Current-block precipitation is the preceding 15 minutes; x4 gives an hourly rate.
-  const quarter = num(c.precipitation) ?? 0;
-  const rate = Math.max(quarter * 4, mm[cur] ?? 0);
+  const quarter = num(c.precipitation);
+  if (quarter === null || quarter < 0)
+    throw new Error("Weather response has missing current rainfall.");
+  const interval = num(c.interval) ?? 900;
+  if (interval <= 0) throw new Error("Invalid weather interval.");
+  const rate = quarter * 3600 / interval;
   const gust = num(c.wind_gusts_10m);
   return {
     id,
@@ -241,7 +252,7 @@ export function classifyWeather(w: LocationWeather): {
   reasons: string[];
 } {
   const intensity = Math.max(w.rateMmHr, w.next3hPeakMmHr);
-  const outlook24 = w.past24hMm + w.next6hMm;
+  const outlook24 = w.past24hMm;
   const reasons: string[] = [];
   let level: AlertLevel = "none";
   const raise = (to: AlertLevel, why: string) => {

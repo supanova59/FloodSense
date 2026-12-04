@@ -64,6 +64,8 @@ test("nearby BBMP points are within radius and sorted", () => {
 });
 
 test("street outlook escalates with alert level and exposed road types", () => {
+  assert.match(streetOutlook("Junction", null).text, /unknown/);
+  assert.match(streetOutlook("Junction", 0).text, /unverified/);
   assert.equal(streetOutlook("Underpass", 3).tone, "high");
   assert.equal(streetOutlook("Residential Main", 3).tone, "watch");
   assert.equal(streetOutlook("Junction", 2).tone, "watch");
