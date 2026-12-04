@@ -1,23 +1,24 @@
 import "./globals.css";
 import "leaflet/dist/leaflet.css";
 import type { Metadata, Viewport } from "next";
-import { DM_Sans, Manrope } from "next/font/google";
+import localFont from "next/font/local";
 import AppProvider from "../components/AppProvider";
 import I18nProvider from "../components/I18n";
 import AppShell from "../components/AppShell";
 import { THEME_BOOT_SCRIPT } from "../lib/theme";
 
-// Downloaded at build time and served from this site: no request to Google
-// when a visitor loads the page, and no flash of fallback text.
-const body = DM_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
+// Variable fonts (Latin subset) kept in app/fonts under the SIL Open Font
+// Licence and served from this site: the build needs no download from Google
+// and visitors' browsers make no request to Google.
+const body = localFont({
+  src: "./fonts/dm-sans-latin.woff2",
+  weight: "400 700",
   variable: "--font-body",
   display: "swap",
 });
-const heading = Manrope({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
+const heading = localFont({
+  src: "./fonts/manrope-latin.woff2",
+  weight: "400 800",
   variable: "--font-heading",
   display: "swap",
 });
