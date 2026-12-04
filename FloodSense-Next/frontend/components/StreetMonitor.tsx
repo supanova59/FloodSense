@@ -9,14 +9,27 @@ import {
   Plus,
   RefreshCw,
   Radio,
+  Thermometer,
+  TriangleAlert,
 } from "lucide-react";
 import {
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type FormEvent,
 } from "react";
+import { useRouter } from "next/navigation";
+import { useLiveWeather } from "../lib/useLiveWeather";
+import { ALERT_LABEL, ALERT_RANK, buildAlert } from "../lib/weather";
+import { NEIGHBOURHOODS, getNeighbourhood } from "../lib/neighbourhood";
+import { WeatherNow } from "./WeatherPanel";
+import { levelStyle } from "./AlertCenter";
+import NeighbourhoodGuide, {
+  OfflineStreets,
+  LocalReports,
+} from "./NeighbourhoodGuide";
 import { useApp } from "./AppProvider";
 import AuthDialog, { type User } from "./AuthDialog";
 import dynamic from "next/dynamic";
@@ -32,7 +45,16 @@ import { relativeTime } from "../lib/storage";
 import { isSampleSource } from "../lib/live";
 import { useT } from "./I18n";
 
-type Area = { slug: string; name: string };
+type Area = { slug: string; name: string; lat?: number; lng?: number };
+type ServiceMode = "connecting" | "online" | "offline";
+const LOCAL_AREAS: Area[] = NEIGHBOURHOODS.map((a) => ({
+  slug: a.slug,
+  name: a.name,
+  lat: a.lat,
+  lng: a.lng,
+}));
+// Free backend hosts sleep when idle; keep retrying in the background while offline.
+const RETRY_DELAYS = [15000, 30000, 60000, 120000];
 type Report = {
   id: string;
   streetName: string;
@@ -82,9 +104,22 @@ async function api<T>(
     body: body === undefined ? undefined : JSON.stringify(body),
     cache: "no-store",
   });
-  const data = res.status === 204 ? null : await res.json();
-  if (!res.ok) throw new Error(data?.message || "Request failed");
-  return data;
+  let data: { message?: string } | null = null;
+  if (res.status !== 204) {
+    try {
+      data = await res.json();
+    } catch {
+      // Hosting platforms return HTML error pages on gateway timeouts.
+      throw new Error(
+        res.ok
+          ? "Unexpected response from the neighbourhood service."
+          : `Neighbourhood service is not responding (${res.status}).`,
+      );
+    }
+  }
+  if (!res.ok)
+    throw new Error(data?.message || `Request failed (${res.status})`);
+  return data as T;
 }
 
 // Set by the proxy next to the HttpOnly session cookie so the page only asks
@@ -117,6 +152,13 @@ function StreetSkeleton() {
 export default function StreetMonitor() {
   const { t } = useT();
   const { liveArea, setArea, mode, setMode, now, notify } = useApp();
+  const router = useRouter();
+  const openReports = () => router.push("/reports");
+  const [service, setService] = useState<ServiceMode>("connecting");
+  const [serviceNote, setServiceNote] = useState("");
+  const [retryIn, setRetryIn] = useState<number | null>(null);
+  const [failures, setFailures] = useState(0);
+  const [picked, setPicked] = useState(liveArea);
   const [refreshTick, setRefreshTick] = useState(0);
   const [connection, setConnection] = useState("Periodic updates");
   const [alerts, setAlerts] = useState<
@@ -133,36 +175,96 @@ export default function StreetMonitor() {
     [loading, setLoading] = useState(true);
   const formRef = useRef<HTMLFormElement>(null);
   const focusForm = useRef(false);
-  const area = areas.some((a) => a.slug === liveArea)
-    ? liveArea
+  const area = areas.some((a) => a.slug === picked)
+    ? picked
     : (areas[0]?.slug ?? "");
+  const chooseArea = (id: string) => {
+    setPicked(id);
+    setArea(id);
+  };
 
-  useEffect(() => {
-    let alive = true;
-    api<{ data: Area[] }>("areas")
-      .then((r) => {
-        if (alive) setAreas(r.data);
-      })
-      .catch((e) => {
-        if (alive) {
-          setError(e.message);
-          setLoading(false);
-        }
+  const connect = useCallback(async () => {
+    try {
+      const r = await api<{
+        data: (Area & { coordinates?: { lat: number; lng: number } })[];
+      }>("areas");
+      const merged = r.data.map((a) => {
+        const local = getNeighbourhood(a.slug);
+        return {
+          slug: a.slug,
+          name: a.name,
+          lat: a.coordinates?.lat ?? local?.lat,
+          lng: a.coordinates?.lng ?? local?.lng,
+        };
       });
-    if (hasSessionHint())
-      api<{ user: User }>("auth/me")
-        .then((r) => {
-          if (alive) setUser(r.user);
-        })
-        .catch(() => {});
-    return () => {
-      alive = false;
-    };
+      if (!merged.length) throw new Error("No areas have been imported yet.");
+      setAreas(merged);
+      setService("online");
+      setServiceNote("");
+      setRetryIn(null);
+      setFailures(0);
+      if (hasSessionHint())
+        api<{ user: User }>("auth/me")
+          .then((u) => setUser(u.user))
+          .catch(() => {});
+      return true;
+    } catch (e) {
+      setService("offline");
+      setServiceNote(e instanceof Error ? e.message : "Service unavailable.");
+      setFailures((n) => n + 1);
+      setAreas(LOCAL_AREAS);
+      setLoading(false);
+      return false;
+    }
   }, []);
+  useEffect(() => {
+    void connect();
+  }, [connect]);
+  // Background reconnect with backoff while the service is offline.
+  useEffect(() => {
+    if (
+      service !== "offline" ||
+      failures < 1 ||
+      failures > RETRY_DELAYS.length
+    ) {
+      setRetryIn(null);
+      return;
+    }
+    const delay = RETRY_DELAYS[failures - 1];
+    setRetryIn(Math.round(delay / 1000));
+    const timer = setTimeout(() => void connect(), delay);
+    return () => clearTimeout(timer);
+  }, [service, failures, connect]);
+  const weatherPoints = useMemo(
+    () =>
+      areas
+        .filter((a) => a.lat !== undefined && a.lng !== undefined)
+        .map((a) => ({ id: a.slug, lat: a.lat!, lng: a.lng! })),
+    [areas],
+  );
+  const weather = useLiveWeather(weatherPoints);
+  const areaInfo = areas.find((a) => a.slug === area);
+  const areaName = areaInfo?.name ?? area;
+  const areaWeather = weather.data[area];
+  const areaAlert = areaWeather ? buildAlert(areaWeather, areaName) : undefined;
+  const alertRank = areaAlert ? ALERT_RANK[areaAlert.level] : 0;
+  const localArea = getNeighbourhood(area);
+
   useEffect(() => {
     setAlerts([]);
     const url = process.env.NEXT_PUBLIC_STREET_SOCKET_URL;
-    if (!url || !area) return;
+    if (service !== "online") {
+      setConnection(
+        service === "offline"
+          ? "Reference mode · live weather active"
+          : "Connecting to neighbourhood service…",
+      );
+      return;
+    }
+    if (!url || !area) {
+      setConnection("Periodic updates");
+      return;
+    }
     const socket = io(url, { transports: ["websocket"] });
     setConnection("Connecting alerts…");
     socket.on("connect", () => {
@@ -176,16 +278,24 @@ export default function StreetMonitor() {
     socket.on("connect_error", () =>
       setConnection("Alerts unavailable · periodic updates active"),
     );
-    socket.on("areaAlert", (event) => {
-      if (event.areaSlug !== area) return;
-      setAlerts((items) => [event, ...items].slice(0, 10));
-      setRefreshTick((n) => n + 1);
-    });
+    socket.on(
+      "areaAlert",
+      (event: {
+        areaSlug: string;
+        timestamp: string;
+        report?: Report;
+        type: string;
+      }) => {
+        if (event.areaSlug !== area) return;
+        setAlerts((items) => [event, ...items].slice(0, 10));
+        setRefreshTick((n) => n + 1);
+      },
+    );
     return () => {
       socket.emit("leaveArea", area);
       socket.disconnect();
     };
-  }, [area]);
+  }, [area, service]);
   const refreshPersonal = useCallback(async () => {
     if (!user) return;
     setMine((await api<{ data: Report[] }>("reports/mine")).data);
@@ -196,7 +306,10 @@ export default function StreetMonitor() {
     refreshPersonal().catch((e) => setError(e.message));
   }, [refreshPersonal]);
   useEffect(() => {
-    if (!area) return;
+    if (!area || service !== "online") {
+      setDashboard(null);
+      return;
+    }
     let alive = true;
     setDashboard(null);
     setLoading(true);
@@ -209,7 +322,11 @@ export default function StreetMonitor() {
           }
         })
         .catch((e) => {
-          if (alive) setError(e.message);
+          if (!alive) return;
+          // The service went away (e.g. host went to sleep): use reference mode.
+          setService("offline");
+          setServiceNote(e.message);
+          setFailures((n) => n + 1);
         })
         .finally(() => {
           if (alive) setLoading(false);
@@ -222,7 +339,7 @@ export default function StreetMonitor() {
       alive = false;
       clearInterval(timer);
     };
-  }, [area, refreshTick]);
+  }, [area, refreshTick, service]);
   useEffect(() => {
     if (!user || !focusForm.current) return;
     focusForm.current = false;
@@ -241,6 +358,7 @@ export default function StreetMonitor() {
     }
   }
   function startReport() {
+    if (service !== "online") return openReports();
     if (user) {
       formRef.current?.scrollIntoView({ block: "center" });
       formRef.current?.querySelector<HTMLElement>("select, input")?.focus();
@@ -270,9 +388,64 @@ export default function StreetMonitor() {
     notify(`Report ${status}.`);
   }
   const rainfall =
-    dashboard?.weather.rainfallMmPerHr == null
-      ? null
-      : `${dashboard.weather.rainfallMmPerHr} mm/h`;
+    dashboard?.weather.rainfallMmPerHr != null
+      ? `${dashboard.weather.rainfallMmPerHr} mm/h`
+      : areaWeather
+        ? `${areaWeather.rateMmHr.toFixed(1)} mm/h`
+        : null;
+  const rainSource =
+    dashboard?.weather.rainfallMmPerHr != null
+      ? dashboard.weather.source
+      : areaWeather
+        ? "Open-Meteo"
+        : dashboard?.weather.source;
+  const refreshAll = () => {
+    weather.refresh();
+    if (service === "online") setRefreshTick((n) => n + 1);
+    else void connect();
+  };
+  const tiles =
+    service === "offline"
+      ? [
+          {
+            label: "Key streets",
+            value: localArea?.streets.length ?? 0,
+            icon: MapPin,
+          },
+          {
+            label: "Weather alert",
+            value: areaAlert ? ALERT_LABEL[areaAlert.level] : "—",
+            icon: TriangleAlert,
+          },
+          { label: "Rain now", value: rainfall ?? "—", icon: CloudRain },
+          {
+            label: "Temperature",
+            value: areaWeather ? `${areaWeather.tempC.toFixed(1)}°C` : "—",
+            icon: Thermometer,
+          },
+        ]
+      : [
+          {
+            label: "Monitored streets",
+            value: dashboard?.summary.totalMonitoredStreets,
+            icon: MapPin,
+          },
+          {
+            label: "Flooded / impassable",
+            value: dashboard?.summary.floodedOrImpassableCount,
+            icon: Droplets,
+          },
+          {
+            label: "Rainfall",
+            value: dashboard ? (rainfall ?? "—") : undefined,
+            icon: CloudRain,
+          },
+          {
+            label: "Active observations",
+            value: dashboard?.summary.activeAreaReports,
+            icon: MessageSquare,
+          },
+        ];
   return (
     <>
       <PageHeader
@@ -283,7 +456,7 @@ export default function StreetMonitor() {
             <button
               className="btn-secondary"
               disabled={busy || !area}
-              onClick={() => setRefreshTick((n) => n + 1)}
+              onClick={refreshAll}
             >
               <RefreshCw size={15} aria-hidden="true" />
               Refresh
@@ -298,8 +471,7 @@ export default function StreetMonitor() {
       <section className="space-y-5" aria-label="Neighbourhood conditions">
         {mode === "simulation" && (
           <p className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700">
-            This page always shows the live neighbourhood service, even in
-            Simulation.{" "}
+            This page always shows live neighbourhood data, even in Simulation.{" "}
             <button
               className="font-semibold text-blue-700 underline"
               onClick={() => setMode("live")}
@@ -316,7 +488,7 @@ export default function StreetMonitor() {
             id="live-area"
             className="field max-w-xs"
             value={area}
-            onChange={(e) => setArea(e.target.value)}
+            onChange={(e) => chooseArea(e.target.value)}
             disabled={!areas.length}
           >
             {!areas.length && <option value="">Loading areas…</option>}
@@ -326,11 +498,36 @@ export default function StreetMonitor() {
               </option>
             ))}
           </select>
-          <span className="inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-900">
+          <span
+            className={`inline-flex items-center gap-2 rounded-full border px-3 py-2 text-xs font-semibold ${service === "offline" ? "border-amber-200 bg-amber-50 text-amber-900" : "border-blue-100 bg-blue-50 text-blue-900"}`}
+          >
             <Radio size={14} aria-hidden="true" />
             {connection}
           </span>
         </div>
+        {service === "offline" && (
+          <div
+            role="status"
+            className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900"
+          >
+            <p className="font-bold">
+              Live street reports are temporarily unavailable.
+            </p>
+            <p className="mt-1 text-xs leading-5">
+              {serviceNote} Showing neighbourhood reference data with live
+              weather, alerts, helplines and BBMP flood-prone locations instead.{" "}
+              {retryIn !== null
+                ? `Reconnecting automatically in about ${retryIn} s.`
+                : "Automatic reconnection paused."}
+            </p>
+            <button
+              className="mt-1 min-h-11 text-xs font-bold underline"
+              onClick={() => void connect()}
+            >
+              Try to reconnect now
+            </button>
+          </div>
+        )}
         {error && (
           <p
             role="alert"
@@ -339,29 +536,39 @@ export default function StreetMonitor() {
             {error}
           </p>
         )}
+        <section
+          className="panel space-y-4 p-5"
+          aria-labelledby="area-weather-title"
+        >
+          <h2 id="area-weather-title" className="text-base font-extrabold">
+            Weather in {areaName || "this area"}
+          </h2>
+          {areaAlert && alertRank >= ALERT_RANK.advisory && (
+            <div
+              role="alert"
+              className={`rounded-xl border p-3 text-xs ${levelStyle[areaAlert.level]}`}
+            >
+              <p className="font-bold">{areaAlert.title}</p>
+              <p className="mt-1">{areaAlert.reasons.join(" · ")}</p>
+              <p className="mt-1">{areaAlert.advice}</p>
+            </div>
+          )}
+          {areaWeather ? (
+            <WeatherNow
+              place={areaName}
+              weather={areaWeather}
+              alert={areaAlert}
+            />
+          ) : (
+            <p className="text-xs text-slate-600">
+              {weather.status === "loading"
+                ? "Loading live weather…"
+                : weather.error || "Live weather unavailable for this area."}
+            </p>
+          )}
+        </section>
         <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-          {[
-            {
-              label: "Monitored streets",
-              value: dashboard?.summary.totalMonitoredStreets,
-              icon: MapPin,
-            },
-            {
-              label: "Flooded / impassable",
-              value: dashboard?.summary.floodedOrImpassableCount,
-              icon: Droplets,
-            },
-            {
-              label: "Rainfall",
-              value: dashboard ? (rainfall ?? "—") : undefined,
-              icon: CloudRain,
-            },
-            {
-              label: "Active observations",
-              value: dashboard?.summary.activeAreaReports,
-              icon: MessageSquare,
-            },
-          ].map(({ label, value, icon: Icon }) => (
+          {tiles.map(({ label, value, icon: Icon }) => (
             <div className="panel px-5 py-4" key={label}>
               <Icon
                 size={19}
@@ -403,15 +610,21 @@ export default function StreetMonitor() {
                 ))}
             </div>
             <p className="mt-1 text-xs text-slate-600">
-              From moderated community reports, valid for 24 hours. Unknown
-              means no current observation. Not a safe-travel guarantee.
+              {service === "offline"
+                ? "Outlooks combine live rainfall for the area with the type of road. They are guidance, not observations. Not a safe-travel guarantee."
+                : "From moderated community reports, valid for 24 hours. Unknown means no current observation. Not a safe-travel guarantee."}
               {dashboard?.dataMode === "synthetic" &&
                 " Demo: synthetic sample data."}
-              {rainfall &&
-                ` Rainfall ${rainfall} · ${dashboard?.weather.source}.`}
+              {rainfall && ` Rainfall ${rainfall} · ${rainSource}.`}
             </p>
           </div>
-          {loading && !dashboard && (
+          {service === "offline" && localArea && (
+            <OfflineStreets
+              area={localArea}
+              alertRank={areaAlert ? alertRank : null}
+            />
+          )}
+          {loading && !dashboard && service !== "offline" && (
             <>
               <p role="status" className="sr-only">
                 Loading conditions…
@@ -539,9 +752,16 @@ export default function StreetMonitor() {
             <h2 className="text-base font-extrabold text-slate-800">
               Community observations
             </h2>
-            <p className="mt-1 text-xs text-slate-600">
-              Confirmed observations for the selected area.
-            </p>
+            {service === "offline" ? (
+              <LocalReports
+                zone={localArea?.overviewZone}
+                onOpenReports={openReports}
+              />
+            ) : (
+              <p className="mt-1 text-xs text-slate-600">
+                Confirmed observations for the selected area.
+              </p>
+            )}
             {dashboard && !dashboard.reports.length && (
               <p className="mt-4 text-sm text-slate-600">
                 No active observations in this area.
@@ -570,7 +790,7 @@ export default function StreetMonitor() {
                   Area alert stream
                 </h2>
                 <p className="mt-1 text-xs text-slate-600">
-                  New events for this area during your visit.
+                  Weather alerts and new events for this area during your visit.
                 </p>
               </div>
               {user?.role === "admin" && dashboard?.simulationEnabled && (
@@ -591,10 +811,34 @@ export default function StreetMonitor() {
               )}
             </div>
             <div aria-live="polite">
+              {areaAlert && (
+                <article
+                  className={`mt-4 rounded-lg border p-3 ${levelStyle[areaAlert.level]}`}
+                >
+                  <h3 className="text-sm font-bold">
+                    {ALERT_LABEL[areaAlert.level]} · weather
+                  </h3>
+                  <p className="mt-1 text-sm">
+                    {areaAlert.reasons.length
+                      ? areaAlert.reasons.join(" · ")
+                      : `${areaWeather?.condition}. No significant rain expected in the next 6 hours.`}
+                  </p>
+                  <p className="mt-2 text-xs">
+                    Open-Meteo ·{" "}
+                    {areaWeather
+                      ? relativeTime(
+                          new Date(areaWeather.observedAt).toISOString(),
+                          now || Date.now(),
+                        )
+                      : ""}
+                  </p>
+                </article>
+              )}
               {!alerts.length && (
                 <p className="mt-4 text-sm text-slate-600">
-                  No new alerts. Confirmed reports and demo cloudbursts appear
-                  here when alerts are connected.
+                  {service === "offline"
+                    ? "Community alerts resume when the neighbourhood service reconnects."
+                    : "No new community alerts. Confirmed reports and demo cloudbursts appear here when alerts are connected."}
                 </p>
               )}
               {alerts.map((event, i) => (
@@ -616,7 +860,31 @@ export default function StreetMonitor() {
             </div>
           </section>
         </div>
-        {user && (
+        <NeighbourhoodGuide
+          area={localArea}
+          areaName={areaName}
+          alertRank={alertRank}
+        />
+        {service === "offline" && (
+          <section className="panel p-5 text-sm text-slate-700">
+            <h2 className="text-base font-extrabold text-slate-800">
+              Report an observation
+            </h2>
+            <p className="mt-2">
+              Signing in and moderated street reports need the neighbourhood
+              service, which is reconnecting. You can still add an observation
+              in{" "}
+              <button
+                className="min-h-11 font-semibold text-blue-700 underline"
+                onClick={openReports}
+              >
+                Community reports
+              </button>
+              , or call 1533 to report waterlogging to the civic authority.
+            </p>
+          </section>
+        )}
+        {user && service === "online" && (
           <>
             <section
               className="panel space-y-4 p-5"

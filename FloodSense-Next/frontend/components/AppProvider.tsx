@@ -13,9 +13,12 @@ import {
   getZone,
   rainfallAt,
   score,
+  type LiveRain,
   type Report,
   type Scenario,
 } from "../lib/demo";
+import { buildAlert, liveRainAt, type WeatherAlert } from "../lib/weather";
+import { useLiveWeather, type LiveWeatherState } from "../lib/useLiveWeather";
 import {
   createApiRepository,
   createSessionRepository,
@@ -32,6 +35,8 @@ import {
 } from "../lib/live";
 import { readStored, writeStored } from "../lib/storage";
 import { isFirstVisit } from "./Intro";
+
+const ZONE_POINTS = ZONES.map((z) => ({ id: z.id, lat: z.lat, lng: z.lng }));
 
 export type DataMode = "live" | "simulation";
 export type LiveData = {
@@ -59,6 +64,15 @@ type AppState = {
   setScenario: (s: Scenario) => void;
   live: LiveData;
   refreshLive: () => void;
+  /** Open-Meteo weather for every model location (fetched in both modes). */
+  weather: LiveWeatherState;
+  /** Weather alert for each model location with weather data. */
+  alertMap: Record<string, WeatherAlert>;
+  alerts: WeatherAlert[];
+  /** Live rainfall inputs used for a location's score, when Open-Meteo has data. */
+  liveRainFor: (id: string) => LiveRain | undefined;
+  /** Where Live rainfall comes from right now. */
+  liveSource: "open-meteo" | "neighbourhood" | "none";
   /** Observations that count towards scores in the current mode. */
   scoreReports: Report[];
   /** Selected area for the risk model (always a simulation area). */
@@ -106,7 +120,8 @@ export default function AppProvider({
   children: React.ReactNode;
 }) {
   const apiBase = process.env.NEXT_PUBLIC_API_BASE_URL;
-  const [mode, setModeState] = useState<DataMode>("simulation");
+  // Live weather is the default rainfall source; a stored choice wins.
+  const [mode, setModeState] = useState<DataMode>("live");
   const [userScenario, setScenario] = useState<Scenario>({
     rainfall: 30,
     minute: 0,
@@ -215,6 +230,38 @@ export default function AppProvider({
     return () => clearInterval(timer);
   }, [mode, loadLive]);
 
+  const weather = useLiveWeather(ZONE_POINTS);
+  const alertMap = useMemo(
+    () =>
+      Object.fromEntries(
+        ZONES.filter((z) => weather.data[z.id]).map((z) => [
+          z.id,
+          buildAlert(weather.data[z.id], z.name, z.vulnerability >= 0.9),
+        ]),
+      ) as Record<string, WeatherAlert>,
+    [weather.data],
+  );
+  const alerts = useMemo(() => Object.values(alertMap), [alertMap]);
+  const liveInputs = useMemo<Record<string, LiveRain>>(
+    () =>
+      Object.fromEntries(
+        ZONES.filter((z) => weather.data[z.id]).map((z) => [
+          z.id,
+          liveRainAt(weather.data[z.id], 0),
+        ]),
+      ),
+    [weather.data],
+  );
+  const liveRainFor = useCallback(
+    (id: string) => (mode === "live" ? liveInputs[id] : undefined),
+    [mode, liveInputs],
+  );
+  const liveSource: AppState["liveSource"] = Object.keys(liveInputs).length
+    ? "open-meteo"
+    : live.status === "ready"
+      ? "neighbourhood"
+      : "none";
+
   const scoreReports = useMemo(
     () =>
       mode === "live"
@@ -231,13 +278,13 @@ export default function AppProvider({
   );
   const displayRain = useMemo(() => {
     if (mode !== "live") return rainfallAt(userScenario);
-    const values = ZONES.map((z) => live.rain[z.id]?.rainfall).filter(
-      (v): v is number => typeof v === "number",
-    );
+    const values = ZONES.map(
+      (z) => liveInputs[z.id]?.rateMmHr ?? live.rain[z.id]?.rainfall,
+    ).filter((v): v is number => typeof v === "number");
     return values.length
       ? values.reduce((a, b) => a + b, 0) / values.length
       : 0;
-  }, [mode, live.rain, userScenario]);
+  }, [mode, live.rain, liveInputs, userScenario]);
 
   const loadReports = useCallback(
     async (signal?: AbortSignal) => {
@@ -322,8 +369,9 @@ export default function AppProvider({
   );
 
   const getRisk = useCallback(
-    (id: string) => score(getZone(id), scenarioFor(id), scoreReports),
-    [scenarioFor, scoreReports],
+    (id: string) =>
+      score(getZone(id), scenarioFor(id), scoreReports, liveRainFor(id)),
+    [scenarioFor, scoreReports, liveRainFor],
   );
   const risks = useMemo(
     () => Object.fromEntries(ZONES.map((z) => [z.id, getRisk(z.id)])),
@@ -350,7 +398,15 @@ export default function AppProvider({
     userScenario,
     setScenario,
     live,
-    refreshLive: () => void loadLive(),
+    refreshLive: () => {
+      weather.refresh();
+      void loadLive();
+    },
+    weather,
+    alertMap,
+    alerts,
+    liveRainFor,
+    liveSource,
     scoreReports,
     area,
     liveArea,

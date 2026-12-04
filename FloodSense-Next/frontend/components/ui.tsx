@@ -203,24 +203,38 @@ const minuteText = (m: number) => (m === 0 ? "Now" : `+${m} min`);
  * live mode the scores use the latest provider rainfall instead.
  */
 export function ScenarioControls({ compact = false }: { compact?: boolean }) {
-  const { mode, setMode, userScenario, setScenario, live, refreshLive, now } =
-    useApp();
+  const {
+    mode,
+    setMode,
+    userScenario,
+    setScenario,
+    live,
+    refreshLive,
+    now,
+    weather,
+    liveSource,
+  } = useApp();
   const areas = live.areas.filter((a) => a.rainfall !== null).length;
+  const updated =
+    liveSource === "open-meteo" ? weather.updatedAt : live.updatedAt || null;
   if (mode === "live")
     return (
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">
         <div role="status" className="min-w-0 flex-1 space-y-1">
           <SourceTag />
           <p>
-            {live.status === "loading" && "Loading live readings…"}
-            {live.status === "ready" &&
-              (areas
-                ? `Each location uses rainfall from its nearest neighbourhood-service area (${areas} reporting) and approved community reports.`
-                : "No area returned rainfall, so scores use history and approved reports only.")}
-            {live.status === "unavailable" &&
-              "The neighbourhood service is unavailable, so scores use history and your reports only."}
-            {live.updatedAt > 0 &&
-              ` Updated ${relativeTime(new Date(live.updatedAt).toISOString(), now || Date.now())}; refreshes every 5 min.`}
+            {liveSource === "open-meteo"
+              ? "Each location uses Open-Meteo model rainfall for its own coordinates (current rate and the past 3 hours) plus approved community reports."
+              : liveSource === "neighbourhood"
+                ? areas
+                  ? `Open-Meteo is unavailable, so each location uses rainfall from its nearest neighbourhood-service area (${areas} reporting) and approved community reports.`
+                  : "No source returned rainfall, so scores use history and approved reports only."
+                : weather.status === "loading" || live.status === "loading"
+                  ? "Loading live readings…"
+                  : "Live weather is unavailable, so scores use history and your reports only."}
+            {updated
+              ? ` Updated ${relativeTime(new Date(updated).toISOString(), now || Date.now())}.`
+              : ""}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -320,6 +334,9 @@ export function useSnapshotExport() {
     mode,
     live,
     notify,
+    weather,
+    alertMap,
+    liveRainFor,
   } = useApp();
   return () => {
     const header = [
@@ -334,6 +351,10 @@ export function useSnapshotExport() {
       "Rainfall (mm/h)",
       "Rainfall source",
       "Minutes ahead",
+      "Rain now (mm/h, Open-Meteo)",
+      "Rain past 24h (mm)",
+      "Temperature (C)",
+      "Weather alert",
     ];
     const rows = AREAS.filter((a) => a.simulation).map((a) => {
       const z = getZone(a.id);
@@ -346,13 +367,21 @@ export function useSnapshotExport() {
         reports.filter((r) => r.zone === z.id).length,
         reports.some((r) => r.zone === z.id && r.blocked),
         mode,
-        rainfallAt(scenarioFor(z.id)).toFixed(1),
+        (liveRainFor(z.id)?.rateMmHr ?? rainfallAt(scenarioFor(z.id))).toFixed(
+          1,
+        ),
         mode === "live"
-          ? live.rain[z.id]?.from
-            ? `${live.rain[z.id].source} · ${live.rain[z.id].from}`
-            : "unavailable"
+          ? liveRainFor(z.id)
+            ? "Open-Meteo"
+            : live.rain[z.id]?.from
+              ? `${live.rain[z.id].source} · ${live.rain[z.id].from}`
+              : "unavailable"
           : "scenario",
         scenarioFor(z.id).minute,
+        weather.data[z.id]?.rateMmHr ?? "",
+        weather.data[z.id]?.past24hMm ?? "",
+        weather.data[z.id]?.tempC ?? "",
+        alertMap[z.id] ? alertMap[z.id].title.split(" · ")[0] : "",
       ];
     });
     const csv = [header, ...rows]
@@ -372,9 +401,19 @@ export function useSnapshotExport() {
 
 /** Says whether the Live inputs are real provider readings or demo values. */
 export function SourceTag() {
-  const { mode, live } = useApp();
+  const { mode, live, liveSource } = useApp();
   if (mode !== "live")
     return <span className="status-pill status-unknown">Scenario</span>;
+  if (liveSource === "open-meteo")
+    return (
+      <span className="status-pill status-low">
+        <span
+          aria-hidden="true"
+          className="h-1.5 w-1.5 rounded-full bg-emerald-600"
+        />
+        Live · Open-Meteo weather
+      </span>
+    );
   if (live.status !== "ready")
     return (
       <span className="status-pill status-unknown">Live · unavailable</span>

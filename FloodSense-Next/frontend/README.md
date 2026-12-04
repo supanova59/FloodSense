@@ -21,6 +21,9 @@ Checks: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`. GitHub
 
 ## What works
 
+- **Live weather (new):** current temperature, feels-like, humidity, wind/gusts, rain rate, past 3 h / 24 h totals and a 6-hour rain outlook for every monitored location from [Open-Meteo](https://open-meteo.com) (free, no API key, fetched from the browser every 10 minutes). "Live weather" is the default rainfall source for risk scores, routes and the CSV export; the planning scenarios remain selectable.
+- **Weather alerts (new):** rain advisory / flood watch / flood warning / severe flood warning per location (`lib/weather.ts`, thresholds based on IMD rainfall categories plus hourly intensity, thunderstorms and gusts). Shown as a page banner and a header bell; users can opt in to browser notifications, which fire once per escalation (warnings repeat after 3 h).
+- **My neighbourhood reference mode (new):** when the street backend is asleep or not connected (502/503/timeout), the view no longer dead-ends. It shows bundled area and street data (`lib/neighbourhood.ts`), live weather and alerts, weather-based street outlooks, BBMP flood-prone/low-lying/vulnerable locations within 2.5 km, emergency and civic helplines, and safety tips, while reconnecting in the background.
 - Responsive app shell and five views: Overview, Risk explorer, Route intelligence, Community reports, City operations.
 - Real Leaflet map with OpenStreetMap standard tiles, clickable markers and map interactions.
 - Supplied BBMP reference point layers — 70 flood-prone, 128 low-lying and 200 flood-vulnerable locations — with on/off toggles, hover names and popups showing ward/zone. Source KML is in `data/bbmp/`; run `npm run data:build` to regenerate `public/data/*.geojson` after updating it. One low-lying record with no coordinates is skipped.
@@ -37,7 +40,7 @@ Checks: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`. GitHub
 
 ## Important
 
-Water-level samples, flood-risk, rainfall and route estimates are **simulated**. Community observations are unverified. No physical sensors, backend, database, external weather API, realtime service, AI analysis, or notification infrastructure is included. Do not use results for safety decisions. Images are previewed locally only — they are not uploaded, persisted, or AI-processed. Assigning a demonstration team changes response status only; it does not reduce environmental risk.
+Water-level samples, flood-risk, rainfall and route estimates are **simulated**. Community observations are unverified. Weather comes from Open-Meteo model data, not physical sensors or rain gauges; alerts are prototype rules, not official IMD/KSNDMC warnings. Do not use results for safety decisions. Images are previewed locally only — they are not uploaded, persisted, or AI-processed. Assigning a demonstration team changes response status only; it does not reduce environmental risk.
 
 ## Where to plug in a backend later
 

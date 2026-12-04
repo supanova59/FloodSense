@@ -52,6 +52,7 @@ async function proxy(
       body,
       cache: "no-store",
       redirect: "error",
+      // Allow the backend's 12-second AI request to complete before proxy timeout.
       signal: AbortSignal.timeout(15000),
     });
     const data = upstream.status === 204 ? null : await upstream.json();

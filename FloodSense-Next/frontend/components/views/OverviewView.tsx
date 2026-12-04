@@ -14,7 +14,7 @@ import { ZONES, getZone, severity } from "../../lib/demo";
 import { reportAge } from "../../lib/reports";
 import { useApp } from "../AppProvider";
 import RiskExplanation from "../RiskExplanation";
-import { AlertToggle } from "../FloodAlerts";
+import WeatherPanel from "../WeatherPanel";
 import RiskMap from "../RiskMapLoader";
 import {
   AreaSelect,
@@ -49,6 +49,10 @@ export default function OverviewView() {
     area,
     setArea,
     openReport,
+    weather,
+    alertMap,
+    liveRainFor,
+    liveSource,
   } = useApp();
   const exportSnapshot = useSnapshotExport();
   const high = riskList.filter((z) => z.risk >= 65);
@@ -62,6 +66,7 @@ export default function OverviewView() {
         ? "now"
         : `in ${userScenario.minute} minutes`;
   const zoneRain = live.rain[area];
+  const zoneLive = liveRainFor(area);
   // On narrow layouts the assessment sits below the map, so bring it into view.
   const selectFromMap = (id: string) => {
     setArea(id);
@@ -155,9 +160,11 @@ export default function OverviewView() {
             value={rain.toFixed(1)}
             foot={
               mode === "live"
-                ? live.sample
-                  ? "mm/h · average · sample data"
-                  : "mm/h · average of live readings"
+                ? liveSource === "open-meteo"
+                  ? "mm/h · average · Open-Meteo"
+                  : live.sample
+                    ? "mm/h · average · sample data"
+                    : "mm/h · average of live readings"
                 : "mm/h · scenario"
             }
           />
@@ -169,6 +176,17 @@ export default function OverviewView() {
             color="green"
           />
         </div>
+        <WeatherPanel
+          places={ZONES}
+          weather={weather.data}
+          alerts={alertMap}
+          selected={area}
+          onSelect={setArea}
+          status={weather.status}
+          error={weather.error}
+          updatedAt={weather.updatedAt}
+          onRefresh={weather.refresh}
+        />
         <div className="grid gap-5 xl:grid-cols-[1.55fr_1fr]">
           <div className="space-y-5">
             <section className="panel overflow-hidden">
@@ -283,10 +301,18 @@ export default function OverviewView() {
                 <div className="flex justify-between gap-3">
                   <dt className="text-slate-600">Rainfall used</dt>
                   <dd className="text-right font-bold">
-                    {zoneRain?.rainfall != null
-                      ? `${zoneRain.rainfall.toFixed(1)} mm/h`
-                      : "Unavailable"}
-                    {zoneRain?.from && (
+                    {zoneLive
+                      ? `${zoneLive.rateMmHr.toFixed(1)} mm/h`
+                      : zoneRain?.rainfall != null
+                        ? `${zoneRain.rainfall.toFixed(1)} mm/h`
+                        : "Unavailable"}
+                    {zoneLive && (
+                      <span className="block text-xs font-normal text-slate-600">
+                        Open-Meteo at this location ·{" "}
+                        {zoneLive.accumulatedMm.toFixed(1)} mm in past 3 h
+                      </span>
+                    )}
+                    {!zoneLive && zoneRain?.from && (
                       <span className="block text-xs font-normal text-slate-600">
                         {zoneRain.km < 1
                           ? `${zoneRain.from} reading`
@@ -316,11 +342,11 @@ export default function OverviewView() {
               </div>
             </dl>
             <RiskExplanation
+              live={zoneLive}
               zone={area}
               scenario={scenarioFor(area)}
               reports={scoreReports}
             />
-            <AlertToggle area={area} />
           </section>
         </div>
         <section className="panel panel-pad">

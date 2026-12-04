@@ -131,12 +131,21 @@ export function accumulation(s: Scenario, minute = s.minute) {
   for (let t = -30; t <= minute; t += 5) a += (rainfallAt(s, t) * 5) / 60;
   return a;
 }
-export function riskBreakdown(z: Zone, s: Scenario, reps: Report[]) {
+/** Live rainfall inputs (from provider weather) that replace the simulated scenario curve. */
+export type LiveRain = { rateMmHr: number; accumulatedMm: number };
+export function riskBreakdown(
+  z: Zone,
+  s: Scenario,
+  reps: Report[],
+  live?: LiveRain,
+) {
   const rr = reps.filter((r) => r.zone === z.id),
     blocked = rr.some((r) => r.blocked);
+  const rate = live ? live.rateMmHr : rainfallAt(s),
+    accumulated = live ? live.accumulatedMm : accumulation(s);
   const history = z.history * 16,
-    rain = z.vulnerability * rainfallAt(s) * 0.7,
-    water = z.vulnerability * accumulation(s) * 2.2;
+    rain = z.vulnerability * rate * 0.7,
+    water = z.vulnerability * accumulated * 2.2;
   const drainage = blocked ? (rain + water) * 0.35 + 6 : 0,
     observations = Math.min(
       20,
@@ -144,16 +153,22 @@ export function riskBreakdown(z: Zone, s: Scenario, reps: Report[]) {
     );
   const factors = [
     { label: "Sample flood history", value: history },
-    { label: "Rainfall exposure", value: rain },
-    { label: "Accumulated rainfall", value: water },
+    {
+      label: live ? "Live rainfall exposure" : "Rainfall exposure",
+      value: rain,
+    },
+    {
+      label: live ? "Rain in past 3 hours" : "Accumulated rainfall",
+      value: water,
+    },
     { label: "Reported drainage blockage", value: drainage },
     { label: "Community observations", value: observations },
   ];
   const raw = factors.reduce((sum, f) => sum + f.value, 0);
   return { factors, raw, total: Math.max(0, Math.min(100, Math.round(raw))) };
 }
-export function score(z: Zone, s: Scenario, reps: Report[]) {
-  return riskBreakdown(z, s, reps).total;
+export function score(z: Zone, s: Scenario, reps: Report[], live?: LiveRain) {
+  return riskBreakdown(z, s, reps, live).total;
 }
 export const severity = (n: number): "high" | "watch" | "low" =>
   n >= 65 ? "high" : n >= 35 ? "watch" : "low";

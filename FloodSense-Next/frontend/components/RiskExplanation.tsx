@@ -2,6 +2,7 @@ import { HelpCircle } from "lucide-react";
 import {
   getZone,
   riskBreakdown,
+  type LiveRain,
   type Report,
   type Scenario,
 } from "../lib/demo";
@@ -10,12 +11,14 @@ export default function RiskExplanation({
   zone,
   scenario,
   reports,
+  live,
 }: {
   zone: string;
   scenario: Scenario;
   reports: Report[];
+  live?: LiveRain;
 }) {
-  const result = riskBreakdown(getZone(zone), scenario, reports);
+  const result = riskBreakdown(getZone(zone), scenario, reports, live);
   const capped = result.raw > 100;
   return (
     <details

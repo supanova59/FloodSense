@@ -17,7 +17,7 @@ import { useApp, type DataMode } from "./AppProvider";
 import ReportDialog from "./ReportDialog";
 import Intro from "./Intro";
 import ThemeSwitch from "./ThemeSwitch";
-import { AlertWatcher } from "./FloodAlerts";
+import { AlertBanner, AlertBell } from "./AlertCenter";
 import { OfflineNotice, useServiceWorker } from "./AppSupport";
 import { useT } from "./I18n";
 import { LANGUAGES, isLanguage, type MessageKey } from "../lib/i18n";
@@ -179,6 +179,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     reportMode,
     introOpen,
     closeIntro,
+    alerts,
+    notify,
   } = useApp();
   const { t } = useT();
   useServiceWorker();
@@ -327,10 +329,11 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                 {pageKey(pathname) ? t(pageKey(pathname)!) : "FloodSense"}
               </span>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex items-center gap-2 sm:gap-3">
               <span className="hidden text-xs text-slate-600 lg:inline">
                 {t("shell.city")}
               </span>
+              <AlertBell alerts={alerts} onToast={notify} />
               <ModeSwitch />
             </div>
           </div>
@@ -343,6 +346,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           tabIndex={-1}
           className="mx-auto max-w-[1510px] px-4 pb-28 pt-6 outline-none md:px-9 lg:pt-8"
         >
+          <AlertBanner alerts={alerts} />
           <div key={pathname} className="fade-enter">
             {children}
           </div>
@@ -360,7 +364,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         />
       )}
       <Intro open={introOpen && !reportOpen} onClose={closeIntro} />
-      <AlertWatcher />
       <Toast />
     </div>
   );
