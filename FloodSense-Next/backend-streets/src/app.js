@@ -43,7 +43,7 @@ function createServer() {
           err.code === 11000
             ? "Record already exists"
             : status >= 500
-              ? typeof err.aiDiagnostic === "string" && /^(HTTP_[45][0-9]{2}|ECONNABORTED|ETIMEDOUT|ENOTFOUND|ECONNRESET|ERR_NETWORK|STOP|MAX_TOKENS|SAFETY|RECITATION|OTHER|unknown|INVALID_OUTPUT|REQUEST_FAILED)$/.test(err.aiDiagnostic)
+              ? typeof err.aiDiagnostic === "string" && /^(KEY_INVALID|REGION_UNSUPPORTED|PROJECT_ACCESS|THINKING_CONFIG|OUTPUT_CONFIG|TOKEN_CONFIG|REQUEST_INVALID|HTTP_[45][0-9]{2}|ECONNABORTED|ETIMEDOUT|ENOTFOUND|ECONNRESET|ERR_NETWORK|STOP|MAX_TOKENS|SAFETY|RECITATION|OTHER|unknown|INVALID_OUTPUT|REQUEST_FAILED)$/.test(err.aiDiagnostic)
                 ? `AI assistance is unavailable (${err.aiDiagnostic}). Choose a category manually.`
                 : "Service unavailable. Please retry later"
               : err.message,
@@ -52,3 +52,4 @@ function createServer() {
   return { app, server, io };
 }
 module.exports = { createServer };
+

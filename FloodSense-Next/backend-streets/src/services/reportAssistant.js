@@ -39,8 +39,22 @@ async function suggestCategory(description) {
     const status = Number.isInteger(err.response?.status) && err.response.status >= 400 && err.response.status <= 599 ? err.response.status : null;
     const code = ["ECONNABORTED", "ETIMEDOUT", "ENOTFOUND", "ECONNRESET", "ERR_NETWORK"].includes(err.code) ? err.code : "unknown";
     console.warn("[ReportAssistant]", JSON.stringify({ stage, status, code, finishReason }));
-    const diagnostic = status ? `HTTP_${status}` : code !== "unknown" ? code : stage === "response" ? finishReason : stage === "validation" ? "INVALID_OUTPUT" : "REQUEST_FAILED";
+    const providerError = err.response?.data?.error;
+    const reasons = Array.isArray(providerError?.details) ? providerError.details.map(item => item?.reason) : [];
+    const message = typeof providerError?.message === "string" ? providerError.message : "";
+    // Classify locally; never expose the provider message or arbitrary reason strings.
+    const rejection = status === 400
+      ? reasons.includes("API_KEY_INVALID") || /API key not valid|API key expired/i.test(message) ? "KEY_INVALID"
+        : /location.*not supported|country.*not supported/i.test(message) ? "REGION_UNSUPPORTED"
+        : /billing|free tier/i.test(message) ? "PROJECT_ACCESS"
+        : /thinking/i.test(message) ? "THINKING_CONFIG"
+        : /schema|responseMimeType|response_schema/i.test(message) ? "OUTPUT_CONFIG"
+        : /token/i.test(message) ? "TOKEN_CONFIG"
+        : "REQUEST_INVALID"
+      : null;
+    const diagnostic = rejection || (status ? `HTTP_${status}` : code !== "unknown" ? code : stage === "response" ? finishReason : stage === "validation" ? "INVALID_OUTPUT" : "REQUEST_FAILED");
     throw Object.assign(problem(503, "AI assistance is unavailable. Choose a category manually."), { aiDiagnostic: diagnostic });
   }
 }
 module.exports = { suggestCategory, CATEGORIES };
+

@@ -28,6 +28,10 @@ test("AI validates output, rejects missing configuration and hides provider secr
   assert.equal(JSON.parse(warnings.mock.calls.at(-1).arguments[1]).finishReason, "MAX_TOKENS");
   const logs = JSON.stringify(warnings.mock.calls.map(call => call.arguments));
   assert.ok(!logs.includes("test-secret") && !logs.includes("private description"));
+  for (const [message, diagnostic] of [["API key not valid: test-secret", "KEY_INVALID"], ["Unsupported thinking setting", "THINKING_CONFIG"], ["private description", "REQUEST_INVALID"]]) {
+    mock.mock.mockImplementation(async () => { throw { response: { status: 400, data: { error: { message } } } }; });
+    await assert.rejects(suggestCategory("private description"), e => e.aiDiagnostic === diagnostic && !e.message.includes("test-secret"));
+  }
 });
 
 test("weather preserves zero wind and provider time and coalesces refreshes", async (t) => {
