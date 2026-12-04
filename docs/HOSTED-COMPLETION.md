@@ -1,10 +1,10 @@
 # Hosted college demonstration: remaining setup
 
-The application is not yet verified end-to-end on a hosted backend. Keep issue #10 open until the checklist below passes. The frontend remains on Netlify. Recommended backend: a Render Node web service connected to Atlas. This is a public academic demonstration, not a validated flood-warning service.
+The backend is hosted on Render and connected to Atlas; complete end-to-end acceptance still requires live Gemini and administrator moderation checks. Keep issue #10 open until the checklist below passes. The frontend remains on Netlify. Backend: https://floodsense-backend-fx8g.onrender.com. This is a public academic demonstration, not a validated flood-warning service.
 
 ## 1. Review and release
 
-PR #8 requires a collaborator with write access to approve it. Do not disable branch protection. The Review 2 branch builds on #8; merge its changes only after checking the combined preview. Existing PRs #6 and #7 are incorporated into #8 with fixes; do not merge their older versions separately.
+PRs #6, #7, #8 and #11 are merged. No open pull requests were found on 4 December 2026. Keep branch protection enabled for subsequent changes. Render still tracks codex/review2-completion with automatic deployment off; switch it to main after release verification.
 
 ## 2. Create the backend service
 
@@ -35,7 +35,7 @@ Set backend origin (for example the actual `https://YOUR-SERVICE.onrender.com`) 
 
 Apply these to the intended preview/production contexts and rebuild. Keep MongoDB and provider keys on the backend only. Keep `NEXT_PUBLIC_API_BASE_URL` unset: that belongs to the separate scenario report adapter. Existing Next.js build settings remain unchanged.
 
-## 5. API keys: pending manual setup
+## 5. API keys and verification
 
 Weather: https://home.openweathermap.org/api_keys → create a Current Weather Data key, verify email and allow activation time. Store as `OPENWEATHER_API_KEY` on Render.
 
@@ -47,18 +47,23 @@ AI integration remains **pending live verification** until a real provider call 
 
 ## 6. Acceptance checklist and report evidence
 
-- [ ] Backend `/api/health` returns HTTP 200 and `ready: true`.
-- [ ] Areas and streets load through the Netlify app.
+- [x] Backend `/api/health` returns HTTP 200 and `ready: true`.
+- [x] Areas and streets load through the Netlify app.
 - [ ] Resident registers/signs in, submits a pending report and sees it in My submissions.
 - [ ] A resident cannot moderate or simulate rain.
 - [ ] Reviewer confirms a report; matching street updates; unrelated areas remain unchanged.
 - [ ] A fresh browser/restart still shows the confirmed database-backed report.
 - [ ] AI suggests an appropriate category, user accepts/dismisses; malformed/unavailable responses leave manual submission working.
-- [ ] Weather displays a real provider source and timestamp, or explicitly says unavailable/synthetic as appropriate.
+- [x] Weather displays a real provider source and timestamp, or explicitly says unavailable/synthetic as appropriate.
 - [ ] Socket updates work; polling recovers data when live events disconnect.
-- [ ] Production is checked after protected merges and Netlify deployment.
+- [x] Production is checked after protected merges and Netlify deployment.
 - [ ] Capture real screenshots and update report Chapter 6 and Chapter 8; do not describe pending work as completed.
 
 See `REPORT-CONTENT.md` for copy-ready chapters. Do not include API keys, passwords, connection strings or resident email addresses in screenshots.
 
 References: https://render.com/docs/free ; https://render.com/docs/outbound-ip-addresses ; https://ai.google.dev/gemini-api/docs/api-key ; https://ai.google.dev/gemini-api/docs/structured-output ; https://openweathermap.org/current
+
+## Verified 4 December 2026
+
+OpenWeather returned OpenWeatherMap Live for Bellandur (19.3 C, 88% humidity, provider timestamp 2026-12-03T21:19:17Z). The owner's registered account and pending report exist in Atlas; administrator role is enabled. Do not mark moderation or live Gemini complete until exercised through a signed-in browser. No synthetic reports or water depths were seeded into the observation database.
+

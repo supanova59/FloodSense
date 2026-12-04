@@ -5,6 +5,7 @@ const { suggestCategory } = require("../src/services/reportAssistant");
 const { getAreaWeather } = require("../src/services/weatherService");
 
 test("AI validates output, rejects missing configuration and hides provider secrets", async (t) => {
+  const warnings = t.mock.method(console, "warn", () => {});
   const original = { ...process.env };
   t.after(() => { process.env = original; });
   delete process.env.GEMINI_API_KEY;
@@ -19,6 +20,18 @@ test("AI validates output, rejects missing configuration and hides provider secr
   await assert.rejects(suggestCategory("Street report"), { status: 503 });
   mock.mock.mockImplementation(async () => { throw new Error("test-secret"); });
   await assert.rejects(suggestCategory("Street report"), (e) => e.status === 503 && !e.message.includes("test-secret"));
+  mock.mock.mockImplementation(async () => { throw Object.assign(new Error("test-secret"), { code: "test-secret", response: { status: 429, data: "private description" }, config: { headers: { secret: "test-secret" } } }); });
+  await assert.rejects(suggestCategory("private description"), { status: 503 });
+  assert.deepEqual(JSON.parse(warnings.mock.calls.at(-1).arguments[1]), { stage: "request", status: 429, code: "unknown", finishReason: "unknown" });
+  mock.mock.mockImplementation(async () => ({ data: { candidates: [{ finishReason: "MAX_TOKENS" }] } }));
+  await assert.rejects(suggestCategory("private description"), { status: 503 });
+  assert.equal(JSON.parse(warnings.mock.calls.at(-1).arguments[1]).finishReason, "MAX_TOKENS");
+  const logs = JSON.stringify(warnings.mock.calls.map(call => call.arguments));
+  assert.ok(!logs.includes("test-secret") && !logs.includes("private description"));
+  for (const [message, diagnostic] of [["API key not valid: test-secret", "KEY_INVALID"], ["Unsupported thinking setting", "THINKING_CONFIG"], ["private description", "REQUEST_INVALID"]]) {
+    mock.mock.mockImplementation(async () => { throw { response: { status: 400, data: { error: { message } } } }; });
+    await assert.rejects(suggestCategory("private description"), e => e.aiDiagnostic === diagnostic && !e.message.includes("test-secret"));
+  }
 });
 
 test("weather preserves zero wind and provider time and coalesces refreshes", async (t) => {
