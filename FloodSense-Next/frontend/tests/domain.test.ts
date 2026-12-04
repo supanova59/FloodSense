@@ -171,3 +171,9 @@ test("HTTP adapter uses documented paths and rejects service errors or invalid r
     /not a list/,
   );
 });
+
+test("live scenarios use the observed rainfall rate directly", async () => {
+  const { rainfallAt } = await import("../lib/demo");
+  assert.equal(rainfallAt({ rainfall: 18.5, minute: 0, live: true }), 18.5);
+  assert.ok(rainfallAt({ rainfall: 18.5, minute: 0 }) < 18.5);
+});
