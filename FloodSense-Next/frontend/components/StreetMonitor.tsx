@@ -6,11 +6,22 @@ import {
   Droplets,
   MapPin,
   MessageSquare,
+  Plus,
   RefreshCw,
   Radio,
 } from "lucide-react";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
-type User = { id: string; name: string; role: "resident" | "admin" };
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
+import { useApp } from "./AppProvider";
+import AuthDialog, { type User } from "./AuthDialog";
+import { DepthBadge, PageHeader } from "./ui";
+import { relativeTime } from "../lib/storage";
+
 type Area = { slug: string; name: string };
 type Report = {
   id: string;
@@ -64,43 +75,74 @@ async function api<T>(
   if (!res.ok) throw new Error(data?.message || "Request failed");
   return data;
 }
+
+// Set by the proxy next to the HttpOnly session cookie so the page only asks
+// "who am I?" when a session exists (avoids a 401 for every signed-out visit).
+const hasSessionHint = () =>
+  document.cookie.split("; ").includes("floodsense_signed_in=1");
+
+const statusStyle: Record<string, string> = {
+  CLEAR: "status-low",
+  WATERLOGGED: "status-watch",
+  FLOODED: "status-high",
+  IMPASSABLE: "status-high",
+};
+
+function StreetSkeleton() {
+  return (
+    <div className="grid gap-3 md:grid-cols-2" aria-hidden="true">
+      {[0, 1, 2, 3].map((i) => (
+        <div key={i} className="rounded-xl border border-slate-200 p-4">
+          <div className="skeleton h-4 w-2/5" />
+          <div className="skeleton mt-2 h-3 w-3/5" />
+          <div className="skeleton mt-4 h-6 w-1/3" />
+          <div className="skeleton mt-4 h-3 w-1/2" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default function StreetMonitor() {
+  const { liveArea, setArea, mode, setMode, now, notify } = useApp();
   const [refreshTick, setRefreshTick] = useState(0);
   const [connection, setConnection] = useState("Periodic updates");
   const [alerts, setAlerts] = useState<
     { timestamp: string; report?: Report; type: string }[]
   >([]);
   const [areas, setAreas] = useState<Area[]>([]),
-    [area, setArea] = useState(""),
     [dashboard, setDashboard] = useState<Dashboard | null>(null);
   const [user, setUser] = useState<User | null>(null),
     [mine, setMine] = useState<Report[]>([]),
     [pending, setPending] = useState<Report[]>([]);
   const [error, setError] = useState(""),
-    [message, setMessage] = useState(""),
     [busy, setBusy] = useState(false),
-    [register, setRegister] = useState(false),
+    [authOpen, setAuthOpen] = useState(false),
     [loading, setLoading] = useState(true);
+  const formRef = useRef<HTMLFormElement>(null);
+  const focusForm = useRef(false);
+  const area = areas.some((a) => a.slug === liveArea)
+    ? liveArea
+    : (areas[0]?.slug ?? "");
+
   useEffect(() => {
     let alive = true;
     api<{ data: Area[] }>("areas")
       .then((r) => {
-        if (alive) {
-          setAreas(r.data);
-          setArea(r.data[0]?.slug || "");
-        }
+        if (alive) setAreas(r.data);
       })
       .catch((e) => {
-        if (alive) setError(e.message);
-      })
-      .finally(() => {
-        if (alive) setLoading(false);
+        if (alive) {
+          setError(e.message);
+          setLoading(false);
+        }
       });
-    api<{ user: User }>("auth/me")
-      .then((r) => {
-        if (alive) setUser(r.user);
-      })
-      .catch(() => {});
+    if (hasSessionHint())
+      api<{ user: User }>("auth/me")
+        .then((r) => {
+          if (alive) setUser(r.user);
+        })
+        .catch(() => {});
     return () => {
       alive = false;
     };
@@ -110,7 +152,7 @@ export default function StreetMonitor() {
     const url = process.env.NEXT_PUBLIC_STREET_SOCKET_URL;
     if (!url || !area) return;
     const socket = io(url, { transports: ["websocket"] });
-    setConnection("Connecting alerts...");
+    setConnection("Connecting alerts…");
     socket.on("connect", () => {
       socket.emit("joinArea", area);
       setConnection("Area alerts connected");
@@ -169,10 +211,15 @@ export default function StreetMonitor() {
       clearInterval(timer);
     };
   }, [area, refreshTick]);
+  useEffect(() => {
+    if (!user || !focusForm.current) return;
+    focusForm.current = false;
+    formRef.current?.scrollIntoView({ block: "center" });
+    formRef.current?.querySelector<HTMLElement>("select, input")?.focus();
+  }, [user]);
   async function action(fn: () => Promise<void>) {
     setBusy(true);
     setError("");
-    setMessage("");
     try {
       await fn();
     } catch (e) {
@@ -181,18 +228,11 @@ export default function StreetMonitor() {
       setBusy(false);
     }
   }
-  function signIn(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const form = new FormData(e.currentTarget);
-    void action(async () => {
-      const r = await api<{ user: User }>(
-        register ? "auth/register" : "auth/login",
-        "POST",
-        Object.fromEntries(form),
-      );
-      setUser(r.user);
-      setMessage("Signed in.");
-    });
+  function startReport() {
+    if (user) {
+      formRef.current?.scrollIntoView({ block: "center" });
+      formRef.current?.querySelector<HTMLElement>("select, input")?.focus();
+    } else setAuthOpen(true);
   }
   function report(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -205,7 +245,7 @@ export default function StreetMonitor() {
         reportedWaterDepthCm: Number(fields.reportedWaterDepthCm),
       });
       form.reset();
-      setMessage(
+      notify(
         "Report saved for review. It will affect street conditions after approval.",
       );
       await refreshPersonal();
@@ -215,458 +255,504 @@ export default function StreetMonitor() {
     await api(`reports/${id}/status`, "PATCH", { status });
     await refreshPersonal();
     if (area) setDashboard(await api<Dashboard>(`areas/${area}`));
-    setMessage(`Report ${status}.`);
+    notify(`Report ${status}.`);
   }
+  const rainfall =
+    dashboard?.weather.rainfallMmPerHr == null
+      ? null
+      : `${dashboard.weather.rainfallMmPerHr} mm/h`;
   return (
-    <section className="space-y-6" aria-label="Neighbourhood conditions">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <span className="inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-800">
-          <Radio size={14} />
-          {connection}
-        </span>
-        <div className="flex flex-wrap gap-2">
-          <button
-            className="btn-secondary"
-            disabled={busy || !area}
-            onClick={() => setRefreshTick((n) => n + 1)}
-          >
-            <RefreshCw size={15} />
-            Refresh data
-          </button>
-          <button
-            className="btn-primary"
-            disabled={
-              busy || !dashboard?.simulationEnabled || user?.role !== "admin"
-            }
-            onClick={() =>
-              void action(async () => {
-                await api(`ai/simulate-rain/${area}`, "POST", {});
-                setRefreshTick((n) => n + 1);
-                setMessage("Synthetic cloudburst saved for this area.");
-              })
-            }
-          >
-            <CloudRain size={15} />
-            Simulate cloudburst
-          </button>
-        </div>
-      </div>
-      <p className="text-xs text-slate-500">
-        Cloudburst simulation is available to reviewers in an isolated demo. It
-        never creates real weather observations.
-      </p>
-      <p className="text-sm text-slate-600">
-        Conditions are based on moderated community reports, valid for 24 hours.
-        Unknown means no current observation. This is not a safe-travel
-        guarantee. Updates refresh every 15 seconds.
-      </p>
-      {error && (
-        <p
-          role="alert"
-          className="rounded-xl border border-red-500/50 p-4 text-red-700"
-        >
-          {error}
-        </p>
-      )}
-      {message && (
-        <p
-          role="status"
-          className="rounded-xl border border-emerald-500/50 p-4 text-emerald-700"
-        >
-          {message}
-        </p>
-      )}
-      {dashboard && (
-        <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-          {[
-            {
-              label: "Monitored streets",
-              value: dashboard.summary.totalMonitoredStreets,
-              icon: MapPin,
-            },
-            {
-              label: "Flooded / impassable",
-              value: dashboard.summary.floodedOrImpassableCount,
-              icon: Droplets,
-            },
-            {
-              label: "Rainfall",
-              value:
-                dashboard.weather.rainfallMmPerHr === null
-                  ? "Unavailable"
-                  : `${dashboard.weather.rainfallMmPerHr} mm/h`,
-              icon: CloudRain,
-            },
-            {
-              label: "Active observations",
-              value: dashboard.summary.activeAreaReports,
-              icon: MessageSquare,
-            },
-          ].map(({ label, value, icon: Icon }) => (
-            <div className="panel p-5" key={label}>
-              <Icon size={19} className="mb-4 text-blue-600" />
-              <p className="text-xs text-slate-500">{label}</p>
-              <p className="mt-2 text-2xl font-extrabold text-slate-800">
-                {value}
-              </p>
-            </div>
-          ))}
-        </div>
-      )}
-      <section className="panel space-y-4 p-5" aria-label="Area conditions">
-        <label className="block">
-          Area
+    <>
+      <PageHeader
+        title="My neighbourhood"
+        sub="Street conditions, local observations and area alerts in one place."
+        actions={
+          <>
+            <button
+              className="btn-secondary"
+              disabled={busy || !area}
+              onClick={() => setRefreshTick((n) => n + 1)}
+            >
+              <RefreshCw size={15} aria-hidden="true" />
+              Refresh
+            </button>
+            <button className="btn-primary" onClick={startReport}>
+              <Plus size={16} aria-hidden="true" />
+              Report a condition
+            </button>
+          </>
+        }
+      />
+      <section className="space-y-5" aria-label="Neighbourhood conditions">
+        {mode === "simulation" && (
+          <p className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700">
+            This page always shows the live neighbourhood service, even in
+            Simulation.{" "}
+            <button
+              className="font-semibold text-blue-700 underline"
+              onClick={() => setMode("live")}
+            >
+              Switch to Live
+            </button>
+          </p>
+        )}
+        <div className="flex flex-wrap items-center gap-3">
+          <label htmlFor="live-area" className="sr-only">
+            Area
+          </label>
           <select
-            className="field mt-2"
+            id="live-area"
+            className="field max-w-xs"
             value={area}
             onChange={(e) => setArea(e.target.value)}
             disabled={!areas.length}
           >
+            {!areas.length && <option value="">Loading areas…</option>}
             {areas.map((a) => (
               <option key={a.slug} value={a.slug}>
                 {a.name}
               </option>
             ))}
           </select>
-        </label>
-        {loading && <p role="status">Loading conditions…</p>}
-        {!loading && !areas.length && !error && (
-          <p>No areas have been imported yet.</p>
+          <span className="inline-flex items-center gap-2 rounded-full border border-blue-100 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-900">
+            <Radio size={14} aria-hidden="true" />
+            {connection}
+          </span>
+        </div>
+        {error && (
+          <p
+            role="alert"
+            className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800"
+          >
+            {error}
+          </p>
         )}
-        {dashboard && (
-          <>
-            <p className="text-sm">
-              {dashboard.dataMode === "synthetic"
-                ? "DEMO: synthetic sample data."
-                : "Community observation mode."}{" "}
-              Rainfall:{" "}
-              {dashboard.weather.rainfallMmPerHr === null
-                ? "Unavailable"
-                : `${dashboard.weather.rainfallMmPerHr} mm/h`}{" "}
-              · {dashboard.weather.source}
+        <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+          {[
+            {
+              label: "Monitored streets",
+              value: dashboard?.summary.totalMonitoredStreets,
+              icon: MapPin,
+            },
+            {
+              label: "Flooded / impassable",
+              value: dashboard?.summary.floodedOrImpassableCount,
+              icon: Droplets,
+            },
+            {
+              label: "Rainfall",
+              value: dashboard ? (rainfall ?? "—") : undefined,
+              icon: CloudRain,
+            },
+            {
+              label: "Active observations",
+              value: dashboard?.summary.activeAreaReports,
+              icon: MessageSquare,
+            },
+          ].map(({ label, value, icon: Icon }) => (
+            <div className="panel px-5 py-4" key={label}>
+              <Icon
+                size={19}
+                className="mb-3 text-blue-700"
+                aria-hidden="true"
+              />
+              <p className="text-xs text-slate-600">{label}</p>
+              {value === undefined ? (
+                <div className="skeleton mt-2 h-7 w-16" aria-hidden="true" />
+              ) : (
+                <p className="mt-1 text-2xl font-extrabold text-slate-800">
+                  {value}
+                </p>
+              )}
+            </div>
+          ))}
+        </div>
+        <section
+          className="panel space-y-4 p-5"
+          aria-labelledby="streets-title"
+        >
+          <div>
+            <h2 id="streets-title" className="text-base font-extrabold">
+              Street conditions
+            </h2>
+            <p className="mt-1 text-xs text-slate-600">
+              From moderated community reports, valid for 24 hours. Unknown
+              means no current observation. Not a safe-travel guarantee.
+              {dashboard?.dataMode === "synthetic" &&
+                " Demo: synthetic sample data."}
+              {rainfall &&
+                ` Rainfall ${rainfall} · ${dashboard?.weather.source}.`}
             </p>
-            <div className="grid gap-3 md:grid-cols-2">
-              {dashboard.streets.map((s) => (
-                <article
-                  className="rounded-xl border border-slate-200 p-4"
-                  key={s.id}
+          </div>
+          {loading && !dashboard && (
+            <>
+              <p role="status" className="sr-only">
+                Loading conditions…
+              </p>
+              <StreetSkeleton />
+            </>
+          )}
+          {!loading && !areas.length && !error && (
+            <p className="text-sm">No areas have been imported yet.</p>
+          )}
+          {dashboard && (
+            <>
+              <div className="grid gap-3 md:grid-cols-2">
+                {dashboard.streets.map((s) => {
+                  const facts = [
+                    s.drainageHealthScore !== null && {
+                      label: "Drainage score",
+                      value: `${s.drainageHealthScore}/100`,
+                    },
+                    dashboard.dataMode === "synthetic" && {
+                      label: "Potholes",
+                      value: String(s.potholes.length),
+                    },
+                    s.estimatedFloodTimeMins !== null && {
+                      label: "Formula ETA",
+                      value: `${s.estimatedFloodTimeMins} min`,
+                    },
+                  ].filter(Boolean) as { label: string; value: string }[];
+                  return (
+                    <article
+                      className="rounded-xl border border-slate-200 p-4"
+                      key={s.id}
+                    >
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="min-w-0">
+                          <h3 className="font-bold">{s.name}</h3>
+                          <p className="mt-0.5 text-xs text-slate-600">
+                            {s.landmark}
+                          </p>
+                        </div>
+                        <span
+                          className={`status-pill shrink-0 ${statusStyle[s.floodStatus] ?? "status-unknown"}`}
+                        >
+                          {s.floodStatus.charAt(0) +
+                            s.floodStatus
+                              .slice(1)
+                              .replaceAll("_", " ")
+                              .toLowerCase()}
+                        </span>
+                      </div>
+                      <p className="mt-3 flex items-center gap-2 text-sm">
+                        {s.currentWaterDepthCm === null ? (
+                          <span className="text-slate-600">
+                            No current reading
+                          </span>
+                        ) : (
+                          <>
+                            <DepthBadge cm={s.currentWaterDepthCm} />
+                            reported water depth
+                          </>
+                        )}
+                      </p>
+                      {facts.length > 0 && (
+                        <dl className="mt-3 flex flex-wrap gap-x-5 gap-y-2 rounded-lg bg-slate-50 p-3 text-xs">
+                          {facts.map((f) => (
+                            <div key={f.label}>
+                              <dt className="text-slate-600">{f.label}</dt>
+                              <dd className="font-bold">{f.value}</dd>
+                            </div>
+                          ))}
+                        </dl>
+                      )}
+                      {s.potholes.length > 0 && (
+                        <details className="mt-2 text-xs">
+                          <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-blue-700">
+                            Pothole details
+                          </summary>
+                          {s.potholes.map((p, i) => (
+                            <p className="mt-1" key={i}>
+                              {p.landmark} · {p.estimatedDepthCm} cm example
+                              depth · {p.dangerRating.replaceAll("_", " ")}
+                            </p>
+                          ))}
+                        </details>
+                      )}
+                      <p className="mt-3 text-xs text-slate-600">
+                        Source: {s.source}
+                        {s.observedAt
+                          ? ` · ${relativeTime(s.observedAt, now || Date.now())}`
+                          : ""}
+                        {dashboard.dataMode === "synthetic" &&
+                          facts.length > 0 &&
+                          " · sample values, not measurements"}
+                      </p>
+                    </article>
+                  );
+                })}
+              </div>
+              {!dashboard.streets.length && (
+                <p className="text-sm">No streets registered for this area.</p>
+              )}
+            </>
+          )}
+        </section>
+        <div className="grid gap-5 xl:grid-cols-[1.5fr_1fr]">
+          <section className="panel p-5">
+            <h2 className="text-base font-extrabold text-slate-800">
+              Community observations
+            </h2>
+            <p className="mt-1 text-xs text-slate-600">
+              Confirmed observations for the selected area.
+            </p>
+            {dashboard && !dashboard.reports.length && (
+              <p className="mt-4 text-sm text-slate-600">
+                No active observations in this area.
+              </p>
+            )}
+            {dashboard?.reports.map((r) => (
+              <article
+                key={r.id}
+                className="mt-4 border-t border-slate-100 pt-4"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <h3 className="text-sm font-bold">{r.streetName}</h3>
+                  <DepthBadge cm={r.reportedWaterDepthCm} />
+                </div>
+                <p className="mt-1 text-sm text-slate-700">{r.description}</p>
+                <p className="mt-2 text-xs text-slate-600">
+                  {r.source} · {relativeTime(r.createdAt, now || Date.now())}
+                </p>
+              </article>
+            ))}
+          </section>
+          <section className="panel p-5">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2 className="text-base font-extrabold text-slate-800">
+                  Area alert stream
+                </h2>
+                <p className="mt-1 text-xs text-slate-600">
+                  New events for this area during your visit.
+                </p>
+              </div>
+              {user?.role === "admin" && dashboard?.simulationEnabled && (
+                <button
+                  className="btn-secondary shrink-0"
+                  disabled={busy}
+                  onClick={() =>
+                    void action(async () => {
+                      await api(`ai/simulate-rain/${area}`, "POST", {});
+                      setRefreshTick((n) => n + 1);
+                      notify("Synthetic cloudburst saved for this area.");
+                    })
+                  }
                 >
-                  <h2 className="font-semibold">{s.name}</h2>
-                  <p className="mt-1 text-xs text-slate-500">{s.landmark}</p>
-                  <p className="mt-2">
-                    {s.floodStatus.replaceAll("_", " ")} ·{" "}
-                    {s.currentWaterDepthCm === null
-                      ? "No current reading"
-                      : `${s.currentWaterDepthCm} cm reported water depth`}
+                  <CloudRain size={15} aria-hidden="true" />
+                  Simulate cloudburst
+                </button>
+              )}
+            </div>
+            <div aria-live="polite">
+              {!alerts.length && (
+                <p className="mt-4 text-sm text-slate-600">
+                  No new alerts. Confirmed reports and demo cloudbursts appear
+                  here when alerts are connected.
+                </p>
+              )}
+              {alerts.map((event, i) => (
+                <article
+                  key={event.timestamp + i}
+                  className="mt-4 rounded-lg bg-blue-50 p-3"
+                >
+                  <h3 className="text-sm font-bold">
+                    {event.report?.streetName || "Area update"}
+                  </h3>
+                  <p className="mt-1 text-sm">
+                    {event.report?.description || event.type}
                   </p>
-                  <dl className="my-4 grid grid-cols-3 gap-3 rounded-lg bg-slate-50 p-3 text-xs">
-                    <div>
-                      <dt className="text-slate-500">Drainage score</dt>
-                      <dd className="mt-1 font-bold">
-                        {s.drainageHealthScore === null
-                          ? "Unknown"
-                          : `${s.drainageHealthScore}/100`}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt className="text-slate-500">Potholes</dt>
-                      <dd className="mt-1 font-bold">
-                        {dashboard.dataMode === "synthetic"
-                          ? s.potholes.length
-                          : "Unsurveyed"}
-                      </dd>
-                    </div>
-                    <div>
-                      <dt className="text-slate-500">Formula ETA</dt>
-                      <dd className="mt-1 font-bold">
-                        {s.estimatedFloodTimeMins === null
-                          ? "Unavailable"
-                          : `${s.estimatedFloodTimeMins} min`}
-                      </dd>
-                    </div>
-                  </dl>
-                  {s.potholes.length > 0 && (
-                    <details className="mb-3 text-xs">
-                      <summary className="cursor-pointer font-semibold text-blue-700">
-                        Pothole details
-                      </summary>
-                      {s.potholes.map((p, i) => (
-                        <p className="mt-2" key={i}>
-                          {p.landmark} · {p.estimatedDepthCm} cm example depth ·{" "}
-                          {p.dangerRating.replaceAll("_", " ")}
-                        </p>
-                      ))}
-                    </details>
-                  )}
-                  {dashboard.dataMode === "synthetic" && (
-                    <p className="mb-3 text-xs text-amber-800">
-                      Drainage, potholes and ETA are synthetic scenario values,
-                      not measured conditions or validated forecasts.
-                    </p>
-                  )}
-                  <p className="mt-1 text-xs text-slate-600">
-                    Source: {s.source}
-                    {s.observedAt
-                      ? ` · ${new Date(s.observedAt).toLocaleString()}`
-                      : ""}
+                  <p className="mt-2 text-xs text-slate-600">
+                    {relativeTime(event.timestamp, now || Date.now())}
                   </p>
                 </article>
               ))}
             </div>
-            {!dashboard.streets.length && (
-              <p>No streets registered for this area.</p>
+          </section>
+        </div>
+        {user && (
+          <>
+            <section
+              className="panel space-y-4 p-5"
+              aria-labelledby="report-form-title"
+            >
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 id="report-form-title" className="text-lg font-extrabold">
+                  Report an observation
+                  <span className="block text-sm font-normal text-slate-600">
+                    Signed in as {user.name}
+                    {user.role === "admin" ? " · reviewer" : ""}
+                  </span>
+                </h2>
+                <button
+                  disabled={busy}
+                  className="btn-secondary"
+                  onClick={() =>
+                    void action(async () => {
+                      await api("auth/logout", "POST", {});
+                      setUser(null);
+                      setMine([]);
+                      setPending([]);
+                    })
+                  }
+                >
+                  Sign out
+                </button>
+              </div>
+              <form
+                ref={formRef}
+                key={area}
+                onSubmit={report}
+                className="grid gap-4 sm:grid-cols-2"
+              >
+                <div>
+                  <label htmlFor="street-id" className="field-label">
+                    Street
+                  </label>
+                  <select
+                    id="street-id"
+                    name="streetId"
+                    className="field"
+                    required
+                    defaultValue=""
+                  >
+                    <option value="" disabled>
+                      Select street
+                    </option>
+                    {dashboard?.streets.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="report-type" className="field-label">
+                    Observation type
+                  </label>
+                  <select id="report-type" name="reportType" className="field">
+                    <option value="FLOODING">Flooding</option>
+                    <option value="POTHOLE">Pothole</option>
+                    <option value="DRAIN_BLOCKAGE">Drain blockage</option>
+                    <option value="TRAFFIC_STUCK">Traffic stuck</option>
+                  </select>
+                </div>
+                <div>
+                  <label htmlFor="water-depth" className="field-label">
+                    Observed water depth (cm)
+                  </label>
+                  <input
+                    id="water-depth"
+                    name="reportedWaterDepthCm"
+                    type="number"
+                    step="0.1"
+                    min="0"
+                    max="200"
+                    required
+                    className="field"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="street-description" className="field-label">
+                    Description
+                  </label>
+                  <textarea
+                    id="street-description"
+                    className="field"
+                    name="description"
+                    required
+                    maxLength={500}
+                  />
+                </div>
+                <button
+                  className="btn-primary"
+                  disabled={busy || !dashboard?.streets.length}
+                >
+                  Submit for review
+                </button>
+                <ReportCategoryAssistant />
+              </form>
+            </section>
+            <section className="panel p-5">
+              <h2 className="text-lg font-extrabold">My submissions</h2>
+              {mine.length ? (
+                <ul className="mt-2 divide-y divide-slate-100">
+                  {mine.map((r) => (
+                    <li
+                      key={r.id}
+                      className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm"
+                    >
+                      <span>
+                        {r.streetName} · {r.reportedWaterDepthCm} cm
+                      </span>
+                      <span className="status-pill status-unknown">
+                        {r.status.charAt(0).toUpperCase() + r.status.slice(1)}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-3 text-sm text-slate-600">No reports yet.</p>
+              )}
+            </section>
+            {user.role === "admin" && (
+              <section className="panel p-5">
+                <h2 className="text-lg font-extrabold">
+                  Review pending reports
+                </h2>
+                {!pending.length && (
+                  <p className="mt-3 text-sm text-slate-600">
+                    No reports awaiting review.
+                  </p>
+                )}
+                {pending.map((r) => (
+                  <article
+                    key={r.id}
+                    className="mt-4 space-y-2 border-t border-slate-200 pt-4"
+                  >
+                    <h3 className="font-bold">
+                      {r.streetName} · {r.reportedWaterDepthCm} cm
+                    </h3>
+                    <p className="text-sm">{r.description}</p>
+                    <div className="flex gap-3">
+                      <button
+                        className="btn-primary"
+                        disabled={busy}
+                        onClick={() =>
+                          void action(() => moderate(r.id, "confirmed"))
+                        }
+                      >
+                        Confirm
+                      </button>
+                      <button
+                        className="btn-secondary"
+                        disabled={busy}
+                        onClick={() =>
+                          void action(() => moderate(r.id, "rejected"))
+                        }
+                      >
+                        Reject
+                      </button>
+                    </div>
+                  </article>
+                ))}
+              </section>
             )}
           </>
         )}
       </section>
-      <div className="grid gap-6 xl:grid-cols-[1.5fr_1fr]">
-        <section className="panel p-5">
-          <h2 className="text-lg font-extrabold text-slate-800">
-            Community observations
-          </h2>
-          <p className="mt-1 text-xs text-slate-500">
-            Confirmed observations for the selected area.
-          </p>
-          {!dashboard?.reports.length && (
-            <p className="mt-4 text-sm text-slate-500">
-              No active observations in this area.
-            </p>
-          )}
-          {dashboard?.reports.map((r) => (
-            <article key={r.id} className="mt-4 border-t border-slate-100 pt-4">
-              <h3 className="text-sm font-bold">{r.streetName}</h3>
-              <p className="mt-1 text-sm text-slate-600">{r.description}</p>
-              <p className="mt-2 text-xs text-slate-500">
-                {r.reportedWaterDepthCm} cm · {r.source} ·{" "}
-                {new Date(r.createdAt).toLocaleString()}
-              </p>
-            </article>
-          ))}
-        </section>
-        <section className="panel p-5">
-          <h2 className="text-lg font-extrabold text-slate-800">
-            Area alert stream
-          </h2>
-          <p className="mt-1 text-xs text-slate-500">
-            New events for this area during your visit.
-          </p>
-          <div aria-live="polite">
-            {!alerts.length && (
-              <p className="mt-4 text-sm text-slate-500">
-                No new alerts. Confirmed reports and demo cloudbursts appear
-                here when alerts are connected.
-              </p>
-            )}
-            {alerts.map((event, i) => (
-              <article
-                key={event.timestamp + i}
-                className="mt-4 rounded-lg bg-blue-50 p-3"
-              >
-                <h3 className="text-sm font-bold">
-                  {event.report?.streetName || "Area update"}
-                </h3>
-                <p className="mt-1 text-sm">
-                  {event.report?.description || event.type}
-                </p>
-                <p className="mt-2 text-xs text-slate-500">
-                  {new Date(event.timestamp).toLocaleTimeString()}
-                </p>
-              </article>
-            ))}
-          </div>
-        </section>
-      </div>
-      {!user ? (
-        <section className="panel p-5">
-          <h2 className="text-xl font-semibold">
-            {register ? "Create an account" : "Sign in to report"}
-          </h2>
-          <form onSubmit={signIn} className="mt-4 grid gap-3 sm:grid-cols-2">
-            {register && (
-              <label>
-                Name
-                <input
-                  className="field"
-                  name="name"
-                  required
-                  maxLength={80}
-                  autoComplete="name"
-                />
-              </label>
-            )}
-            <label>
-              Email
-              <input
-                className="field"
-                name="email"
-                type="email"
-                required
-                autoComplete="email"
-              />
-            </label>
-            <label>
-              Password
-              <input
-                className="field"
-                name="password"
-                type="password"
-                required
-                minLength={register ? 12 : 1}
-                maxLength={128}
-                autoComplete={register ? "new-password" : "current-password"}
-              />
-            </label>
-            <button className="btn-primary self-end" disabled={busy}>
-              {register ? "Create account" : "Sign in"}
-            </button>
-          </form>
-          <button
-            type="button"
-            className="mt-4 text-blue-700 underline"
-            onClick={() => setRegister(!register)}
-          >
-            {register
-              ? "Already registered? Sign in"
-              : "New contributor? Create an account"}
-          </button>
-        </section>
-      ) : (
-        <>
-          <section className="panel space-y-4 p-5">
-            <div className="flex justify-between">
-              <h2 className="text-xl font-semibold">
-                Report an observation · {user.name}
-              </h2>
-              <button
-                disabled={busy}
-                className="btn-secondary"
-                onClick={() =>
-                  void action(async () => {
-                    await api("auth/logout", "POST", {});
-                    setUser(null);
-                    setMine([]);
-                    setPending([]);
-                  })
-                }
-              >
-                Sign out
-              </button>
-            </div>
-            <form
-              key={area}
-              onSubmit={report}
-              className="grid gap-4 sm:grid-cols-2"
-            >
-              <label>
-                Street
-                <select
-                  name="streetId"
-                  className="field"
-                  required
-                  defaultValue=""
-                >
-                  <option value="" disabled>
-                    Select street
-                  </option>
-                  {dashboard?.streets.map((s) => (
-                    <option key={s.id} value={s.id}>
-                      {s.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                Observation type
-                <select name="reportType" className="field">
-                  <option value="FLOODING">Flooding</option>
-                  <option value="POTHOLE">Pothole</option>
-                  <option value="DRAIN_BLOCKAGE">Drain blockage</option>
-                  <option value="TRAFFIC_STUCK">Traffic stuck</option>
-                </select>
-              </label>
-              <label>
-                Observed water depth (cm)
-                <input
-                  name="reportedWaterDepthCm"
-                  type="number"
-                  step="0.1"
-                  min="0"
-                  max="200"
-                  required
-                  className="field"
-                />
-              </label>
-              <label>
-                Description
-                <textarea
-                  className="field"
-                  name="description"
-                  required
-                  maxLength={500}
-                />
-              </label>
-              <button
-                className="btn-primary"
-                disabled={busy || !dashboard?.streets.length}
-              >
-                Submit for review
-              </button>
-              <ReportCategoryAssistant />
-            </form>
-          </section>
-          <section className="panel p-5">
-            <h2 className="text-xl font-semibold">My submissions</h2>
-            {mine.length ? (
-              mine.map((r) => (
-                <p key={r.id} className="mt-3">
-                  {r.streetName} · {r.reportedWaterDepthCm} cm · {r.status}
-                </p>
-              ))
-            ) : (
-              <p className="mt-3">No reports yet.</p>
-            )}
-          </section>
-          {user.role === "admin" && (
-            <section className="panel p-5">
-              <h2 className="text-xl font-semibold">Review pending reports</h2>
-              {!pending.length && (
-                <p className="mt-3">No reports awaiting review.</p>
-              )}
-              {pending.map((r) => (
-                <article
-                  key={r.id}
-                  className="mt-4 space-y-2 border-t border-slate-200 pt-4"
-                >
-                  <h3>
-                    {r.streetName} · {r.reportedWaterDepthCm} cm
-                  </h3>
-                  <p>{r.description}</p>
-                  <div className="flex gap-3">
-                    <button
-                      className="btn-primary"
-                      disabled={busy}
-                      onClick={() =>
-                        void action(() => moderate(r.id, "confirmed"))
-                      }
-                    >
-                      Confirm
-                    </button>
-                    <button
-                      className="btn-secondary"
-                      disabled={busy}
-                      onClick={() =>
-                        void action(() => moderate(r.id, "rejected"))
-                      }
-                    >
-                      Reject
-                    </button>
-                  </div>
-                </article>
-              ))}
-            </section>
-          )}
-        </>
+      {authOpen && (
+        <AuthDialog
+          onClose={() => setAuthOpen(false)}
+          onSignedIn={(u) => {
+            focusForm.current = true;
+            setAuthOpen(false);
+            setUser(u);
+            notify(`Signed in as ${u.name}.`);
+          }}
+        />
       )}
-    </section>
+    </>
   );
 }
