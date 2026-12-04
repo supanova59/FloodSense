@@ -51,7 +51,9 @@ export default function RiskMap({
     layers = useRef<import("leaflet").Layer[]>([]),
     overlays = useRef<import("leaflet").Layer[]>([]),
     renderer = useRef<import("leaflet").Renderer | null>(null),
-    cb = useRef(onSelect);
+    cb = useRef(onSelect),
+    zonesRef = useRef(zones),
+    hasRoute = useRef(Boolean(route));
   cb.current = onSelect;
   useEffect(() => {
     let disposed = false;
@@ -68,6 +70,22 @@ export default function RiskMap({
           zoomControl: false,
           attributionControl: true,
         }).setView([12.972, 77.615], 11);
+        // On phones, frame the locations so markers clear the overlays at the
+        // top (label, BBMP panel) and bottom (legend) instead of hiding under them.
+        if (
+          container.current.clientWidth < 640 &&
+          !hasRoute.current &&
+          zonesRef.current.length
+        )
+          map.fitBounds(
+            L.latLngBounds(zonesRef.current.map((z) => [z.lat, z.lng])),
+            {
+              paddingTopLeft: [32, 72],
+              paddingBottomRight: [40, 60],
+              maxZoom: 12,
+              animate: false,
+            },
+          );
         mapRef.current = map;
         renderer.current = L.canvas({ padding: 0.5 });
         setMapReady(true);
@@ -271,7 +289,7 @@ export default function RiskMap({
         <details
           open={panelOpen}
           onToggle={(e) => setPanelOpen(e.currentTarget.open)}
-          className="absolute right-3 top-14 z-[450] w-56 rounded-lg border border-white/90 bg-white/95 text-xs text-slate-700 shadow-sm sm:top-3"
+          className={`absolute right-3 top-3 z-[450] rounded-lg border border-white/90 bg-white/95 text-xs text-slate-700 shadow-sm ${panelOpen ? "w-56" : "w-auto"}`}
         >
           <summary className="flex min-h-11 cursor-pointer select-none items-center px-3 text-xs font-semibold text-slate-700">
             BBMP layers
