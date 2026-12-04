@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import type { Zone } from "../lib/demo";
-import { severity } from "../lib/demo";
+import { severity, severityLabel } from "../lib/demo";
+import { SEVERITY_COLOR } from "./ui";
 import {
   BBMP_LAYERS,
   bbmpPopupHtml,
@@ -16,8 +17,10 @@ type Props = {
   onSelect?: (id: string) => void;
   route?: { usual: string[]; safer: string[] };
   height?: string;
-  /** Whether the official BBMP overlay layers start switched on. */
+  /** Whether the BBMP reference layers start switched on. */
   bbmpDefaultVisible?: boolean;
+  /** Scores use live rainfall rather than a chosen scenario. */
+  live?: boolean;
 };
 export default function RiskMap({
   zones,
@@ -26,7 +29,8 @@ export default function RiskMap({
   onSelect,
   route,
   height = "410px",
-  bbmpDefaultVisible = true,
+  bbmpDefaultVisible = false,
+  live = false,
 }: Props) {
   const [mapReady, setMapReady] = useState(false),
     [mapError, setMapError] = useState(""),
@@ -137,11 +141,12 @@ export default function RiskMap({
           tooltip.textContent = p.name;
           L.circleMarker([p.lat, p.lng], {
             renderer: renderer.current ?? undefined,
-            radius: 5.5,
+            radius: 4,
             color: "#ffffff",
-            weight: 1.5,
+            weight: 1,
+            opacity: 0.7,
             fillColor: layer.color,
-            fillOpacity: 0.85,
+            fillOpacity: 0.55,
           })
             .bindTooltip(tooltip, { direction: "top", offset: [0, -6] })
             .bindPopup(bbmpPopupHtml(layer, p))
@@ -165,25 +170,41 @@ export default function RiskMap({
       const m = mapRef.current;
       layers.current.forEach((l) => m.removeLayer(l));
       layers.current = [];
-      const colors = { low: "#0e9f82", watch: "#dda043", high: "#de5761" };
       zones.forEach((z) => {
         const n = risks[z.id] ?? 0,
-          c = colors[severity(n)],
-          active = selected === z.id;
-        const html = `<div style="display:grid;place-items:center;width:${active ? 48 : 40}px;height:${active ? 48 : 40}px;border-radius:50%;background:${c};border:3px solid #fff;color:white;font:700 13px Arial;box-shadow:0 3px 14px #091e3540;${active ? "outline:3px solid #1e4ed8;outline-offset:2px;" : ""}">${n}</div>`;
+          level = severity(n),
+          c = SEVERITY_COLOR[level],
+          ink = level === "watch" ? "#1f2937" : "#ffffff",
+          active = selected === z.id,
+          size = active ? 48 : 44;
+        // High risk also gets a "!" badge so it is not signalled by colour alone.
+        const badge =
+          level === "high"
+            ? `<span aria-hidden="true" style="position:absolute;top:-4px;right:-4px;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#7f1d1d;color:#fff;border:2px solid #fff;font:800 11px Arial">!</span>`
+            : "";
+        const html = `<div style="position:relative;display:grid;place-items:center;width:${size}px;height:${size}px;border-radius:50%;background:${c};border:3px solid #fff;color:${ink};font:700 14px Arial;box-shadow:0 3px 14px #091e3540;${active ? "outline:3px solid #1e4ed8;outline-offset:2px;" : ""}">${n}${badge}</div>`;
+        const label = `${z.name}: ${severityLabel(n)}, score ${n} out of 100`;
         const marker = L.marker([z.lat, z.lng], {
           icon: L.divIcon({
             html,
             className: "",
-            iconSize: [active ? 48 : 40, active ? 48 : 40],
-            iconAnchor: [active ? 24 : 20, active ? 24 : 20],
+            iconSize: [size, size],
+            iconAnchor: [size / 2, size / 2],
           }),
+          keyboard: Boolean(cb.current),
+          zIndexOffset: active ? 1000 : 0,
         })
           .addTo(m)
           .bindTooltip(`${z.name} · ${n}/100`, {
             direction: "top",
-            offset: [0, -22],
+            offset: [0, -24],
           });
+        const el = marker.getElement();
+        if (el) {
+          el.setAttribute("aria-label", label);
+          if (cb.current) el.setAttribute("aria-pressed", String(active));
+          else el.removeAttribute("tabindex");
+        }
         marker.on("click", () => cb.current?.(z.id));
         layers.current.push(marker);
       });
@@ -195,7 +216,7 @@ export default function RiskMap({
             .map((z) => [z.lat, z.lng] as [number, number]);
         const a = coordinates(route.usual),
           b = coordinates(route.safer);
-        if (a.length) {
+        if (a.length > 1) {
           const line = L.polyline(a, {
             color: "#8999ac",
             weight: 7,
@@ -211,7 +232,7 @@ export default function RiskMap({
             opacity: 0.95,
           }).addTo(m);
           layers.current.push(line);
-          m.fitBounds(L.latLngBounds([...a, ...b]).pad(0.25), {
+          m.fitBounds(L.latLngBounds([...a, ...b]).pad(0.2), {
             animate: false,
           });
         }
@@ -233,7 +254,7 @@ export default function RiskMap({
         <div
           ref={container}
           className="h-full w-full"
-          aria-label="Interactive map of demonstration flood risk and team-supplied BBMP reference locations around Bengaluru"
+          aria-label="Interactive map of modelled flood risk and BBMP reference locations around Bengaluru"
           role="region"
         />
         {!mapReady && !mapError && (
@@ -244,16 +265,19 @@ export default function RiskMap({
             Loading map…
           </p>
         )}
-        <div className="pointer-events-none absolute left-4 top-4 z-[400] rounded-lg border border-white/90 bg-white/95 px-3 py-2 text-[11px] font-semibold uppercase tracking-wider text-slate-600 shadow-sm">
-          Illustrative flood risk · not live
+        <div className="pointer-events-none absolute left-3 top-3 z-[400] rounded-lg border border-white/90 bg-white/95 px-2.5 py-1.5 text-xs font-semibold text-slate-700 shadow-sm">
+          {live ? "Model · live rainfall" : "Model · rainfall scenario"}
         </div>
         <details
           open={panelOpen}
           onToggle={(e) => setPanelOpen(e.currentTarget.open)}
-          className="absolute right-3 top-14 z-[450] w-52 rounded-lg sm:top-3 sm:w-56 border border-white/90 bg-white/95 text-xs text-slate-700 shadow-sm"
+          className="absolute right-3 top-14 z-[450] w-56 rounded-lg border border-white/90 bg-white/95 text-xs text-slate-700 shadow-sm sm:top-3"
         >
-          <summary className="cursor-pointer select-none px-3 py-2 text-[11px] font-semibold uppercase tracking-wider text-slate-600">
-            BBMP flood data
+          <summary className="flex min-h-11 cursor-pointer select-none items-center px-3 text-xs font-semibold text-slate-700">
+            BBMP layers
+            {Object.values(visible).some(Boolean)
+              ? ` · ${Object.values(visible).filter(Boolean).length} on`
+              : " · off"}
           </summary>
           <fieldset className="space-y-1.5 px-3 pb-3">
             <legend className="sr-only">Toggle BBMP map layers</legend>
@@ -262,12 +286,12 @@ export default function RiskMap({
               return (
                 <label
                   key={l.id}
-                  className="flex cursor-pointer items-center gap-2"
+                  className="flex min-h-11 cursor-pointer items-center gap-2"
                   title={l.description}
                 >
                   <input
                     type="checkbox"
-                    className="h-3.5 w-3.5 accent-blue-600"
+                    className="h-4 w-4 accent-blue-600"
                     checked={visible[l.id]}
                     onChange={(e) =>
                       setVisible((v) => ({ ...v, [l.id]: e.target.checked }))
@@ -278,14 +302,14 @@ export default function RiskMap({
                     style={{ background: l.color }}
                   />
                   <span className="flex-1">{l.label}</span>
-                  <span className="tabular-nums text-slate-500">
+                  <span className="tabular-nums text-slate-600">
                     {count ?? "…"}
                   </span>
                 </label>
               );
             })}
             {bbmpError && (
-              <p role="status" className="pt-1 text-[11px] text-amber-800">
+              <p role="status" className="pt-1 text-xs text-amber-800">
                 {bbmpError}{" "}
                 <button
                   type="button"
@@ -296,22 +320,43 @@ export default function RiskMap({
                 </button>
               </p>
             )}
-            <p className="pt-1 text-[10px] leading-snug text-slate-500">
-              Supplied BBMP reference exports · date and licence unverified.
-              Locations are not current flood readings. Click for details.
+            <p className="pt-1 text-xs leading-snug text-slate-600">
+              Reference locations, not current flooding. Export date and licence
+              unverified.
             </p>
           </fieldset>
         </details>
-        <div className="pointer-events-none absolute bottom-5 left-4 z-[400] flex gap-3 rounded-lg bg-white/95 px-3 py-2 text-xs text-slate-600 shadow-sm">
+        <div className="pointer-events-none absolute bottom-3 left-3 z-[400] flex max-w-[calc(100%-5rem)] flex-wrap gap-x-3 gap-y-1 rounded-lg bg-white/95 px-3 py-2 text-xs text-slate-700 shadow-sm">
           <span>
-            <i className="legend-dot bg-emerald-500" /> Low
+            <i
+              className="legend-dot"
+              style={{ background: SEVERITY_COLOR.low }}
+            />{" "}
+            Low
           </span>
           <span>
-            <i className="legend-dot bg-amber-500" /> Watch
+            <i
+              className="legend-dot"
+              style={{ background: SEVERITY_COLOR.watch }}
+            />{" "}
+            Watch
           </span>
           <span>
-            <i className="legend-dot bg-rose-500" /> High
+            <i
+              className="legend-dot"
+              style={{ background: SEVERITY_COLOR.high }}
+            />{" "}
+            High <b aria-hidden="true">!</b>
           </span>
+          {BBMP_LAYERS.filter((l) => visible[l.id]).map((l) => (
+            <span key={l.id}>
+              <i
+                className="legend-dot opacity-70"
+                style={{ background: l.color, width: 7, height: 7 }}
+              />{" "}
+              BBMP {l.label.toLowerCase()}
+            </span>
+          ))}
         </div>
       </div>
       {mapError && (
@@ -339,12 +384,12 @@ export default function RiskMap({
               key={z.id}
               aria-pressed={selected === z.id}
               onClick={() => onSelect(z.id)}
-              className={`rounded-lg border px-2.5 py-1.5 text-[11px] transition-colors ${selected === z.id ? "border-blue-300 bg-blue-50 text-blue-800" : "border-slate-200 text-slate-600 hover:bg-slate-50"}`}
+              className={`min-h-11 rounded-lg border px-3 text-xs transition-colors ${selected === z.id ? "border-blue-300 bg-blue-50 font-semibold text-blue-800" : "border-slate-200 text-slate-700 hover:bg-slate-50"}`}
             >
               {z.name} · {risks[z.id] ?? 0}/100
             </button>
           ) : (
-            <span key={z.id} className="text-[11px] text-slate-600">
+            <span key={z.id} className="text-xs text-slate-700">
               {z.name} · {risks[z.id] ?? 0}/100
             </span>
           ),
@@ -353,4 +398,3 @@ export default function RiskMap({
     </div>
   );
 }
-

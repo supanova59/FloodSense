@@ -1,4 +1,5 @@
-import Dashboard from "../components/Dashboard";
-export default function Home() {
-  return <Dashboard />;
+import OverviewView from "../components/views/OverviewView";
+
+export default function OverviewPage() {
+  return <OverviewView />;
 }
