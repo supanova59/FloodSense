@@ -40,7 +40,7 @@ async function suggestCategory(description) {
     const code = ["ECONNABORTED", "ETIMEDOUT", "ENOTFOUND", "ECONNRESET", "ERR_NETWORK"].includes(err.code) ? err.code : "unknown";
     console.warn("[ReportAssistant]", JSON.stringify({ stage, status, code, finishReason }));
     const diagnostic = status ? `HTTP_${status}` : code !== "unknown" ? code : stage === "response" ? finishReason : stage === "validation" ? "INVALID_OUTPUT" : "REQUEST_FAILED";
-    throw problem(503, `AI assistance is unavailable (${diagnostic}). Choose a category manually.`);
+    throw Object.assign(problem(503, "AI assistance is unavailable. Choose a category manually."), { aiDiagnostic: diagnostic });
   }
 }
 module.exports = { suggestCategory, CATEGORIES };
