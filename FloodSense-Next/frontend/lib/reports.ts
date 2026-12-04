@@ -64,11 +64,19 @@ export function sampleReports(now = Date.now()): Report[] {
     source: "sample",
   }));
 }
-export function reportAge(report: Report, now: number) {
+export function reportAge(report: Report, now: number, locale?: string) {
   const minutes =
     report.timestamp === undefined
       ? (report.minutes ?? 0)
       : Math.max(0, Math.floor((now - report.timestamp) / 60000));
+  if (locale && !locale.startsWith("en")) {
+    const format = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
+    return minutes < 60
+      ? format.format(-minutes, "minute")
+      : minutes < 1440
+        ? format.format(-Math.floor(minutes / 60), "hour")
+        : format.format(-Math.floor(minutes / 1440), "day");
+  }
   return minutes < 1
     ? "Just now"
     : minutes < 60

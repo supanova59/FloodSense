@@ -16,6 +16,7 @@ import { useT } from "../I18n";
 
 function Stops({ path, dashed }: { path: string[]; dashed: boolean }) {
   const { risks } = useApp();
+  const { t } = useT();
   return (
     <ol className="mt-3 space-y-0">
       {path.map((id, i) => (
@@ -33,7 +34,7 @@ function Stops({ path, dashed }: { path: string[]; dashed: boolean }) {
             {i + 1}
           </span>
           <span className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-2 pt-0.5 text-sm">
-            <span className="font-semibold">{getZone(id).name}</span>
+            <span className="font-semibold">{t(getZone(id).name)}</span>
             <RiskBadge value={risks[id]} />
           </span>
         </li>
@@ -49,20 +50,25 @@ function RoadLine({
   road: RoadRoute | null | undefined;
   loading: boolean;
 }) {
+  const { t } = useT();
   if (loading)
     return (
-      <p className="mt-2 text-xs text-slate-600">Loading road distance…</p>
+      <p className="mt-2 text-xs text-slate-600">
+        {t("Loading road distance…")}
+      </p>
     );
   if (!road)
     return (
       <p className="mt-2 text-xs text-slate-600">
-        Road distance unavailable; the map shows straight lines between stops.
+        {t(
+          "Road distance unavailable; the map shows straight lines between stops.",
+        )}
       </p>
     );
   return (
     <p className="mt-2 text-xs text-slate-700">
-      By road: <b>{road.km.toFixed(1)} km</b> · about {Math.round(road.minutes)}{" "}
-      min without traffic
+      {t("By road:")} <b>{road.km.toFixed(1)} km</b> ·{" "}
+      {t("about {m} min without traffic", { m: Math.round(road.minutes) })}
     </p>
   );
 }
@@ -126,20 +132,22 @@ export default function RoutesView() {
   return (
     <>
       <PageHeader
-        title={t("nav.routes")}
-        sub="Compare example paths across the demo road network using modelled flood exposure."
+        title={t("Route intelligence")}
+        sub={t(
+          "Compare example paths across the demo road network using modelled flood exposure.",
+        )}
       />
       <div className="grid gap-5 xl:grid-cols-[.85fr_1.4fr]">
         <div className="space-y-5">
           <section className="panel panel-pad space-y-4">
             <SectionHeading
-              title="Plan a journey"
-              sub="Locations in the six-zone demo network"
+              title={t("Plan a journey")}
+              sub={t("Locations in the six-zone demo network")}
             />
             <AreaSelect
               id="route-from"
               showLabel
-              label="Start"
+              label={t("Start")}
               value={from}
               onChange={setFrom}
               disabledId={to}
@@ -151,15 +159,15 @@ export default function RoutesView() {
                   setFrom(to);
                   setTo(from);
                 }}
-                aria-label="Swap start and destination"
+                aria-label={t("Swap start and destination")}
               >
-                <ArrowDownUp size={16} />
+                <ArrowDownUp size={16} aria-hidden="true" />
               </button>
             </div>
             <AreaSelect
               id="route-to"
               showLabel
-              label="Destination"
+              label={t("Destination")}
               value={to}
               onChange={setTo}
               disabledId={from}
@@ -167,7 +175,7 @@ export default function RoutesView() {
             {mode === "simulation" && (
               <details className="rounded-xl border border-slate-200 p-3">
                 <summary className="min-h-11 cursor-pointer content-center text-sm font-semibold text-slate-700">
-                  Change rainfall scenario
+                  {t("Change rainfall scenario")}
                 </summary>
                 <div className="pt-3">
                   <ScenarioControls compact />
@@ -177,13 +185,14 @@ export default function RoutesView() {
           </section>
           <section className="panel panel-pad" aria-live="polite">
             <SectionHeading
-              title={same ? "Route" : "Route comparison"}
-              sub="Relative estimates, not real travel times"
+              title={same ? t("Route") : t("Route comparison")}
+              sub={t("Relative estimates, not real travel times")}
             />
             {same && (
               <p className="mb-3 text-sm text-slate-700">
-                Both models pick the same path: the demo network has no
-                lower-exposure detour for this trip.
+                {t(
+                  "Both models pick the same path: the demo network has no lower-exposure detour for this trip.",
+                )}
               </p>
             )}
             {cards.map((item) => (
@@ -192,55 +201,54 @@ export default function RoutesView() {
                 className={`mb-3 rounded-xl border p-4 ${item.dashed ? "border-slate-200" : "border-blue-200 bg-blue-50/40"}`}
               >
                 <div className="flex items-center justify-between gap-3">
-                  <h3 className="text-sm font-bold">{item.name}</h3>
+                  <h3 className="text-sm font-bold">{t(item.name)}</h3>
                   <b className="text-lg tabular-nums">
                     {routeEstimate(item.route, getRisk)}{" "}
                     <small className="text-xs font-medium text-slate-600">
-                      min*
+                      {t("min")}*
                     </small>
                   </b>
                 </div>
                 <Stops path={item.route} dashed={item.dashed} />
                 <RoadLine road={roadFor(item.route)} loading={!current} />
                 <p className="mt-3 text-xs text-slate-600">
-                  Peak exposure {worst(item.route)}/100 ·{" "}
-                  {item.route.filter((id) => risks[id] >= 65).length} high-risk
-                  stop
+                  {t("Peak exposure {n}/100", { n: worst(item.route) })} ·{" "}
                   {item.route.filter((id) => risks[id] >= 65).length === 1
-                    ? ""
-                    : "s"}
+                    ? t("1 high-risk stop")
+                    : t("{n} high-risk stops", {
+                        n: item.route.filter((id) => risks[id] >= 65).length,
+                      })}
                 </p>
               </div>
             ))}
             <details className="mt-2 text-xs text-slate-600">
               <summary className="min-h-11 cursor-pointer content-center font-semibold text-slate-700">
-                How routes are compared
+                {t("How routes are compared")}
               </summary>
               <p className="leading-5">
-                Each connection costs its straight-line distance. The
-                flood-aware model adds 70% of the distance for watch-level
-                locations and 500 cost units for high-risk locations, so it
-                avoids them where the graph allows. Start and destination can
-                still be high risk.
+                {t(
+                  "Each connection costs its straight-line distance. The flood-aware model adds 70% of the distance for watch-level locations and 500 cost units for high-risk locations, so it avoids them where the graph allows. Start and destination can still be high risk.",
+                )}
               </p>
             </details>
             <p className="mt-2 flex gap-2 text-xs text-slate-600">
-              <Info size={14} className="mt-0.5 shrink-0" aria-hidden="true" />
-              *Minutes are a synthetic relative estimate over an illustrative
-              six-zone graph. Road lines and distances come from the public OSRM
-              router using OpenStreetMap data (only the demo locations are
-              sent). Do not use for navigation or emergency decisions.
+              <Info size={14} className="mt-0.5 shrink-0" aria-hidden="true" />*
+              {t(
+                "Minutes are a synthetic relative estimate over an illustrative six-zone graph. Road lines and distances come from the public OSRM router using OpenStreetMap data (only the demo locations are sent). Do not use for navigation or emergency decisions.",
+              )}
             </p>
           </section>
         </div>
         <section className="panel self-start overflow-hidden">
           <div className="p-5 pb-4">
             <SectionHeading
-              title="Route map"
+              title={t("Route map")}
               sub={
                 same
-                  ? "Blue line: recommended path"
-                  : "Blue line: flood-aware path · dashed grey: shortest path"
+                  ? t("Blue line: recommended path")
+                  : t(
+                      "Blue line: flood-aware path · dashed grey: shortest path",
+                    )
               }
             />
           </div>

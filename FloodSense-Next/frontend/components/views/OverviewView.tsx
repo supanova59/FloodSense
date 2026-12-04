@@ -32,7 +32,7 @@ import { useT } from "../I18n";
 const pad = (n: number) => n.toString().padStart(2, "0");
 
 export default function OverviewView() {
-  const { t } = useT();
+  const { t, locale } = useT();
   const {
     mode,
     scenarioFor,
@@ -61,10 +61,10 @@ export default function OverviewView() {
   const rain = displayRain;
   const when =
     mode === "live"
-      ? "right now"
+      ? t("right now")
       : userScenario.minute === 0
-        ? "now"
-        : `in ${userScenario.minute} minutes`;
+        ? t("now")
+        : t("in {m} minutes", { m: userScenario.minute });
   const zoneRain = live.rain[area];
   const zoneLive = liveRainFor(area);
   // On narrow layouts the assessment sits below the map, so bring it into view.
@@ -81,31 +81,47 @@ export default function OverviewView() {
     });
     target?.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true });
   };
+  const highText =
+    high.length === 0
+      ? t("No high-risk locations")
+      : high.length === 1
+        ? t("1 location at high risk")
+        : t("{n} locations at high risk", { n: high.length });
   const headline =
     high.length + watch.length === 0
-      ? `All ${ZONES.length} monitored locations are low risk ${when}.`
-      : `${high.length ? `${high.length} location${high.length > 1 ? "s" : ""} at high risk` : "No high-risk locations"}${watch.length ? ` and ${watch.length} under watch` : ""} ${when}.`;
+      ? t("All {n} monitored locations are low risk {when}.", {
+          n: ZONES.length,
+          when,
+        })
+      : watch.length
+        ? t("{high} and {n} under watch {when}.", {
+            high: highText,
+            n: watch.length,
+            when,
+          })
+        : t("{high} {when}.", { high: highText, when });
   const selectedRisk = risks[area];
   const level = severity(selectedRisk);
   return (
     <>
       <PageHeader
-        title={t("page.overview")}
-        sub="Flood exposure across sample Bengaluru locations, down to your route."
+        title={t("City overview")}
+        sub={t(
+          "Flood exposure across sample Bengaluru locations, down to your route.",
+        )}
         actions={
           <>
             <button onClick={exportSnapshot} className="btn-secondary">
               <Download size={16} aria-hidden="true" />
-              <span>
-                Export<span className="hidden sm:inline"> snapshot</span>
-              </span>
+              <span className="hidden sm:inline">{t("Export snapshot")}</span>
+              <span className="sm:hidden">{t("Export")}</span>
             </button>
             <button
               disabled={reportsLoading || !!reportError}
               onClick={openReport}
               className="btn-primary"
             >
-              <Plus size={16} aria-hidden="true" /> {t("action.report")}
+              <Plus size={16} aria-hidden="true" /> {t("Report a condition")}
             </button>
           </>
         }
@@ -118,8 +134,10 @@ export default function OverviewView() {
           <div>
             <p className="label-kicker">
               {mode === "live"
-                ? `Live inputs · average ${rain.toFixed(1)} mm/h rainfall`
-                : `Simulation · ${rain.toFixed(1)} mm/h rainfall`}
+                ? t("Live inputs · average {mm} mm/h rainfall", {
+                    mm: rain.toFixed(1),
+                  })
+                : t("Simulation · {mm} mm/h rainfall", { mm: rain.toFixed(1) })}
             </p>
             <h2
               id="headline"
@@ -128,12 +146,12 @@ export default function OverviewView() {
               {headline}
             </h2>
             <p className="mt-1 text-sm text-slate-600">
-              Most exposed: <b>{top.name}</b> ({top.risk}/100).{" "}
+              {t("Most exposed:")} <b>{t(top.name)}</b> ({top.risk}/100).{" "}
               <Link
                 href="/risk"
                 className="font-semibold text-blue-700 underline"
               >
-                See every location
+                {t("See every location")}
               </Link>
             </p>
           </div>
@@ -142,37 +160,37 @@ export default function OverviewView() {
         <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
           <Metric
             icon={TriangleAlert}
-            label="High-risk locations"
+            label={t("High-risk locations")}
             value={pad(high.length)}
-            foot="Score 65 or more"
+            foot={t("Score 65 or more")}
             color="red"
           />
           <Metric
             icon={Activity}
-            label="Under watch"
+            label={t("Under watch")}
             value={pad(watch.length)}
-            foot="Score 35 to 64"
+            foot={t("Score 35 to 64")}
             color="amber"
           />
           <Metric
             icon={CloudRain}
-            label="Rainfall"
+            label={t("Rainfall")}
             value={rain.toFixed(1)}
             foot={
               mode === "live"
                 ? liveSource === "open-meteo"
-                  ? "mm/h · average · Open-Meteo"
+                  ? t("mm/h · average · Open-Meteo")
                   : live.sample
-                    ? "mm/h · average · sample data"
-                    : "mm/h · average of live readings"
-                : "mm/h · scenario"
+                    ? t("mm/h · average · sample data")
+                    : t("mm/h · average of live readings")
+                : t("mm/h · scenario")
             }
           />
           <Metric
             icon={Users}
-            label="Community reports"
+            label={t("Community reports")}
             value={pad(reports.length)}
-            foot="Unverified observations"
+            foot={t("Unverified observations")}
             color="green"
           />
         </div>
@@ -192,16 +210,17 @@ export default function OverviewView() {
             <section className="panel overflow-hidden">
               <div className="flex items-start justify-between gap-3 p-5 pb-4">
                 <div>
-                  <h2 className="font-extrabold">Flood risk map</h2>
+                  <h2 className="font-extrabold">{t("Flood risk map")}</h2>
                   <p className="mt-1 text-xs text-slate-600">
-                    Select a marker to see why it scores that way
+                    {t("Select a marker to see why it scores that way")}
                   </p>
                 </div>
                 <Link
                   href="/risk"
                   className="flex min-h-11 items-center gap-1 text-xs font-bold text-blue-700"
                 >
-                  Expand map <ArrowUpRight size={15} aria-hidden="true" />
+                  {t("Expand map")}{" "}
+                  <ArrowUpRight size={15} aria-hidden="true" />
                 </Link>
               </div>
               <RiskMap
@@ -215,25 +234,25 @@ export default function OverviewView() {
             </section>
             <section className="panel panel-pad">
               <SectionHeading
-                title="Recent observations"
-                sub="Sample entries and community observations"
+                title={t("Recent observations")}
+                sub={t("Sample entries and community observations")}
                 action={
                   <Link
                     href="/reports"
                     className="flex min-h-11 items-center gap-1 text-xs font-bold text-blue-700"
                   >
-                    View all <ArrowRight size={13} aria-hidden="true" />
+                    {t("View all")} <ArrowRight size={13} aria-hidden="true" />
                   </Link>
                 }
               />
               {reports.length === 0 ? (
                 <p className="text-sm text-slate-600">
-                  No observations yet.{" "}
+                  {t("No observations yet.")}{" "}
                   <button
                     className="font-semibold text-blue-700 underline"
                     onClick={openReport}
                   >
-                    Report a condition
+                    {t("Report a condition")}
                   </button>
                 </p>
               ) : (
@@ -243,14 +262,17 @@ export default function OverviewView() {
                       <DepthBadge cm={r.cm} />
                       <div className="min-w-0 flex-1">
                         <p className="text-sm font-bold">
-                          {getZone(r.zone).name}
+                          {t(getZone(r.zone).name)}
                         </p>
-                        <p className="mt-0.5 line-clamp-2 text-xs text-slate-600">
+                        <p
+                          className="mt-0.5 line-clamp-2 text-xs text-slate-600"
+                          translate="no"
+                        >
                           {r.note}
                         </p>
                       </div>
                       <span className="shrink-0 text-xs text-slate-600">
-                        {reportAge(r, now)}
+                        {reportAge(r, now, locale)}
                       </span>
                     </li>
                   ))}
@@ -263,9 +285,9 @@ export default function OverviewView() {
             className="panel panel-pad scroll-mt-36 self-start"
           >
             <h2 tabIndex={-1} className="mb-4 font-extrabold outline-none">
-              Location assessment
+              {t("Location assessment")}
             </h2>
-            <AreaSelect value={area} onChange={setArea} label="Location" />
+            <AreaSelect value={area} onChange={setArea} label={t("Location")} />
             <div className="mt-5 flex items-center gap-5">
               <div
                 className="relative flex h-[105px] w-[105px] shrink-0 items-center justify-center rounded-full"
@@ -273,69 +295,78 @@ export default function OverviewView() {
                   background: `conic-gradient(${SEVERITY_COLOR[level]} ${selectedRisk}%, var(--gauge-track) 0)`,
                 }}
                 role="img"
-                aria-label={`Risk score ${selectedRisk} out of 100`}
+                aria-label={t("Risk score {n} out of 100", { n: selectedRisk })}
               >
                 <div className="flex h-[82px] w-[82px] flex-col items-center justify-center rounded-full bg-white">
                   <b className="text-[30px] leading-none">{selectedRisk}</b>
-                  <small className="text-xs text-slate-600">of 100</small>
+                  <small className="text-xs text-slate-600">
+                    {t("of 100")}
+                  </small>
                 </div>
               </div>
               <div>
                 <RiskBadge value={selectedRisk} />
                 <p className="mt-3 text-sm font-bold text-slate-800">
                   {level === "high"
-                    ? "Potential flooding"
+                    ? t("Potential flooding")
                     : level === "watch"
-                      ? "Monitor conditions"
-                      : "Relatively stable"}
+                      ? t("Monitor conditions")
+                      : t("Relatively stable")}
                 </p>
                 <p className="mt-1 text-xs leading-relaxed text-slate-600">
                   {mode === "live"
-                    ? "Calculated from live rainfall and reports."
-                    : "Calculated from the selected scenario."}
+                    ? t("Calculated from live rainfall and reports.")
+                    : t("Calculated from the selected scenario.")}
                 </p>
               </div>
             </div>
             <dl className="mt-5 space-y-2 border-t border-slate-100 pt-4 text-sm">
               {mode === "live" && (
                 <div className="flex justify-between gap-3">
-                  <dt className="text-slate-600">Rainfall used</dt>
+                  <dt className="text-slate-600">{t("Rainfall used")}</dt>
                   <dd className="text-right font-bold">
                     {zoneLive
                       ? `${zoneLive.rateMmHr.toFixed(1)} mm/h`
                       : zoneRain?.rainfall != null
                         ? `${zoneRain.rainfall.toFixed(1)} mm/h`
-                        : "Unavailable"}
+                        : t("Unavailable")}
                     {zoneLive && (
                       <span className="block text-xs font-normal text-slate-600">
-                        Open-Meteo at this location ·{" "}
-                        {zoneLive.accumulatedMm.toFixed(1)} mm in past 3 h
+                        {t("Open-Meteo at this location")} ·{" "}
+                        {t("{mm} mm in past 3 h", {
+                          mm: zoneLive.accumulatedMm.toFixed(1),
+                        })}
                       </span>
                     )}
                     {!zoneLive && zoneRain?.from && (
                       <span className="block text-xs font-normal text-slate-600">
                         {zoneRain.km < 1
-                          ? `${zoneRain.from} reading`
-                          : `Nearest reading: ${zoneRain.from}, ${zoneRain.km.toFixed(0)} km`}
+                          ? t("{place} reading", { place: t(zoneRain.from) })
+                          : t("Nearest reading: {place}, {km} km", {
+                              place: t(zoneRain.from),
+                              km: zoneRain.km.toFixed(0),
+                            })}
                       </span>
                     )}
                   </dd>
                 </div>
               )}
               <div className="flex justify-between gap-3">
-                <dt className="text-slate-600">Ground elevation</dt>
-                <dd className="font-bold">{getZone(area).ground}</dd>
+                <dt className="text-slate-600">{t("Ground elevation")}</dt>
+                <dd className="font-bold">{t(getZone(area).ground)}</dd>
               </div>
               <div className="flex justify-between gap-3">
-                <dt className="text-slate-600">Reported drain blockage</dt>
+                <dt className="text-slate-600">
+                  {t("Reported drain blockage")}
+                </dt>
                 <dd className="font-bold">
                   {scoreReports.some((r) => r.zone === area && r.blocked)
-                    ? "Yes"
-                    : "None flagged"}
+                    ? t("Yes")
+                    : t("None flagged")}
                 </dd>
               </div>
               <div className="flex justify-between gap-3">
-                <dt className="text-slate-600">Area reports</dt>
+                <dt className="text-slate-600">{t("Area reports")}</dt>
                 <dd className="font-bold">
                   {scoreReports.filter((r) => r.zone === area).length}
                 </dd>
@@ -351,14 +382,14 @@ export default function OverviewView() {
         </div>
         <section className="panel panel-pad">
           <SectionHeading
-            title="Most exposed locations"
-            sub="Rankings update with the rainfall shown above"
+            title={t("Most exposed locations")}
+            sub={t("Rankings update with the rainfall shown above")}
             action={
               <Link
                 href="/risk"
                 className="flex min-h-11 items-center gap-1 text-xs font-bold text-blue-700"
               >
-                Explore all <ArrowRight size={14} aria-hidden="true" />
+                {t("Explore all")} <ArrowRight size={14} aria-hidden="true" />
               </Link>
             }
           />
@@ -371,7 +402,7 @@ export default function OverviewView() {
                 className="rounded-xl border border-slate-200 px-4 py-3 text-left transition hover:border-blue-300 hover:bg-blue-50/30"
               >
                 <div className="flex justify-between gap-2">
-                  <b className="text-sm">{z.name}</b>
+                  <b className="text-sm">{t(z.name)}</b>
                   <ArrowUpRight
                     size={15}
                     className="text-slate-500"

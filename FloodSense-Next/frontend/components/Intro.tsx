@@ -8,9 +8,21 @@ import { useT } from "./I18n";
 export const INTRO_KEY = "floodsense-intro-done";
 
 const STEPS = [
-  { icon: ToggleRight, key: 1 },
-  { icon: Map, key: 2 },
-  { icon: Megaphone, key: 3 },
+  {
+    icon: ToggleRight,
+    title: "Live or Simulation",
+    body: "Use the switch at the top. Live scores use current rainfall and approved community reports. Simulation lets you choose a rainfall scenario and look up to an hour ahead.",
+  },
+  {
+    icon: Map,
+    title: "Read the map",
+    body: "Each circle is a sample location scored 0–100: green is low, amber is under watch, red with a ! is high. Select one to see why it scores that way. BBMP reference layers can be switched on from the map.",
+  },
+  {
+    icon: Megaphone,
+    title: "Report what you see",
+    body: "Use Report a condition to share water depth or a blocked drain. Reports are unverified and never go to emergency services. In an emergency, call 112.",
+  },
 ] as const;
 
 /** Three-step introduction shown on a first visit; reopen from About. */
@@ -31,14 +43,14 @@ export default function Intro({
     writeStored(INTRO_KEY, "1");
     onClose();
   };
-  const { icon: Icon, key } = STEPS[step];
-  const title = t(`intro.${key}.title`);
-  const body = t(`intro.${key}.body`);
+  const { icon: Icon } = STEPS[step];
+  const title = t(STEPS[step].title);
+  const body = t(STEPS[step].body);
   const last = step === STEPS.length - 1;
   return (
     <Modal
       titleId="intro-title"
-      kicker={t("intro.kicker", { n: step + 1, total: STEPS.length })}
+      kicker={t("Welcome · step {n} of {total}", { n: step + 1, total: STEPS.length })}
       title={title}
       onClose={finish}
     >
@@ -63,7 +75,7 @@ export default function Intro({
             className="btn-secondary flex-1"
             onClick={finish}
           >
-            {t("intro.skip")}
+            {t("Skip")}
           </button>
         ) : (
           <button
@@ -71,7 +83,7 @@ export default function Intro({
             className="btn-secondary flex-1"
             onClick={() => setStep(step - 1)}
           >
-            {t("intro.back")}
+            {t("Back")}
           </button>
         )}
         <button
@@ -79,7 +91,7 @@ export default function Intro({
           className="btn-primary flex-1"
           onClick={() => (last ? finish() : setStep(step + 1))}
         >
-          {last ? t("intro.start") : t("intro.next")}
+          {last ? t("Get started") : t("Next")}
         </button>
       </div>
     </Modal>

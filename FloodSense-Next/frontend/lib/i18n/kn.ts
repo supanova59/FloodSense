@@ -1,0 +1,909 @@
+// Kannada interface text. Keys are the English strings used in the code.
+// Machine-assisted translation; not yet reviewed by native speakers.
+const kn: Record<string, string> = {
+  // AppShell
+  "About this prototype": "ಈ ಮಾದರಿಯ ಬಗ್ಗೆ",
+
+  // AboutContent
+  "What the data means and what it does not.": "ದತ್ತಾಂಶದ ಅರ್ಥ ಏನು ಮತ್ತು ಏನಲ್ಲ.",
+  "Back to the overview": "ಅವಲೋಕನಕ್ಕೆ ಹಿಂತಿರುಗಿ",
+
+  // AlertCenter
+  "(+{n} more)": "(+{n} ಇನ್ನಷ್ಟು)",
+  "Browser alerts turned off.": "ಬ್ರೌಸರ್ ಎಚ್ಚರಿಕೆಗಳನ್ನು ಆಫ್ ಮಾಡಲಾಗಿದೆ.",
+  "This browser does not support notifications. In-app alerts stay on.":
+    "ಈ ಬ್ರೌಸರ್ ಅಧಿಸೂಚನೆಗಳನ್ನು ಬೆಂಬಲಿಸುವುದಿಲ್ಲ. ಆ್ಯಪ್‌ನೊಳಗಿನ ಎಚ್ಚರಿಕೆಗಳು ಮುಂದುವರಿಯುತ್ತವೆ.",
+  "Notifications are blocked for this site. Allow them in your browser settings.":
+    "ಈ ಸೈಟ್‌ಗೆ ಅಧಿಸೂಚನೆಗಳನ್ನು ನಿರ್ಬಂಧಿಸಲಾಗಿದೆ. ನಿಮ್ಮ ಬ್ರೌಸರ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಅನುಮತಿಸಿ.",
+  "FloodSense alerts are on": "FloodSense ಎಚ್ಚರಿಕೆಗಳು ಆನ್ ಆಗಿವೆ",
+  "You'll be notified when rainfall reaches watch or warning levels.":
+    "ಮಳೆ ನಿಗಾ ಅಥವಾ ಎಚ್ಚರಿಕೆ ಮಟ್ಟ ತಲುಪಿದಾಗ ನಿಮಗೆ ತಿಳಿಸಲಾಗುತ್ತದೆ.",
+  "Browser alerts are on.": "ಬ್ರೌಸರ್ ಎಚ್ಚರಿಕೆಗಳು ಆನ್ ಆಗಿವೆ.",
+  "Weather alerts: {n} active": "ಹವಾಮಾನ ಎಚ್ಚರಿಕೆಗಳು: {n} ಸಕ್ರಿಯ",
+  "Weather alerts": "ಹವಾಮಾನ ಎಚ್ಚರಿಕೆಗಳು",
+  "Close alerts": "ಎಚ್ಚರಿಕೆಗಳನ್ನು ಮುಚ್ಚಿ",
+  "No rain alerts for monitored locations right now.":
+    "ಸದ್ಯಕ್ಕೆ ಮೇಲ್ವಿಚಾರಣೆಯ ಸ್ಥಳಗಳಿಗೆ ಮಳೆ ಎಚ್ಚರಿಕೆಗಳಿಲ್ಲ.",
+  "Turn off browser alerts": "ಬ್ರೌಸರ್ ಎಚ್ಚರಿಕೆಗಳನ್ನು ಆಫ್ ಮಾಡಿ",
+  "Enable browser alerts": "ಬ್ರೌಸರ್ ಎಚ್ಚರಿಕೆಗಳನ್ನು ಆನ್ ಮಾಡಿ",
+  "Browser notifications aren't supported here; alerts appear in the app.":
+    "ಇಲ್ಲಿ ಬ್ರೌಸರ್ ಅಧಿಸೂಚನೆಗಳು ಬೆಂಬಲಿತವಾಗಿಲ್ಲ; ಎಚ್ಚರಿಕೆಗಳು ಆ್ಯಪ್‌ನಲ್ಲೇ ಕಾಣಿಸುತ್ತವೆ.",
+  "Notifications are blocked in your browser settings for this site.":
+    "ನಿಮ್ಮ ಬ್ರೌಸರ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳಲ್ಲಿ ಈ ಸೈಟ್‌ಗೆ ಅಧಿಸೂಚನೆಗಳನ್ನು ನಿರ್ಬಂಧಿಸಲಾಗಿದೆ.",
+  "Notifies you once when a location reaches watch level or higher, while this page is open.":
+    "ಈ ಪುಟ ತೆರೆದಿರುವಾಗ, ಯಾವುದೇ ಸ್ಥಳ ನಿಗಾ ಮಟ್ಟ ಅಥವಾ ಅದಕ್ಕಿಂತ ಹೆಚ್ಚಿನ ಮಟ್ಟ ತಲುಪಿದಾಗ ಒಮ್ಮೆ ತಿಳಿಸುತ್ತದೆ.",
+  "Not an official warning: follow IMD, KSNDMC and BBMP advisories.":
+    "ಇದು ಅಧಿಕೃತ ಎಚ್ಚರಿಕೆಯಲ್ಲ: IMD, KSNDMC ಮತ್ತು BBMP ಸೂಚನೆಗಳನ್ನು ಅನುಸರಿಸಿ.",
+  Emergency: "ತುರ್ತು",
+  "Dismiss alert": "ಎಚ್ಚರಿಕೆಯನ್ನು ಮುಚ್ಚಿ",
+
+  // StreetMonitor
+  Live: "ಲೈವ್",
+
+  // AppShell
+  Simulation: "ಸಿಮ್ಯುಲೇಶನ್",
+  "Data shown": "ತೋರಿಸುವ ದತ್ತಾಂಶ",
+  "Prototype: scores, forecasts and dispatch are simulated. Not an emergency warning service.":
+    "ಮಾದರಿ: ಅಂಕಗಳು, ಮುನ್ಸೂಚನೆಗಳು ಮತ್ತು ತಂಡ ರವಾನೆ ಅನುಕರಿಸಲಾಗಿದೆ. ಇದು ತುರ್ತು ಎಚ್ಚರಿಕೆ ಸೇವೆಯಲ್ಲ.",
+  "Dismiss prototype notice": "ಮಾದರಿ ಸೂಚನೆಯನ್ನು ಮುಚ್ಚಿರಿ",
+  "Dismiss notification": "ಅಧಿಸೂಚನೆಯನ್ನು ಮುಚ್ಚಿ",
+  "Urban Flood Intelligence": "ನಗರ ಪ್ರವಾಹ ಮಾಹಿತಿ",
+  "Skip to content": "ವಿಷಯಕ್ಕೆ ಹೋಗಿ",
+  "Close navigation": "ಮೆನು ಮುಚ್ಚಿರಿ",
+  Sidebar: "ಪಾರ್ಶ್ವಪಟ್ಟಿ",
+  "URBAN INTELLIGENCE": "ನಗರ ಮಾಹಿತಿ",
+  "Primary navigation": "ಮುಖ್ಯ ಸಂಚರಣೆ",
+  reports: "ವರದಿಗಳು",
+  Appearance: "ನೋಟ",
+  System: "ಸಿಸ್ಟಂ",
+  Light: "ಬೆಳಕು",
+  Dark: "ಕತ್ತಲೆ",
+  Language: "ಭಾಷೆ",
+  "Live observations": "ಲೈವ್ ವೀಕ್ಷಣೆಗಳು",
+  "Provider rainfall and community reports · no active sensors":
+    "ಮಳೆ ದತ್ತಾಂಶ ಮತ್ತು ಸಮುದಾಯ ವರದಿಗಳು · ಸಕ್ರಿಯ ಸಂವೇದಕಗಳಿಲ್ಲ",
+  "What-if rainfall scenarios · no active sensors":
+    "ಕಾಲ್ಪನಿಕ ಮಳೆ ಸನ್ನಿವೇಶಗಳು · ಸಕ್ರಿಯ ಸಂವೇದಕಗಳಿಲ್ಲ",
+  Demo: "ಡೆಮೊ",
+  "Open menu": "ಮೆನು ತೆರೆಯಿರಿ",
+  "Bengaluru, India": "ಬೆಂಗಳೂರು, ಭಾರತ",
+  "Urban flood intelligence concept": "ನಗರ ಪ್ರವಾಹ ಮಾಹಿತಿಯ ಪರಿಕಲ್ಪನೆ",
+  "SDG 11 · Sustainable Cities / SDG 13 · Climate Action":
+    "SDG 11 · ಸುಸ್ಥಿರ ನಗರಗಳು / SDG 13 · ಹವಾಮಾನ ಕ್ರಮ",
+
+  // AppSupport
+  "You are offline. Pages and the last area readings this device loaded are shown; new reports and sign-in need a connection.":
+    "ನೀವು ಆಫ್‌ಲೈನ್‌ನಲ್ಲಿದ್ದೀರಿ. ಈ ಸಾಧನ ಕೊನೆಯದಾಗಿ ಲೋಡ್ ಮಾಡಿದ ಪುಟಗಳು ಮತ್ತು ಪ್ರದೇಶದ ಮಾಪನಗಳನ್ನು ತೋರಿಸಲಾಗಿದೆ; ಹೊಸ ವರದಿಗಳು ಮತ್ತು ಸೈನ್ ಇನ್‌ಗೆ ಸಂಪರ್ಕ ಬೇಕು.",
+
+  // views/ReportsView
+  "Report a condition": "ಪರಿಸ್ಥಿತಿ ವರದಿ ಮಾಡಿ",
+
+  // AuthDialog
+  "Create an account": "ಖಾತೆ ರಚಿಸಿ",
+  "Sign in to report": "ವರದಿ ಮಾಡಲು ಸೈನ್ ಇನ್ ಮಾಡಿ",
+  "Reports are reviewed before they change street conditions.":
+    "ರಸ್ತೆ ಪರಿಸ್ಥಿತಿಯನ್ನು ಬದಲಿಸುವ ಮೊದಲು ವರದಿಗಳನ್ನು ಪರಿಶೀಲಿಸಲಾಗುತ್ತದೆ.",
+  Name: "ಹೆಸರು",
+  Email: "ಇಮೇಲ್",
+  Password: "ಪಾಸ್‌ವರ್ಡ್",
+  "At least 12 characters.": "ಕನಿಷ್ಠ 12 ಅಕ್ಷರಗಳು.",
+  "Please wait…": "ದಯವಿಟ್ಟು ಕಾಯಿರಿ…",
+  "Create account": "ಖಾತೆ ರಚಿಸಿ",
+  "Sign in": "ಸೈನ್ ಇನ್",
+  "Already registered? Sign in": "ಈಗಾಗಲೇ ನೋಂದಾಯಿಸಿದ್ದೀರಾ? ಸೈನ್ ಇನ್ ಮಾಡಿ",
+  "New contributor? Create an account": "ಹೊಸ ಕೊಡುಗೆದಾರರೇ? ಖಾತೆ ರಚಿಸಿ",
+
+  // Intro
+  "Welcome · step {n} of {total}": "ಸ್ವಾಗತ · ಹಂತ {n} / {total}",
+  Skip: "ಬಿಟ್ಟುಬಿಡಿ",
+  Back: "ಹಿಂದೆ",
+  "Get started": "ಪ್ರಾರಂಭಿಸಿ",
+  Next: "ಮುಂದೆ",
+
+  // Modal
+  Close: "ಮುಚ್ಚಿ",
+
+  // NeighbourhoodGuide
+  "Weather outlook: {text}": "ಹವಾಮಾನ ಮುನ್ನೋಟ: {text}",
+  "Moderated reports unavailable · street condition unknown":
+    "ಪರಿಶೀಲಿತ ವರದಿಗಳು ಲಭ್ಯವಿಲ್ಲ · ರಸ್ತೆ ಪರಿಸ್ಥಿತಿ ತಿಳಿದಿಲ್ಲ",
+  Map: "ನಕ್ಷೆ",
+  "Observations near {place} from Community reports (unverified, this browser).":
+    "ಸಮುದಾಯ ವರದಿಗಳಿಂದ {place} ಬಳಿಯ ವೀಕ್ಷಣೆಗಳು (ಪರಿಶೀಲಿಸಲಾಗಿಲ್ಲ, ಈ ಬ್ರೌಸರ್).",
+  "This area is not yet covered by Community reports.":
+    "ಈ ಪ್ರದೇಶ ಇನ್ನೂ ಸಮುದಾಯ ವರದಿಗಳಲ್ಲಿ ಸೇರಿಲ್ಲ.",
+  "Loading…": "ಲೋಡ್ ಆಗುತ್ತಿದೆ…",
+  "No observations for this area yet.": "ಈ ಪ್ರದೇಶಕ್ಕೆ ಇನ್ನೂ ವೀಕ್ಷಣೆಗಳಿಲ್ಲ.",
+  "{cm} cm water": "{cm} ಸೆಂ.ಮೀ ನೀರು",
+  "drain blocked": "ಚರಂಡಿ ಕಟ್ಟಿಕೊಂಡಿದೆ",
+  "Sample entry": "ಮಾದರಿ ನಮೂದು",
+
+  // views/ReportsView
+  "Community · unverified": "ಸಮುದಾಯ · ಪರಿಶೀಲಿಸಲಾಗಿಲ್ಲ",
+
+  // NeighbourhoodGuide
+  "Add an observation": "ವೀಕ್ಷಣೆ ಸೇರಿಸಿ",
+  "Area profile": "ಪ್ರದೇಶದ ವಿವರ",
+  "{place} flood profile": "{place} ಪ್ರವಾಹ ವಿವರ",
+  "PIN code": "PIN ಕೋಡ್",
+  "Former BBMP zone": "ಹಿಂದಿನ BBMP ವಲಯ",
+  "Nearby water bodies": "ಹತ್ತಿರದ ಜಲಮೂಲಗಳು",
+  "BBMP-listed locations within 2.5 km": "2.5 ಕಿ.ಮೀ ಒಳಗಿನ BBMP ಪಟ್ಟಿಯ ಸ್ಥಳಗಳು",
+  "BBMP reference layers could not be loaded.":
+    "BBMP ಉಲ್ಲೇಖ ಪದರಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ.",
+  ward: "ವಾರ್ಡ್",
+  "None listed nearby.": "ಹತ್ತಿರದಲ್ಲಿ ಯಾವುದೂ ಪಟ್ಟಿಯಲ್ಲಿಲ್ಲ.",
+  "From the BBMP reference layers shown on the Risk explorer map. Reference locations, not current flooding.":
+    "ಅಪಾಯ ವಿಶ್ಲೇಷಣೆ ನಕ್ಷೆಯಲ್ಲಿರುವ BBMP ಉಲ್ಲೇಖ ಪದರಗಳಿಂದ. ಇವು ಉಲ್ಲೇಖ ಸ್ಥಳಗಳು, ಈಗಿನ ಪ್ರವಾಹವಲ್ಲ.",
+  "No reference profile for this area yet.":
+    "ಈ ಪ್ರದೇಶಕ್ಕೆ ಇನ್ನೂ ಉಲ್ಲೇಖ ವಿವರವಿಲ್ಲ.",
+  "Flood safety now": "ಈಗ ಪ್ರವಾಹ ಸುರಕ್ಷತೆ",
+  "Rain safety": "ಮಳೆ ಸುರಕ್ಷತೆ",
+  "Be prepared": "ಸಿದ್ಧರಾಗಿರಿ",
+  "Emergency helplines": "ತುರ್ತು ಸಹಾಯವಾಣಿಗಳು",
+  "Emergency & civic helplines": "ತುರ್ತು ಮತ್ತು ನಾಗರಿಕ ಸಹಾಯವಾಣಿಗಳು",
+  "Numbers as published by the civic bodies for Bengaluru rains; BBMP is transitioning to the Greater Bengaluru Authority, so check official channels if a line does not connect. Official forecasts: IMD Bengaluru and KSNDMC's Bengaluru Megha Sandesha app.":
+    "ಬೆಂಗಳೂರು ಮಳೆಗಾಗಿ ನಾಗರಿಕ ಸಂಸ್ಥೆಗಳು ಪ್ರಕಟಿಸಿದ ಸಂಖ್ಯೆಗಳು; BBMP ಗ್ರೇಟರ್ ಬೆಂಗಳೂರು ಪ್ರಾಧಿಕಾರಕ್ಕೆ (GBA) ಬದಲಾಗುತ್ತಿದೆ, ಹಾಗಾಗಿ ಸಂಖ್ಯೆ ಸಂಪರ್ಕವಾಗದಿದ್ದರೆ ಅಧಿಕೃತ ಮಾಹಿತಿ ನೋಡಿ. ಅಧಿಕೃತ ಮುನ್ಸೂಚನೆಗಳು: IMD ಬೆಂಗಳೂರು ಮತ್ತು KSNDMC ಯ ಬೆಂಗಳೂರು ಮೇಘ ಸಂದೇಶ ಆ್ಯಪ್.",
+
+  // ReportCategoryAssistant
+  "Optional AI assistance sends your description to Google Gemini. Do not include personal details. It suggests a category, not water depth or road safety.":
+    "ಐಚ್ಛಿಕ AI ಸಹಾಯವು ನಿಮ್ಮ ವಿವರಣೆಯನ್ನು Google Gemini ಗೆ ಕಳುಹಿಸುತ್ತದೆ. ವೈಯಕ್ತಿಕ ವಿವರಗಳನ್ನು ಸೇರಿಸಬೇಡಿ. ಇದು ವರ್ಗವನ್ನು ಮಾತ್ರ ಸೂಚಿಸುತ್ತದೆ, ನೀರಿನ ಆಳ ಅಥವಾ ರಸ್ತೆ ಸುರಕ್ಷತೆಯನ್ನಲ್ಲ.",
+  "Suggesting…": "ಸೂಚಿಸಲಾಗುತ್ತಿದೆ…",
+  "Suggest category with AI": "AI ಮೂಲಕ ವರ್ಗ ಸೂಚಿಸಿ",
+  "Suggested: {category}.": "ಸೂಚಿತ ವರ್ಗ: {category}.",
+  "Use this category": "ಈ ವರ್ಗವನ್ನು ಬಳಸಿ",
+  Dismiss: "ತಳ್ಳಿಹಾಕಿ",
+
+  // ReportDialog
+  "Community contribution": "ಸಮುದಾಯ ಕೊಡುಗೆ",
+  "Saved in this browser tab only.":
+    "ಈ ಬ್ರೌಸರ್ ಟ್ಯಾಬ್‌ನಲ್ಲಿ ಮಾತ್ರ ಉಳಿಸಲಾಗುತ್ತದೆ.",
+  "Submitted as an unverified observation.":
+    "ಪರಿಶೀಲಿಸದ ವೀಕ್ಷಣೆಯಾಗಿ ಸಲ್ಲಿಸಲಾಗುತ್ತದೆ.",
+
+  // views/RiskView
+  Location: "ಸ್ಥಳ",
+
+  // ReportDialog
+  "Estimated water depth": "ಅಂದಾಜು ನೀರಿನ ಆಳ",
+  Ankle: "ಪಾದದ ಮಟ್ಟ",
+  Knee: "ಮೊಣಕಾಲು",
+  "Thigh+": "ತೊಡೆ+",
+  "Storm drain appears blocked": "ಮಳೆನೀರಿನ ಚರಂಡಿ ಕಟ್ಟಿಕೊಂಡಂತೆ ಕಾಣುತ್ತದೆ",
+  "What did you see? (optional)": "ನೀವು ಏನು ನೋಡಿದಿರಿ? (ಐಚ್ಛಿಕ)",
+  "Describe the water and road, without personal details.":
+    "ವೈಯಕ್ತಿಕ ವಿವರಗಳಿಲ್ಲದೆ ನೀರು ಮತ್ತು ರಸ್ತೆಯನ್ನು ವಿವರಿಸಿ.",
+  "{n} characters over the {limit} limit":
+    "{limit} ಮಿತಿಗಿಂತ {n} ಅಕ್ಷರಗಳು ಹೆಚ್ಚು",
+  "Photo (optional, kept in this browser tab)":
+    "ಫೋಟೋ (ಐಚ್ಛಿಕ, ಈ ಬ್ರೌಸರ್ ಟ್ಯಾಬ್‌ನಲ್ಲಿ ಉಳಿಯುತ್ತದೆ)",
+  "Photo (optional, preview only)": "ಫೋಟೋ (ಐಚ್ಛಿಕ, ಮುನ್ನೋಟಕ್ಕೆ ಮಾತ್ರ)",
+  "Selected photo preview": "ಆಯ್ದ ಫೋಟೋದ ಮುನ್ನೋಟ",
+  "A smaller copy is saved with the report in this tab only":
+    "ಚಿಕ್ಕ ಪ್ರತಿಯನ್ನು ವರದಿಯೊಂದಿಗೆ ಈ ಟ್ಯಾಬ್‌ನಲ್ಲಿ ಮಾತ್ರ ಉಳಿಸಲಾಗುತ್ತದೆ",
+  "Not uploaded or saved with the report":
+    "ಅಪ್‌ಲೋಡ್ ಮಾಡುವುದಿಲ್ಲ ಅಥವಾ ವರದಿಯೊಂದಿಗೆ ಉಳಿಸುವುದಿಲ್ಲ",
+  "Remove photo": "ಫೋಟೋ ತೆಗೆದುಹಾಕಿ",
+  "Choose a photo": "ಫೋಟೋ ಆಯ್ಕೆಮಾಡಿ",
+  "Reports are unverified and are not sent to emergency services. Only observe from a safe place.":
+    "ವರದಿಗಳನ್ನು ಪರಿಶೀಲಿಸಲಾಗಿಲ್ಲ ಮತ್ತು ತುರ್ತು ಸೇವೆಗಳಿಗೆ ಕಳುಹಿಸಲಾಗುವುದಿಲ್ಲ. ಸುರಕ್ಷಿತ ಸ್ಥಳದಿಂದ ಮಾತ್ರ ಗಮನಿಸಿ.",
+
+  // views/ReportsView
+  Cancel: "ರದ್ದುಮಾಡಿ",
+
+  // ReportDialog
+  "Saving…": "ಉಳಿಸಲಾಗುತ್ತಿದೆ…",
+  "Save report": "ವರದಿ ಉಳಿಸಿ",
+
+  // RiskExplanation
+  "Why this score?": "ಈ ಅಂಕ ಏಕೆ?",
+  Score: "ಅಂಕ",
+  "sum {n}, capped at 100": "ಒಟ್ಟು {n}, 100ಕ್ಕೆ ಮಿತಿಗೊಳಿಸಲಾಗಿದೆ",
+  "sum {n}, rounded": "ಒಟ್ಟು {n}, ಪೂರ್ಣಾಂಕಗೊಳಿಸಲಾಗಿದೆ",
+  "Low under 35 · Watch 35–64 · High 65 or more":
+    "ಕಡಿಮೆ 35ಕ್ಕಿಂತ ಕೆಳಗೆ · ನಿಗಾ 35–64 · ಹೆಚ್ಚು 65 ಅಥವಾ ಹೆಚ್ಚು",
+  "Illustrative weights and sample assumptions. Not a probability or a validated forecast.":
+    "ಉದಾಹರಣಾತ್ಮಕ ತೂಕಗಳು ಮತ್ತು ಮಾದರಿ ಊಹೆಗಳು. ಇದು ಸಂಭವನೀಯತೆ ಅಥವಾ ದೃಢೀಕೃತ ಮುನ್ಸೂಚನೆಯಲ್ಲ.",
+
+  // RiskMap
+  "{name}: {level}, score {n} out of 100": "{name}: {level}, 100ರಲ್ಲಿ {n} ಅಂಕ",
+  "Interactive map of modelled flood risk and BBMP reference locations around Bengaluru":
+    "ಬೆಂಗಳೂರಿನ ಸುತ್ತಲಿನ ಮಾದರಿ ಪ್ರವಾಹ ಅಪಾಯ ಮತ್ತು BBMP ಉಲ್ಲೇಖ ಸ್ಥಳಗಳ ಸಂವಾದಾತ್ಮಕ ನಕ್ಷೆ",
+  "Loading map…": "ನಕ್ಷೆ ಲೋಡ್ ಆಗುತ್ತಿದೆ…",
+  "Model · live rainfall": "ಮಾದರಿ · ಲೈವ್ ಮಳೆ",
+  "Model · rainfall scenario": "ಮಾದರಿ · ಮಳೆಯ ಸನ್ನಿವೇಶ",
+  "BBMP layers · {n} on": "BBMP ಪದರಗಳು · {n} ಆನ್",
+  "BBMP layers · off": "BBMP ಪದರಗಳು · ಆಫ್",
+  "Toggle BBMP map layers": "BBMP ನಕ್ಷೆ ಪದರಗಳನ್ನು ಆನ್/ಆಫ್ ಮಾಡಿ",
+  Retry: "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ",
+  "Reference locations, not current flooding. Export date and licence unverified.":
+    "ಉಲ್ಲೇಖ ಸ್ಥಳಗಳು, ಈಗಿನ ಪ್ರವಾಹವಲ್ಲ. ರಫ್ತು ದಿನಾಂಕ ಮತ್ತು ಪರವಾನಗಿ ಪರಿಶೀಲಿಸಲಾಗಿಲ್ಲ.",
+  Low: "ಕಡಿಮೆ",
+  Watch: "ನಿಗಾ",
+  High: "ಹೆಚ್ಚು",
+  "BBMP · {layer}": "BBMP · {layer}",
+  "Retry map": "ನಕ್ಷೆಯನ್ನು ಮತ್ತೆ ಲೋಡ್ ಮಾಡಿ",
+  "Map locations": "ನಕ್ಷೆಯ ಸ್ಥಳಗಳು",
+
+  // RiskMapLoader
+  "Preparing interactive map…": "ಸಂವಾದಾತ್ಮಕ ನಕ್ಷೆ ಸಿದ್ಧವಾಗುತ್ತಿದೆ…",
+
+  // ShowIntroButton
+  "Show the introduction again": "ಪರಿಚಯವನ್ನು ಮತ್ತೆ ತೋರಿಸಿ",
+
+  // StreetMap
+  "no current reading": "ಈಗಿನ ಮಾಪನವಿಲ್ಲ",
+  "Map of street conditions in the selected area":
+    "ಆಯ್ದ ಪ್ರದೇಶದ ರಸ್ತೆ ಪರಿಸ್ಥಿತಿಗಳ ನಕ್ಷೆ",
+
+  // StreetMonitor
+  "Report saved for review. It will affect street conditions after approval.":
+    "ವರದಿಯನ್ನು ಪರಿಶೀಲನೆಗಾಗಿ ಉಳಿಸಲಾಗಿದೆ. ಅನುಮೋದನೆಯ ನಂತರ ಇದು ರಸ್ತೆ ಪರಿಸ್ಥಿತಿಯ ಮೇಲೆ ಪರಿಣಾಮ ಬೀರುತ್ತದೆ.",
+  "Report confirmed.": "ವರದಿ ದೃಢೀಕರಿಸಲಾಗಿದೆ.",
+  "Report rejected.": "ವರದಿ ತಿರಸ್ಕರಿಸಲಾಗಿದೆ.",
+  "My neighbourhood": "ನನ್ನ ನೆರೆಹೊರೆ",
+  "Street conditions, local observations and area alerts in one place.":
+    "ರಸ್ತೆ ಪರಿಸ್ಥಿತಿಗಳು, ಸ್ಥಳೀಯ ವೀಕ್ಷಣೆಗಳು ಮತ್ತು ಪ್ರದೇಶದ ಎಚ್ಚರಿಕೆಗಳು ಒಂದೇ ಕಡೆ.",
+
+  // views/ReportsView
+  Refresh: "ರಿಫ್ರೆಶ್",
+
+  // StreetMonitor
+  "Neighbourhood conditions": "ನೆರೆಹೊರೆಯ ಪರಿಸ್ಥಿತಿಗಳು",
+  "This page always shows live neighbourhood data, even in Simulation.":
+    "ಸಿಮ್ಯುಲೇಶನ್‌ನಲ್ಲೂ ಈ ಪುಟ ಯಾವಾಗಲೂ ಲೈವ್ ನೆರೆಹೊರೆ ದತ್ತಾಂಶವನ್ನು ತೋರಿಸುತ್ತದೆ.",
+  "Switch to Live": "ಲೈವ್‌ಗೆ ಬದಲಿಸಿ",
+  Area: "ಪ್ರದೇಶ",
+  "Loading areas…": "ಪ್ರದೇಶಗಳು ಲೋಡ್ ಆಗುತ್ತಿವೆ…",
+  "Live street reports are temporarily unavailable.":
+    "ಲೈವ್ ರಸ್ತೆ ವರದಿಗಳು ತಾತ್ಕಾಲಿಕವಾಗಿ ಲಭ್ಯವಿಲ್ಲ.",
+  "Showing neighbourhood reference data with live weather, alerts, helplines and BBMP flood-prone locations instead.":
+    "ಬದಲಾಗಿ ಲೈವ್ ಹವಾಮಾನ, ಎಚ್ಚರಿಕೆಗಳು, ಸಹಾಯವಾಣಿಗಳು ಮತ್ತು BBMP ಪ್ರವಾಹ ಪೀಡಿತ ಸ್ಥಳಗಳೊಂದಿಗೆ ನೆರೆಹೊರೆಯ ಉಲ್ಲೇಖ ದತ್ತಾಂಶವನ್ನು ತೋರಿಸಲಾಗುತ್ತಿದೆ.",
+  "Reconnecting automatically in about {s} s.":
+    "ಸುಮಾರು {s} ಸೆಕೆಂಡುಗಳಲ್ಲಿ ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಮರುಸಂಪರ್ಕಿಸಲಾಗುತ್ತದೆ.",
+  "Automatic reconnection paused.": "ಸ್ವಯಂಚಾಲಿತ ಮರುಸಂಪರ್ಕ ನಿಲ್ಲಿಸಲಾಗಿದೆ.",
+  "Try to reconnect now": "ಈಗಲೇ ಮರುಸಂಪರ್ಕಿಸಲು ಪ್ರಯತ್ನಿಸಿ",
+  "Weather in {place}": "{place} ಹವಾಮಾನ",
+  "Weather in this area": "ಈ ಪ್ರದೇಶದ ಹವಾಮಾನ",
+  "Loading live weather…": "ಲೈವ್ ಹವಾಮಾನ ಲೋಡ್ ಆಗುತ್ತಿದೆ…",
+  "Live weather unavailable for this area.":
+    "ಈ ಪ್ರದೇಶಕ್ಕೆ ಲೈವ್ ಹವಾಮಾನ ಲಭ್ಯವಿಲ್ಲ.",
+  "Street conditions": "ರಸ್ತೆ ಪರಿಸ್ಥಿತಿಗಳು",
+  "Sample data": "ಮಾದರಿ ದತ್ತಾಂಶ",
+  "community reports": "ಸಮುದಾಯ ವರದಿಗಳು",
+  "Outlooks combine live rainfall for the area with the type of road. They are guidance, not observations. Not a safe-travel guarantee.":
+    "ಮುನ್ನೋಟಗಳು ಪ್ರದೇಶದ ಲೈವ್ ಮಳೆಯನ್ನು ರಸ್ತೆಯ ಪ್ರಕಾರದೊಂದಿಗೆ ಸೇರಿಸುತ್ತವೆ. ಇವು ಮಾರ್ಗದರ್ಶನ, ವೀಕ್ಷಣೆಗಳಲ್ಲ. ಸುರಕ್ಷಿತ ಪ್ರಯಾಣದ ಖಾತರಿಯಲ್ಲ.",
+  "From moderated community reports, valid for 24 hours. Unknown means no current observation. Not a safe-travel guarantee.":
+    "ಪರಿಶೀಲಿತ ಸಮುದಾಯ ವರದಿಗಳಿಂದ, 24 ಗಂಟೆಗಳ ಕಾಲ ಮಾನ್ಯ. ತಿಳಿದಿಲ್ಲ ಎಂದರೆ ಈಗಿನ ವೀಕ್ಷಣೆ ಇಲ್ಲ. ಸುರಕ್ಷಿತ ಪ್ರಯಾಣದ ಖಾತರಿಯಲ್ಲ.",
+  "Demo: synthetic sample data.": "ಡೆಮೊ: ಕೃತಕ ಮಾದರಿ ದತ್ತಾಂಶ.",
+  "Rainfall {rain} · {source}.": "ಮಳೆ {rain} · {source}.",
+  "Loading conditions…": "ಪರಿಸ್ಥಿತಿಗಳು ಲೋಡ್ ಆಗುತ್ತಿವೆ…",
+  "No areas have been imported yet.": "ಇನ್ನೂ ಯಾವುದೇ ಪ್ರದೇಶಗಳನ್ನು ಸೇರಿಸಲಾಗಿಲ್ಲ.",
+
+  // views/RoutesView
+  min: "ನಿಮಿಷ",
+
+  // StreetMonitor
+  "No current reading": "ಈಗಿನ ಮಾಪನವಿಲ್ಲ",
+  "reported water depth": "ವರದಿಯಾದ ನೀರಿನ ಆಳ",
+  "Pothole details": "ಗುಂಡಿಗಳ ವಿವರ",
+  "{cm} cm example depth": "{cm} ಸೆಂ.ಮೀ ಉದಾಹರಣೆ ಆಳ",
+  "Source: {source}": "ಮೂಲ: {source}",
+  "sample values, not measurements": "ಮಾದರಿ ಮೌಲ್ಯಗಳು, ಅಳತೆಗಳಲ್ಲ",
+  "No streets registered for this area.":
+    "ಈ ಪ್ರದೇಶಕ್ಕೆ ಯಾವುದೇ ರಸ್ತೆಗಳು ನೋಂದಾಯಿತವಾಗಿಲ್ಲ.",
+
+  // views/OperationsView
+  "Community observations": "ಸಮುದಾಯ ವೀಕ್ಷಣೆಗಳು",
+
+  // StreetMonitor
+  "Confirmed observations for the selected area.":
+    "ಆಯ್ದ ಪ್ರದೇಶದ ದೃಢೀಕೃತ ವೀಕ್ಷಣೆಗಳು.",
+  "No active observations in this area.": "ಈ ಪ್ರದೇಶದಲ್ಲಿ ಸಕ್ರಿಯ ವೀಕ್ಷಣೆಗಳಿಲ್ಲ.",
+  "Area alert stream": "ಪ್ರದೇಶದ ಎಚ್ಚರಿಕೆಗಳ ಸರಣಿ",
+  "Weather alerts and new events for this area during your visit.":
+    "ನಿಮ್ಮ ಭೇಟಿಯ ಸಮಯದಲ್ಲಿ ಈ ಪ್ರದೇಶದ ಹವಾಮಾನ ಎಚ್ಚರಿಕೆಗಳು ಮತ್ತು ಹೊಸ ಘಟನೆಗಳು.",
+  "Synthetic cloudburst saved for this area.":
+    "ಈ ಪ್ರದೇಶಕ್ಕೆ ಕೃತಕ ಮೇಘಸ್ಫೋಟವನ್ನು ಉಳಿಸಲಾಗಿದೆ.",
+  "Simulate cloudburst": "ಮೇಘಸ್ಫೋಟವನ್ನು ಅನುಕರಿಸಿ",
+  weather: "ಹವಾಮಾನ",
+  "No significant rain expected in the next 6 hours.":
+    "ಮುಂದಿನ 6 ಗಂಟೆಗಳಲ್ಲಿ ಗಮನಾರ್ಹ ಮಳೆ ನಿರೀಕ್ಷೆಯಿಲ್ಲ.",
+  "Community alerts resume when the neighbourhood service reconnects.":
+    "ನೆರೆಹೊರೆ ಸೇವೆ ಮರುಸಂಪರ್ಕಗೊಂಡಾಗ ಸಮುದಾಯ ಎಚ್ಚರಿಕೆಗಳು ಮುಂದುವರಿಯುತ್ತವೆ.",
+  "No new community alerts. Confirmed reports and demo cloudbursts appear here when alerts are connected.":
+    "ಹೊಸ ಸಮುದಾಯ ಎಚ್ಚರಿಕೆಗಳಿಲ್ಲ. ಎಚ್ಚರಿಕೆಗಳು ಸಂಪರ್ಕಗೊಂಡಾಗ ದೃಢೀಕೃತ ವರದಿಗಳು ಮತ್ತು ಡೆಮೊ ಮೇಘಸ್ಫೋಟಗಳು ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ.",
+  "Area update": "ಪ್ರದೇಶದ ಅಪ್‌ಡೇಟ್",
+  "Report an observation": "ವೀಕ್ಷಣೆಯನ್ನು ವರದಿ ಮಾಡಿ",
+  "Signing in and moderated street reports need the neighbourhood service, which is reconnecting. You can still add an observation in":
+    "ಸೈನ್ ಇನ್ ಮತ್ತು ಪರಿಶೀಲಿತ ರಸ್ತೆ ವರದಿಗಳಿಗೆ ನೆರೆಹೊರೆ ಸೇವೆ ಬೇಕು, ಅದು ಮರುಸಂಪರ್ಕಗೊಳ್ಳುತ್ತಿದೆ. ನೀವು ಈಗಲೂ ವೀಕ್ಷಣೆಯನ್ನು ಇಲ್ಲಿ ಸೇರಿಸಬಹುದು:",
+
+  // views/RiskView
+  "Community reports": "ಸಮುದಾಯ ವರದಿಗಳು",
+
+  // StreetMonitor
+  ", or call 1533 to report waterlogging to the civic authority.":
+    ", ಅಥವಾ ನೀರು ನಿಲ್ಲುವುದನ್ನು ನಾಗರಿಕ ಪ್ರಾಧಿಕಾರಕ್ಕೆ ವರದಿ ಮಾಡಲು 1533 ಗೆ ಕರೆ ಮಾಡಿ.",
+  "Signed in as {name}": "{name} ಆಗಿ ಸೈನ್ ಇನ್ ಆಗಿದೆ",
+  reviewer: "ಪರಿಶೀಲಕ",
+  "Sign out": "ಸೈನ್ ಔಟ್",
+  Street: "ರಸ್ತೆ",
+  "Select street": "ರಸ್ತೆ ಆಯ್ಕೆಮಾಡಿ",
+  "Observation type": "ವೀಕ್ಷಣೆಯ ಪ್ರಕಾರ",
+  Flooding: "ಪ್ರವಾಹ",
+  Pothole: "ರಸ್ತೆ ಗುಂಡಿ",
+  "Drain blockage": "ಚರಂಡಿ ಕಟ್ಟಿಕೊಂಡಿದೆ",
+  "Traffic stuck": "ಸಂಚಾರ ಸ್ಥಗಿತ",
+  "Observed water depth (cm)": "ಗಮನಿಸಿದ ನೀರಿನ ಆಳ (ಸೆಂ.ಮೀ)",
+  Description: "ವಿವರಣೆ",
+  "Submit for review": "ಪರಿಶೀಲನೆಗೆ ಸಲ್ಲಿಸಿ",
+  "My submissions": "ನನ್ನ ಸಲ್ಲಿಕೆಗಳು",
+
+  // views/ReportsView
+  "No reports yet.": "ಇನ್ನೂ ವರದಿಗಳಿಲ್ಲ.",
+
+  // StreetMonitor
+  "Review pending reports": "ಬಾಕಿ ಇರುವ ವರದಿಗಳನ್ನು ಪರಿಶೀಲಿಸಿ",
+  "No reports awaiting review.": "ಪರಿಶೀಲನೆಗೆ ಕಾಯುತ್ತಿರುವ ವರದಿಗಳಿಲ್ಲ.",
+  Confirm: "ದೃಢೀಕರಿಸಿ",
+  Reject: "ತಿರಸ್ಕರಿಸಿ",
+  "Signed in as {name}.": "{name} ಆಗಿ ಸೈನ್ ಇನ್ ಆಗಿದೆ.",
+
+  // WeatherPanel
+  "Model data for {time} IST": "{time} IST ಯ ಮಾದರಿ ದತ್ತಾಂಶ",
+  Temperature: "ತಾಪಮಾನ",
+  "Feels like {temp}°C": "{temp}°C ಅನುಭವವಾಗುತ್ತದೆ",
+  "Rain now": "ಈಗಿನ ಮಳೆ",
+
+  // views/OverviewView
+  "{mm} mm in past 3 h": "ಕಳೆದ 3 ಗಂಟೆಗಳಲ್ಲಿ {mm} ಮಿ.ಮೀ",
+
+  // WeatherPanel
+  "Past 24 hours": "ಕಳೆದ 24 ಗಂಟೆಗಳು",
+  "Next 6 h: {mm} mm": "ಮುಂದಿನ 6 ಗಂ: {mm} ಮಿ.ಮೀ",
+  "{p}% chance": "{p}% ಸಾಧ್ಯತೆ",
+  "Wind · humidity": "ಗಾಳಿ · ಆರ್ದ್ರತೆ",
+  "Gusts {kmh} km/h": "ಗಾಳಿಯ ರಭಸ {kmh} ಕಿ.ಮೀ/ಗಂ",
+  "{h}% humidity": "{h}% ಆರ್ದ್ರತೆ",
+  "Rain outlook (mm per hour)": "ಮಳೆಯ ಮುನ್ನೋಟ (ಗಂಟೆಗೆ ಮಿ.ಮೀ)",
+  "Live weather": "ಲೈವ್ ಹವಾಮಾನ",
+  "Fetching current conditions…": "ಈಗಿನ ಪರಿಸ್ಥಿತಿಗಳನ್ನು ಪಡೆಯಲಾಗುತ್ತಿದೆ…",
+  "Open-Meteo model data · refreshes every 10 min":
+    "Open-Meteo ಮಾದರಿ ದತ್ತಾಂಶ · ಪ್ರತಿ 10 ನಿಮಿಷಕ್ಕೆ ರಿಫ್ರೆಶ್",
+  "updated {time}": "{time} ಕ್ಕೆ ಅಪ್‌ಡೇಟ್",
+  "Live weather is unavailable right now.": "ಲೈವ್ ಹವಾಮಾನ ಸದ್ಯಕ್ಕೆ ಲಭ್ಯವಿಲ್ಲ.",
+  "Showing the last successful update.":
+    "ಕೊನೆಯ ಯಶಸ್ವಿ ಅಪ್‌ಡೇಟ್ ತೋರಿಸಲಾಗುತ್ತಿದೆ.",
+  "Live risk scores use the nearest neighbourhood-service reading until weather returns.":
+    "ಹವಾಮಾನ ಮರಳುವವರೆಗೆ ಲೈವ್ ಅಪಾಯ ಅಂಕಗಳು ಹತ್ತಿರದ ನೆರೆಹೊರೆ ಸೇವೆಯ ಮಾಪನವನ್ನು ಬಳಸುತ್ತವೆ.",
+  "Weather data by": "ಹವಾಮಾನ ದತ್ತಾಂಶ:",
+  "(CC BY 4.0). Model estimates for each location, not rain-gauge readings. For official warnings see IMD Bengaluru and KSNDMC.":
+    "(CC BY 4.0). ಪ್ರತಿ ಸ್ಥಳದ ಮಾದರಿ ಅಂದಾಜುಗಳು, ಮಳೆಮಾಪಕ ಮಾಪನಗಳಲ್ಲ. ಅಧಿಕೃತ ಎಚ್ಚರಿಕೆಗಳಿಗಾಗಿ IMD ಬೆಂಗಳೂರು ಮತ್ತು KSNDMC ನೋಡಿ.",
+
+  // ui
+  "All locations": "ಎಲ್ಲಾ ಸ್ಥಳಗಳು",
+  "Neighbourhood service only": "ನೆರೆಹೊರೆ ಸೇವೆಯಲ್ಲಿ ಮಾತ್ರ",
+  Now: "ಈಗ",
+  "+{m} min": "+{m} ನಿಮಿಷ",
+  "Each location uses Open-Meteo model rainfall for its own coordinates (current rate and the past 3 hours) plus approved community reports.":
+    "ಪ್ರತಿ ಸ್ಥಳವೂ ತನ್ನದೇ ನಿರ್ದೇಶಾಂಕಗಳ Open-Meteo ಮಾದರಿ ಮಳೆಯನ್ನು (ಈಗಿನ ದರ ಮತ್ತು ಕಳೆದ 3 ಗಂಟೆಗಳು) ಮತ್ತು ಅನುಮೋದಿತ ಸಮುದಾಯ ವರದಿಗಳನ್ನು ಬಳಸುತ್ತದೆ.",
+  "Open-Meteo is unavailable, so each location uses rainfall from its nearest neighbourhood-service area ({n} reporting) and approved community reports.":
+    "Open-Meteo ಲಭ್ಯವಿಲ್ಲ, ಹಾಗಾಗಿ ಪ್ರತಿ ಸ್ಥಳವೂ ಹತ್ತಿರದ ನೆರೆಹೊರೆ ಸೇವೆಯ ಪ್ರದೇಶದ ಮಳೆ ({n} ವರದಿ ಮಾಡುತ್ತಿವೆ) ಮತ್ತು ಅನುಮೋದಿತ ಸಮುದಾಯ ವರದಿಗಳನ್ನು ಬಳಸುತ್ತದೆ.",
+  "No source returned rainfall, so scores use history and approved reports only.":
+    "ಯಾವುದೇ ಮೂಲದಿಂದ ಮಳೆ ಮಾಹಿತಿ ಬಂದಿಲ್ಲ, ಹಾಗಾಗಿ ಅಂಕಗಳು ಇತಿಹಾಸ ಮತ್ತು ಅನುಮೋದಿತ ವರದಿಗಳನ್ನು ಮಾತ್ರ ಬಳಸುತ್ತವೆ.",
+  "Loading live readings…": "ಲೈವ್ ಮಾಪನಗಳು ಲೋಡ್ ಆಗುತ್ತಿವೆ…",
+  "Live weather is unavailable, so scores use history and your reports only.":
+    "ಲೈವ್ ಹವಾಮಾನ ಲಭ್ಯವಿಲ್ಲ, ಹಾಗಾಗಿ ಅಂಕಗಳು ಇತಿಹಾಸ ಮತ್ತು ನಿಮ್ಮ ವರದಿಗಳನ್ನು ಮಾತ್ರ ಬಳಸುತ್ತವೆ.",
+  "Updated {time}.": "{time} ಕ್ಕೆ ಅಪ್‌ಡೇಟ್ ಮಾಡಲಾಗಿದೆ.",
+  "Explore a scenario": "ಸನ್ನಿವೇಶವನ್ನು ಪರಿಶೀಲಿಸಿ",
+  "Rainfall scenario": "ಮಳೆಯ ಸನ್ನಿವೇಶ",
+  "Forecast timeline": "ಮುನ್ಸೂಚನೆ ಸಮಯರೇಖೆ",
+  "{m} minutes ahead": "{m} ನಿಮಿಷಗಳ ಮುಂದೆ",
+  Scenario: "ಸನ್ನಿವೇಶ",
+  "Live · Open-Meteo weather": "ಲೈವ್ · Open-Meteo ಹವಾಮಾನ",
+  "Live · unavailable": "ಲೈವ್ · ಲಭ್ಯವಿಲ್ಲ",
+  "Live mode · sample data": "ಲೈವ್ ಮೋಡ್ · ಮಾದರಿ ದತ್ತಾಂಶ",
+  "Live · provider readings": "ಲೈವ್ · ಪೂರೈಕೆದಾರರ ಮಾಪನಗಳು",
+
+  // views/OperationsView
+  "Demo team recalled from {place}.":
+    "{place} ನಿಂದ ಡೆಮೊ ತಂಡವನ್ನು ಹಿಂಪಡೆಯಲಾಗಿದೆ.",
+  "Demo team assigned to {place}. No real team was dispatched.":
+    "ಡೆಮೊ ತಂಡವನ್ನು {place} ಗೆ ನಿಯೋಜಿಸಲಾಗಿದೆ. ಯಾವುದೇ ನೈಜ ತಂಡವನ್ನು ಕಳುಹಿಸಿಲ್ಲ.",
+  Undo: "ರದ್ದುಗೊಳಿಸಿ",
+  "Recall team": "ತಂಡವನ್ನು ಹಿಂಪಡೆಯಿರಿ",
+  "Assign demo team": "ಡೆಮೊ ತಂಡ ನಿಯೋಜಿಸಿ",
+  "for {place}": "{place} ಗಾಗಿ",
+  "City operations": "ನಗರ ಕಾರ್ಯಾಚರಣೆ",
+  "A conceptual workspace for planning response coordination. No real dispatch.":
+    "ಪ್ರತಿಕ್ರಿಯೆ ಸಮನ್ವಯವನ್ನು ಯೋಜಿಸಲು ಪರಿಕಲ್ಪನಾತ್ಮಕ ಕಾರ್ಯಕ್ಷೇತ್ರ. ನೈಜ ರವಾನೆ ಇಲ್ಲ.",
+
+  // views/RiskView
+  "Export snapshot": "ಸ್ನ್ಯಾಪ್‌ಶಾಟ್ ರಫ್ತು ಮಾಡಿ",
+  Export: "ರಫ್ತು",
+
+  // views/OperationsView
+  "Monitored locations": "ಮೇಲ್ವಿಚಾರಣೆಯ ಸ್ಥಳಗಳು",
+  "Sample Bengaluru corridors": "ಬೆಂಗಳೂರಿನ ಮಾದರಿ ಕಾರಿಡಾರ್‌ಗಳು",
+  "Need attention": "ಗಮನ ಬೇಕು",
+  "Score 35 or more": "35 ಅಥವಾ ಹೆಚ್ಚು ಅಂಕ",
+  "Demo teams assigned": "ನಿಯೋಜಿತ ಡೆಮೊ ತಂಡಗಳು",
+  "Local UI state only": "ಸ್ಥಳೀಯ UI ಸ್ಥಿತಿ ಮಾತ್ರ",
+  "Incident reports": "ಘಟನೆ ವರದಿಗಳು",
+  "Operational zone register": "ಕಾರ್ಯಾಚರಣೆ ವಲಯ ನೋಂದಣಿ",
+  "Response status is separate from modelled flood exposure":
+    "ಪ್ರತಿಕ್ರಿಯೆ ಸ್ಥಿತಿ ಮಾದರಿ ಪ್ರವಾಹ ಅಪಾಯದಿಂದ ಪ್ರತ್ಯೇಕವಾಗಿದೆ",
+  "Drain status": "ಚರಂಡಿ ಸ್ಥಿತಿ",
+  "Blockage reported": "ಕಟ್ಟಿಕೊಂಡಿರುವುದು ವರದಿಯಾಗಿದೆ",
+
+  // views/OverviewView
+  "None flagged": "ಏನೂ ಗುರುತಿಸಿಲ್ಲ",
+
+  // views/OperationsView
+  Response: "ಪ್ರತಿಕ್ರಿಯೆ",
+  "Demo team assigned": "ಡೆಮೊ ತಂಡ ನಿಯೋಜಿಸಲಾಗಿದೆ",
+  Unassigned: "ನಿಯೋಜಿಸಿಲ್ಲ",
+  "Developer preview: example API response":
+    "ಡೆವಲಪರ್ ಮುನ್ನೋಟ: ಉದಾಹರಣೆ API ಪ್ರತಿಕ್ರಿಯೆ",
+  "Frontend-only example of a future contract. No endpoint is called.":
+    "ಭವಿಷ್ಯದ ಒಪ್ಪಂದದ ಫ್ರಂಟ್‌ಎಂಡ್ ಮಾತ್ರದ ಉದಾಹರಣೆ. ಯಾವುದೇ ಎಂಡ್‌ಪಾಯಿಂಟ್ ಕರೆಯಲಾಗುವುದಿಲ್ಲ.",
+
+  // views/OverviewView
+  "right now": "ಸದ್ಯಕ್ಕೆ",
+  now: "ಈಗ",
+  "in {m} minutes": "{m} ನಿಮಿಷಗಳಲ್ಲಿ",
+  "No high-risk locations": "ಹೆಚ್ಚಿನ ಅಪಾಯದ ಸ್ಥಳಗಳಿಲ್ಲ",
+  "1 location at high risk": "1 ಸ್ಥಳ ಹೆಚ್ಚಿನ ಅಪಾಯದಲ್ಲಿದೆ",
+  "{n} locations at high risk": "{n} ಸ್ಥಳಗಳು ಹೆಚ್ಚಿನ ಅಪಾಯದಲ್ಲಿವೆ",
+  "All {n} monitored locations are low risk {when}.":
+    "{when} ಮೇಲ್ವಿಚಾರಣೆಯ ಎಲ್ಲಾ {n} ಸ್ಥಳಗಳು ಕಡಿಮೆ ಅಪಾಯದಲ್ಲಿವೆ.",
+  "{high} and {n} under watch {when}.": "{when}: {high}, {n} ನಿಗಾದಲ್ಲಿವೆ.",
+  "{high} {when}.": "{when}: {high}.",
+  "City overview": "ನಗರದ ಅವಲೋಕನ",
+  "Flood exposure across sample Bengaluru locations, down to your route.":
+    "ಬೆಂಗಳೂರಿನ ಮಾದರಿ ಸ್ಥಳಗಳಾದ್ಯಂತ ಪ್ರವಾಹ ಅಪಾಯ, ನಿಮ್ಮ ಮಾರ್ಗದವರೆಗೆ.",
+  "Live inputs · average {mm} mm/h rainfall":
+    "ಲೈವ್ ಮಾಹಿತಿ · ಸರಾಸರಿ {mm} ಮಿ.ಮೀ/ಗಂ ಮಳೆ",
+  "Simulation · {mm} mm/h rainfall": "ಸಿಮ್ಯುಲೇಶನ್ · {mm} ಮಿ.ಮೀ/ಗಂ ಮಳೆ",
+  "Most exposed:": "ಅತಿ ಹೆಚ್ಚು ಅಪಾಯ:",
+  "See every location": "ಎಲ್ಲಾ ಸ್ಥಳಗಳನ್ನು ನೋಡಿ",
+  "High-risk locations": "ಹೆಚ್ಚಿನ ಅಪಾಯದ ಸ್ಥಳಗಳು",
+  "Score 65 or more": "65 ಅಥವಾ ಹೆಚ್ಚು ಅಂಕ",
+  "Under watch": "ನಿಗಾದಲ್ಲಿ",
+  "Score 35 to 64": "35 ರಿಂದ 64 ಅಂಕ",
+  Rainfall: "ಮಳೆ",
+  "mm/h · average · Open-Meteo": "ಮಿ.ಮೀ/ಗಂ · ಸರಾಸರಿ · Open-Meteo",
+  "mm/h · average · sample data": "ಮಿ.ಮೀ/ಗಂ · ಸರಾಸರಿ · ಮಾದರಿ ದತ್ತಾಂಶ",
+  "mm/h · average of live readings": "ಮಿ.ಮೀ/ಗಂ · ಲೈವ್ ಮಾಪನಗಳ ಸರಾಸರಿ",
+  "mm/h · scenario": "ಮಿ.ಮೀ/ಗಂ · ಸನ್ನಿವೇಶ",
+  "Unverified observations": "ಪರಿಶೀಲಿಸದ ವೀಕ್ಷಣೆಗಳು",
+  "Flood risk map": "ಪ್ರವಾಹ ಅಪಾಯ ನಕ್ಷೆ",
+  "Select a marker to see why it scores that way":
+    "ಅಂಕದ ಕಾರಣ ನೋಡಲು ಗುರುತನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+  "Expand map": "ನಕ್ಷೆಯನ್ನು ವಿಸ್ತರಿಸಿ",
+  "Recent observations": "ಇತ್ತೀಚಿನ ವೀಕ್ಷಣೆಗಳು",
+  "Sample entries and community observations":
+    "ಮಾದರಿ ನಮೂದುಗಳು ಮತ್ತು ಸಮುದಾಯ ವೀಕ್ಷಣೆಗಳು",
+  "View all": "ಎಲ್ಲವನ್ನೂ ನೋಡಿ",
+  "No observations yet.": "ಇನ್ನೂ ವೀಕ್ಷಣೆಗಳಿಲ್ಲ.",
+  "Location assessment": "ಸ್ಥಳದ ಮೌಲ್ಯಮಾಪನ",
+  "Risk score {n} out of 100": "100ರಲ್ಲಿ {n} ಅಪಾಯ ಅಂಕ",
+  "of 100": "100ರಲ್ಲಿ",
+  "Potential flooding": "ಪ್ರವಾಹದ ಸಾಧ್ಯತೆ",
+  "Monitor conditions": "ಪರಿಸ್ಥಿತಿಯನ್ನು ಗಮನಿಸಿ",
+  "Relatively stable": "ತುಲನಾತ್ಮಕವಾಗಿ ಸ್ಥಿರ",
+  "Calculated from live rainfall and reports.":
+    "ಲೈವ್ ಮಳೆ ಮತ್ತು ವರದಿಗಳಿಂದ ಲೆಕ್ಕ ಹಾಕಲಾಗಿದೆ.",
+  "Calculated from the selected scenario.":
+    "ಆಯ್ದ ಸನ್ನಿವೇಶದಿಂದ ಲೆಕ್ಕ ಹಾಕಲಾಗಿದೆ.",
+  "Rainfall used": "ಬಳಸಿದ ಮಳೆ",
+  Unavailable: "ಲಭ್ಯವಿಲ್ಲ",
+  "Open-Meteo at this location": "ಈ ಸ್ಥಳದ Open-Meteo ಮಾಹಿತಿ",
+  "{place} reading": "{place} ಮಾಪನ",
+  "Nearest reading: {place}, {km} km": "ಹತ್ತಿರದ ಮಾಪನ: {place}, {km} ಕಿ.ಮೀ",
+  "Ground elevation": "ನೆಲದ ಎತ್ತರ",
+  "Reported drain blockage": "ವರದಿಯಾದ ಚರಂಡಿ ಅಡಚಣೆ",
+  Yes: "ಹೌದು",
+  "Area reports": "ಪ್ರದೇಶದ ವರದಿಗಳು",
+  "Most exposed locations": "ಅತಿ ಹೆಚ್ಚು ಅಪಾಯದ ಸ್ಥಳಗಳು",
+  "Rankings update with the rainfall shown above":
+    "ಮೇಲೆ ತೋರಿಸಿದ ಮಳೆಗೆ ಅನುಗುಣವಾಗಿ ಶ್ರೇಣಿಗಳು ಬದಲಾಗುತ್ತವೆ",
+  "Explore all": "ಎಲ್ಲವನ್ನೂ ಪರಿಶೀಲಿಸಿ",
+
+  // views/ReportsView
+  "Local observations that add context to a changing city.":
+    "ಬದಲಾಗುತ್ತಿರುವ ನಗರಕ್ಕೆ ಸಂದರ್ಭ ನೀಡುವ ಸ್ಥಳೀಯ ವೀಕ್ಷಣೆಗಳು.",
+  "Loading reports…": "ವರದಿಗಳು ಲೋಡ್ ಆಗುತ್ತಿವೆ…",
+  "Report storage needs attention.": "ವರದಿ ಸಂಗ್ರಹಣೆಗೆ ಗಮನ ಬೇಕು.",
+  "{n} reports": "{n} ವರದಿಗಳು",
+  "connected report service": "ಸಂಪರ್ಕಿತ ವರದಿ ಸೇವೆ",
+  "stored in this browser tab only": "ಈ ಬ್ರೌಸರ್ ಟ್ಯಾಬ್‌ನಲ್ಲಿ ಮಾತ್ರ ಉಳಿಸಲಾಗಿದೆ",
+  "Remove your reports?": "ನಿಮ್ಮ ವರದಿಗಳನ್ನು ತೆಗೆದುಹಾಕಬೇಕೇ?",
+  Reset: "ಮರುಹೊಂದಿಸಿ",
+  "Reset demo reports": "ಡೆಮೊ ವರದಿಗಳನ್ನು ಮರುಹೊಂದಿಸಿ",
+  "Previously loaded observations remain visible and may be stale.":
+    "ಹಿಂದೆ ಲೋಡ್ ಮಾಡಿದ ವೀಕ್ಷಣೆಗಳು ಕಾಣುತ್ತಿವೆ ಮತ್ತು ಹಳೆಯದಾಗಿರಬಹುದು.",
+  "Scores currently exclude report contributions.":
+    "ಸದ್ಯಕ್ಕೆ ಅಂಕಗಳು ವರದಿಗಳ ಕೊಡುಗೆಯನ್ನು ಸೇರಿಸುವುದಿಲ್ಲ.",
+  "Use Refresh to retry or Reset demo reports to recover invalid session data.":
+    "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಲು ರಿಫ್ರೆಶ್ ಬಳಸಿ, ಅಥವಾ ಅಮಾನ್ಯ ಸೆಷನ್ ದತ್ತಾಂಶವನ್ನು ಸರಿಪಡಿಸಲು ಡೆಮೊ ವರದಿಗಳನ್ನು ಮರುಹೊಂದಿಸಿ.",
+  "Use Refresh to retry.": "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಲು ರಿಫ್ರೆಶ್ ಬಳಸಿ.",
+  "Incident feed": "ಘಟನೆಗಳ ಪಟ್ಟಿ",
+  "Unverified observations from the report service":
+    "ವರದಿ ಸೇವೆಯಿಂದ ಪರಿಶೀಲಿಸದ ವೀಕ್ಷಣೆಗಳು",
+  "Sample reports and contributions from this browser tab":
+    "ಮಾದರಿ ವರದಿಗಳು ಮತ್ತು ಈ ಬ್ರೌಸರ್ ಟ್ಯಾಬ್‌ನ ಕೊಡುಗೆಗಳು",
+  "Filter by location": "ಸ್ಥಳದ ಪ್ರಕಾರ ಫಿಲ್ಟರ್ ಮಾಡಿ",
+  "Filter by water depth": "ನೀರಿನ ಆಳದ ಪ್ರಕಾರ ಫಿಲ್ಟರ್ ಮಾಡಿ",
+  "All depths": "ಎಲ್ಲಾ ಆಳಗಳು",
+  "Under 20 cm": "20 ಸೆಂ.ಮೀ ಕ್ಕಿಂತ ಕಡಿಮೆ",
+  "40 cm or more": "40 ಸೆಂ.ಮೀ ಅಥವಾ ಹೆಚ್ಚು",
+  "Sort reports": "ವರದಿಗಳನ್ನು ವಿಂಗಡಿಸಿ",
+  "Newest first": "ಹೊಸದು ಮೊದಲು",
+  "Oldest first": "ಹಳೆಯದು ಮೊದಲು",
+  "Deepest water": "ಅತಿ ಆಳವಾದ ನೀರು",
+  "Showing {shown} of {n} matching ({total} total) reports":
+    "{n} ಹೊಂದುವ ವರದಿಗಳಲ್ಲಿ {shown} ತೋರಿಸಲಾಗುತ್ತಿದೆ (ಒಟ್ಟು {total})",
+  "Showing {shown} of {n} reports": "{n} ವರದಿಗಳಲ್ಲಿ {shown} ತೋರಿಸಲಾಗುತ್ತಿದೆ",
+  "No reports match these filters.": "ಈ ಫಿಲ್ಟರ್‌ಗಳಿಗೆ ಹೊಂದುವ ವರದಿಗಳಿಲ್ಲ.",
+  "Clear filters": "ಫಿಲ್ಟರ್‌ಗಳನ್ನು ತೆರವುಗೊಳಿಸಿ",
+  "Photo reported at {place}": "{place} ನಲ್ಲಿ ವರದಿಯಾದ ಫೋಟೋ",
+  "Blocked drain": "ಕಟ್ಟಿಕೊಂಡ ಚರಂಡಿ",
+  "Sample observation": "ಮಾದರಿ ವೀಕ್ಷಣೆ",
+  "Show {n} more": "ಇನ್ನೂ {n} ತೋರಿಸಿ",
+  "Local knowledge matters": "ಸ್ಥಳೀಯ ಜ್ಞಾನ ಮುಖ್ಯ",
+  "Observations help people understand changing street-level conditions.":
+    "ಬದಲಾಗುತ್ತಿರುವ ರಸ್ತೆ ಮಟ್ಟದ ಪರಿಸ್ಥಿತಿಗಳನ್ನು ಅರ್ಥಮಾಡಿಕೊಳ್ಳಲು ವೀಕ್ಷಣೆಗಳು ಸಹಾಯ ಮಾಡುತ್ತವೆ.",
+  "Reports are stored by the configured report service.":
+    "ವರದಿಗಳನ್ನು ಸಂರಚಿಸಿದ ವರದಿ ಸೇವೆ ಉಳಿಸುತ್ತದೆ.",
+  "Demo entries are stored only in this browser tab.":
+    "ಡೆಮೊ ನಮೂದುಗಳನ್ನು ಈ ಬ್ರೌಸರ್ ಟ್ಯಾಬ್‌ನಲ್ಲಿ ಮಾತ್ರ ಉಳಿಸಲಾಗುತ್ತದೆ.",
+  "What to report": "ಏನು ವರದಿ ಮಾಡಬೇಕು",
+
+  // views/RiskView
+  "Risk explorer": "ಅಪಾಯ ವಿಶ್ಲೇಷಣೆ",
+  "Compare modelled flood exposure across sample Bengaluru locations.":
+    "ಬೆಂಗಳೂರಿನ ಮಾದರಿ ಸ್ಥಳಗಳಾದ್ಯಂತ ಮಾದರಿ ಪ್ರವಾಹ ಅಪಾಯವನ್ನು ಹೋಲಿಸಿ.",
+  "Geospatial risk map": "ಭೂಪ್ರದೇಶ ಅಪಾಯ ನಕ್ಷೆ",
+  "Marker positions are approximate, not verified flood boundaries. BBMP reference layers can be switched on from the map.":
+    "ಗುರುತುಗಳ ಸ್ಥಾನಗಳು ಅಂದಾಜು, ದೃಢೀಕೃತ ಪ್ರವಾಹ ಗಡಿಗಳಲ್ಲ. BBMP ಉಲ್ಲೇಖ ಪದರಗಳನ್ನು ನಕ್ಷೆಯಿಂದ ಆನ್ ಮಾಡಬಹುದು.",
+  "Location risk register": "ಸ್ಥಳಗಳ ಅಪಾಯ ನೋಂದಣಿ",
+  "Select a location to focus its marker on the map":
+    "ನಕ್ಷೆಯಲ್ಲಿ ಗುರುತನ್ನು ಕೇಂದ್ರೀಕರಿಸಲು ಸ್ಥಳವನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+  "1 community report": "1 ಸಮುದಾಯ ವರದಿ",
+  "{n} community reports": "{n} ಸಮುದಾಯ ವರದಿಗಳು",
+  "Risk score": "ಅಪಾಯ ಅಂಕ",
+  "Risk level": "ಅಪಾಯ ಮಟ್ಟ",
+
+  // views/RoutesView
+  "Loading road distance…": "ರಸ್ತೆ ದೂರ ಲೋಡ್ ಆಗುತ್ತಿದೆ…",
+  "Road distance unavailable; the map shows straight lines between stops.":
+    "ರಸ್ತೆ ದೂರ ಲಭ್ಯವಿಲ್ಲ; ನಕ್ಷೆ ನಿಲ್ದಾಣಗಳ ನಡುವೆ ನೇರ ರೇಖೆಗಳನ್ನು ತೋರಿಸುತ್ತದೆ.",
+  "By road:": "ರಸ್ತೆಯ ಮೂಲಕ:",
+  "about {m} min without traffic": "ಸಂಚಾರವಿಲ್ಲದೆ ಸುಮಾರು {m} ನಿಮಿಷ",
+  "Route intelligence": "ಮಾರ್ಗ ಮಾಹಿತಿ",
+  "Compare example paths across the demo road network using modelled flood exposure.":
+    "ಮಾದರಿ ಪ್ರವಾಹ ಅಪಾಯವನ್ನು ಬಳಸಿ ಡೆಮೊ ರಸ್ತೆ ಜಾಲದ ಉದಾಹರಣೆ ಮಾರ್ಗಗಳನ್ನು ಹೋಲಿಸಿ.",
+  "Plan a journey": "ಪ್ರಯಾಣ ಯೋಜಿಸಿ",
+  "Locations in the six-zone demo network": "ಆರು ವಲಯಗಳ ಡೆಮೊ ಜಾಲದ ಸ್ಥಳಗಳು",
+  Start: "ಆರಂಭ",
+  "Swap start and destination": "ಆರಂಭ ಮತ್ತು ಗಮ್ಯಸ್ಥಾನವನ್ನು ಅದಲುಬದಲು ಮಾಡಿ",
+  Destination: "ಗಮ್ಯಸ್ಥಾನ",
+  "Change rainfall scenario": "ಮಳೆಯ ಸನ್ನಿವೇಶವನ್ನು ಬದಲಿಸಿ",
+  Route: "ಮಾರ್ಗ",
+  "Route comparison": "ಮಾರ್ಗಗಳ ಹೋಲಿಕೆ",
+  "Relative estimates, not real travel times":
+    "ಸಾಪೇಕ್ಷ ಅಂದಾಜುಗಳು, ನೈಜ ಪ್ರಯಾಣ ಸಮಯವಲ್ಲ",
+  "Both models pick the same path: the demo network has no lower-exposure detour for this trip.":
+    "ಎರಡೂ ಮಾದರಿಗಳು ಒಂದೇ ಮಾರ್ಗ ಆರಿಸುತ್ತವೆ: ಈ ಪ್ರಯಾಣಕ್ಕೆ ಡೆಮೊ ಜಾಲದಲ್ಲಿ ಕಡಿಮೆ ಅಪಾಯದ ಬದಲಿ ಮಾರ್ಗವಿಲ್ಲ.",
+  "Peak exposure {n}/100": "ಗರಿಷ್ಠ ಅಪಾಯ {n}/100",
+  "1 high-risk stop": "1 ಹೆಚ್ಚಿನ ಅಪಾಯದ ನಿಲ್ದಾಣ",
+  "{n} high-risk stops": "{n} ಹೆಚ್ಚಿನ ಅಪಾಯದ ನಿಲ್ದಾಣಗಳು",
+  "How routes are compared": "ಮಾರ್ಗಗಳನ್ನು ಹೇಗೆ ಹೋಲಿಸಲಾಗುತ್ತದೆ",
+  "Each connection costs its straight-line distance. The flood-aware model adds 70% of the distance for watch-level locations and 500 cost units for high-risk locations, so it avoids them where the graph allows. Start and destination can still be high risk.":
+    "ಪ್ರತಿ ಸಂಪರ್ಕದ ವೆಚ್ಚ ಅದರ ನೇರ ರೇಖೆಯ ದೂರ. ಪ್ರವಾಹ-ಜಾಗೃತ ಮಾದರಿ ನಿಗಾ ಮಟ್ಟದ ಸ್ಥಳಗಳಿಗೆ ದೂರದ 70% ಮತ್ತು ಹೆಚ್ಚಿನ ಅಪಾಯದ ಸ್ಥಳಗಳಿಗೆ 500 ವೆಚ್ಚ ಘಟಕಗಳನ್ನು ಸೇರಿಸುತ್ತದೆ, ಹಾಗಾಗಿ ಜಾಲ ಅನುಮತಿಸಿದಲ್ಲಿ ಅವನ್ನು ತಪ್ಪಿಸುತ್ತದೆ. ಆರಂಭ ಮತ್ತು ಗಮ್ಯಸ್ಥಾನ ಆದರೂ ಹೆಚ್ಚಿನ ಅಪಾಯದಲ್ಲಿರಬಹುದು.",
+  "Minutes are a synthetic relative estimate over an illustrative six-zone graph. Road lines and distances come from the public OSRM router using OpenStreetMap data (only the demo locations are sent). Do not use for navigation or emergency decisions.":
+    "ನಿಮಿಷಗಳು ಆರು ವಲಯಗಳ ಉದಾಹರಣಾ ಜಾಲದ ಕೃತಕ ಸಾಪೇಕ್ಷ ಅಂದಾಜು. ರಸ್ತೆ ರೇಖೆಗಳು ಮತ್ತು ದೂರಗಳು OpenStreetMap ದತ್ತಾಂಶ ಬಳಸುವ ಸಾರ್ವಜನಿಕ OSRM ರೂಟರ್‌ನಿಂದ ಬರುತ್ತವೆ (ಡೆಮೊ ಸ್ಥಳಗಳನ್ನು ಮಾತ್ರ ಕಳುಹಿಸಲಾಗುತ್ತದೆ). ಸಂಚರಣೆ ಅಥವಾ ತುರ್ತು ನಿರ್ಧಾರಗಳಿಗೆ ಬಳಸಬೇಡಿ.",
+  "Route map": "ಮಾರ್ಗ ನಕ್ಷೆ",
+  "Blue line: recommended path": "ನೀಲಿ ರೇಖೆ: ಶಿಫಾರಸು ಮಾಡಿದ ಮಾರ್ಗ",
+  "Blue line: flood-aware path · dashed grey: shortest path":
+    "ನೀಲಿ ರೇಖೆ: ಪ್ರವಾಹ-ಜಾಗೃತ ಮಾರ್ಗ · ಬೂದು ಚುಕ್ಕೆ ರೇಖೆ: ಕಡಿಮೆ ದೂರದ ಮಾರ್ಗ",
+
+  // Runtime text (lib/i18n/dynamic.ts)
+  Overview: "ಅವಲೋಕನ",
+  "Live or Simulation": "ಲೈವ್ ಅಥವಾ ಸಿಮ್ಯುಲೇಶನ್",
+  "Use the switch at the top. Live scores use current rainfall and approved community reports. Simulation lets you choose a rainfall scenario and look up to an hour ahead.":
+    "ಮೇಲಿನ ಸ್ವಿಚ್ ಬಳಸಿ. ಲೈವ್ ಅಂಕಗಳು ಪ್ರಸ್ತುತ ಮಳೆ ಮತ್ತು ಅನುಮೋದಿತ ಸಮುದಾಯ ವರದಿಗಳನ್ನು ಆಧರಿಸಿವೆ. ಸಿಮ್ಯುಲೇಶನ್‌ನಲ್ಲಿ ಮಳೆಯ ಸನ್ನಿವೇಶವನ್ನು ಆರಿಸಿ ಒಂದು ಗಂಟೆಯವರೆಗೆ ಮುಂದೆ ನೋಡಬಹುದು.",
+  "Read the map": "ನಕ್ಷೆಯನ್ನು ಓದಿ",
+  "Each circle is a sample location scored 0–100: green is low, amber is under watch, red with a ! is high. Select one to see why it scores that way. BBMP reference layers can be switched on from the map.":
+    "ಪ್ರತಿ ವೃತ್ತವು 0–100 ಅಂಕ ಪಡೆದ ಒಂದು ಮಾದರಿ ಸ್ಥಳ: ಹಸಿರು ಕಡಿಮೆ, ಹಳದಿ ನಿಗಾದಲ್ಲಿದೆ, ! ಇರುವ ಕೆಂಪು ಹೆಚ್ಚು ಅಪಾಯ. ಅಂಕದ ಕಾರಣ ತಿಳಿಯಲು ಸ್ಥಳವನ್ನು ಆರಿಸಿ. BBMP ಉಲ್ಲೇಖ ಪದರಗಳನ್ನು ನಕ್ಷೆಯಿಂದ ಆನ್ ಮಾಡಬಹುದು.",
+  "Report what you see": "ನೀವು ಕಂಡದ್ದನ್ನು ವರದಿ ಮಾಡಿ",
+  "Use Report a condition to share water depth or a blocked drain. Reports are unverified and never go to emergency services. In an emergency, call 112.":
+    "ನೀರಿನ ಆಳ ಅಥವಾ ಕಟ್ಟಿಕೊಂಡ ಚರಂಡಿಯ ಬಗ್ಗೆ ತಿಳಿಸಲು 'ಪರಿಸ್ಥಿತಿ ವರದಿ ಮಾಡಿ' ಬಳಸಿ. ವರದಿಗಳು ಪರಿಶೀಲಿಸಲ್ಪಟ್ಟಿಲ್ಲ ಮತ್ತು ತುರ್ತು ಸೇವೆಗಳಿಗೆ ಹೋಗುವುದಿಲ್ಲ. ತುರ್ತು ಸಂದರ್ಭದಲ್ಲಿ 112 ಕ್ಕೆ ಕರೆ ಮಾಡಿ.",
+  "What FloodSense is": "FloodSense ಎಂದರೇನು",
+  "A student prototype that explores how flood-risk information for Bengaluru could be presented to residents and city teams. It is not an emergency warning service. In an emergency, call 112.":
+    "ಬೆಂಗಳೂರಿನ ಪ್ರವಾಹ ಅಪಾಯದ ಮಾಹಿತಿಯನ್ನು ನಿವಾಸಿಗಳು ಮತ್ತು ನಗರ ತಂಡಗಳಿಗೆ ಹೇಗೆ ತೋರಿಸಬಹುದು ಎಂಬುದನ್ನು ಅನ್ವೇಷಿಸುವ ವಿದ್ಯಾರ್ಥಿ ಮಾದರಿ. ಇದು ತುರ್ತು ಎಚ್ಚರಿಕೆ ಸೇವೆಯಲ್ಲ. ತುರ್ತು ಸಂದರ್ಭದಲ್ಲಿ 112 ಗೆ ಕರೆ ಮಾಡಿ.",
+  "Live and Simulation": "ಲೈವ್ ಮತ್ತು ಸಿಮ್ಯುಲೇಶನ್",
+  "The switch in the header changes the rainfall used for risk scores. Live uses Open-Meteo model rainfall for each location (the current rate and the past 3 hours); if Open-Meteo is unavailable it uses the nearest neighbourhood-service reading. Simulation lets you pick a rainfall scenario and look up to 60 minutes ahead. My neighbourhood always shows live neighbourhood data.":
+    "ಹೆಡರ್‌ನಲ್ಲಿರುವ ಸ್ವಿಚ್ ಅಪಾಯ ಅಂಕಗಳಿಗೆ ಬಳಸುವ ಮಳೆಯನ್ನು ಬದಲಿಸುತ್ತದೆ. ಲೈವ್ ಪ್ರತಿ ಸ್ಥಳಕ್ಕೆ Open-Meteo ಮಾದರಿ ಮಳೆಯನ್ನು (ಈಗಿನ ದರ ಮತ್ತು ಕಳೆದ 3 ಗಂಟೆಗಳು) ಬಳಸುತ್ತದೆ; Open-Meteo ಲಭ್ಯವಿಲ್ಲದಿದ್ದರೆ ಹತ್ತಿರದ ನೆರೆಹೊರೆ ಸೇವೆಯ ಮಾಪನ ಬಳಸುತ್ತದೆ. ಸಿಮ್ಯುಲೇಶನ್‌ನಲ್ಲಿ ಮಳೆಯ ಸನ್ನಿವೇಶ ಆರಿಸಿ 60 ನಿಮಿಷಗಳವರೆಗೆ ಮುಂದೆ ನೋಡಬಹುದು. ನನ್ನ ನೆರೆಹೊರೆ ಯಾವಾಗಲೂ ಲೈವ್ ನೆರೆಹೊರೆ ದತ್ತಾಂಶ ತೋರಿಸುತ್ತದೆ.",
+  "Rain advisory, flood watch, flood warning and severe flood warning levels are prototype rules based on IMD rainfall categories, hourly intensity, thunderstorms and gusts. They are not official IMD, KSNDMC or BBMP warnings. Browser notifications are optional and only arrive while FloodSense is open.":
+    "ಮಳೆ ಸಲಹೆ, ಪ್ರವಾಹ ನಿಗಾ, ಪ್ರವಾಹ ಎಚ್ಚರಿಕೆ ಮತ್ತು ತೀವ್ರ ಪ್ರವಾಹ ಎಚ್ಚರಿಕೆ ಮಟ್ಟಗಳು IMD ಮಳೆ ವರ್ಗಗಳು, ಗಂಟೆಯ ತೀವ್ರತೆ, ಗುಡುಗು ಸಹಿತ ಮಳೆ ಮತ್ತು ಗಾಳಿಯ ರಭಸ ಆಧರಿಸಿದ ಮಾದರಿ ನಿಯಮಗಳು. ಇವು ಅಧಿಕೃತ IMD, KSNDMC ಅಥವಾ BBMP ಎಚ್ಚರಿಕೆಗಳಲ್ಲ. ಬ್ರೌಸರ್ ಅಧಿಸೂಚನೆಗಳು ಐಚ್ಛಿಕ ಮತ್ತು FloodSense ತೆರೆದಿರುವಾಗ ಮಾತ್ರ ಬರುತ್ತವೆ.",
+  "What is simulated": "ಯಾವುದು ಅನುಕರಣೆ",
+  "Risk scores use illustrative weights and sample location assumptions. They are not probabilities or validated forecasts. Route times are relative estimates over a six-location demo network, and team assignment in City operations dispatches nobody.":
+    "ಅಪಾಯ ಅಂಕಗಳು ಉದಾಹರಣಾತ್ಮಕ ತೂಕಗಳು ಮತ್ತು ಮಾದರಿ ಸ್ಥಳ ಊಹೆಗಳನ್ನು ಬಳಸುತ್ತವೆ. ಇವು ಸಂಭವನೀಯತೆಗಳು ಅಥವಾ ದೃಢೀಕೃತ ಮುನ್ಸೂಚನೆಗಳಲ್ಲ. ಮಾರ್ಗ ಸಮಯಗಳು ಆರು ಸ್ಥಳಗಳ ಡೆಮೊ ಜಾಲದ ಸಾಪೇಕ್ಷ ಅಂದಾಜುಗಳು, ಮತ್ತು ನಗರ ಕಾರ್ಯಾಚರಣೆಯಲ್ಲಿ ತಂಡ ನಿಯೋಜನೆ ಯಾರನ್ನೂ ಕಳುಹಿಸುವುದಿಲ್ಲ.",
+  Languages: "ಭಾಷೆಗಳು",
+  "The interface is available in English, Kannada and Hindi. Street names, landmarks, BBMP location names and people's report notes are shown as written. The Kannada and Hindi text has not yet been reviewed by native speakers.":
+    "ಇಂಟರ್‌ಫೇಸ್ ಇಂಗ್ಲಿಷ್, ಕನ್ನಡ ಮತ್ತು ಹಿಂದಿಯಲ್ಲಿ ಲಭ್ಯವಿದೆ. ರಸ್ತೆ ಹೆಸರುಗಳು, ಹೆಗ್ಗುರುತುಗಳು, BBMP ಸ್ಥಳಗಳ ಹೆಸರುಗಳು ಮತ್ತು ಜನರ ವರದಿ ಟಿಪ್ಪಣಿಗಳನ್ನು ಬರೆದಂತೆಯೇ ತೋರಿಸಲಾಗುತ್ತದೆ. ಕನ್ನಡ ಮತ್ತು ಹಿಂದಿ ಪಠ್ಯವನ್ನು ಇನ್ನೂ ಸ್ಥಳೀಯ ಭಾಷಿಕರು ಪರಿಶೀಲಿಸಿಲ್ಲ.",
+  "Data sources": "ದತ್ತಾಂಶ ಮೂಲಗಳು",
+  "Weather data by Open-Meteo.com (CC BY 4.0): model estimates, not rain-gauge readings. Map tiles © OpenStreetMap contributors. Road lines on Route intelligence come from the public OSRM demo router (OpenStreetMap data); only the demo locations' coordinates are sent, and flood avoidance still works at the level of the six demo locations. BBMP reference layers come from team-supplied KML exports whose publication date and licence are unverified; they mark reference locations, not current flooding. Community reports are unverified. Optional category suggestions use Google Gemini.":
+    "ಹವಾಮಾನ ದತ್ತಾಂಶ Open-Meteo.com (CC BY 4.0) ನಿಂದ: ಮಾದರಿ ಅಂದಾಜುಗಳು, ಮಳೆಮಾಪಕ ಮಾಪನಗಳಲ್ಲ. ನಕ್ಷೆ ಟೈಲ್‌ಗಳು © OpenStreetMap ಕೊಡುಗೆದಾರರು. ಮಾರ್ಗ ಮಾಹಿತಿಯ ರಸ್ತೆ ರೇಖೆಗಳು ಸಾರ್ವಜನಿಕ OSRM ಡೆಮೊ ರೂಟರ್‌ನಿಂದ (OpenStreetMap ದತ್ತಾಂಶ) ಬರುತ್ತವೆ; ಡೆಮೊ ಸ್ಥಳಗಳ ನಿರ್ದೇಶಾಂಕಗಳನ್ನು ಮಾತ್ರ ಕಳುಹಿಸಲಾಗುತ್ತದೆ, ಮತ್ತು ಪ್ರವಾಹ ತಪ್ಪಿಸುವಿಕೆ ಆರು ಡೆಮೊ ಸ್ಥಳಗಳ ಮಟ್ಟದಲ್ಲೇ ಕೆಲಸ ಮಾಡುತ್ತದೆ. BBMP ಉಲ್ಲೇಖ ಪದರಗಳು ತಂಡ ಒದಗಿಸಿದ KML ರಫ್ತುಗಳಿಂದ ಬರುತ್ತವೆ, ಅವುಗಳ ಪ್ರಕಟಣೆ ದಿನಾಂಕ ಮತ್ತು ಪರವಾನಗಿ ಪರಿಶೀಲಿಸಲಾಗಿಲ್ಲ; ಅವು ಉಲ್ಲೇಖ ಸ್ಥಳಗಳನ್ನು ಗುರುತಿಸುತ್ತವೆ, ಈಗಿನ ಪ್ರವಾಹವನ್ನಲ್ಲ. ಸಮುದಾಯ ವರದಿಗಳು ಪರಿಶೀಲಿಸಲ್ಪಟ್ಟಿಲ್ಲ. ಐಚ್ಛಿಕ ವರ್ಗ ಸಲಹೆಗಳು Google Gemini ಬಳಸುತ್ತವೆ.",
+  Temp: "ತಾಪ",
+  "24 h": "24 ಗಂ",
+  "Next 6 h": "ಮುಂದಿನ 6 ಗಂ",
+  Alert: "ಎಚ್ಚರಿಕೆ",
+  "Key streets": "ಮುಖ್ಯ ರಸ್ತೆಗಳು",
+  "Weather alert": "ಹವಾಮಾನ ಎಚ್ಚರಿಕೆ",
+  "Monitored streets": "ಮೇಲ್ವಿಚಾರಣೆಯ ರಸ್ತೆಗಳು",
+  "Flooded / impassable": "ಪ್ರವಾಹ / ಸಂಚಾರಯೋಗ್ಯವಲ್ಲ",
+  "Active observations": "ಸಕ್ರಿಯ ವೀಕ್ಷಣೆಗಳು",
+  "Drainage score": "ಚರಂಡಿ ಅಂಕ",
+  Potholes: "ರಸ್ತೆ ಗುಂಡಿಗಳು",
+  "Formula ETA": "ಸೂತ್ರದ ಅಂದಾಜು ಸಮಯ",
+  "Periodic updates": "ನಿಯತಕಾಲಿಕ ಅಪ್‌ಡೇಟ್‌ಗಳು",
+  "Reference mode · live weather active": "ಉಲ್ಲೇಖ ಮೋಡ್ · ಲೈವ್ ಹವಾಮಾನ ಸಕ್ರಿಯ",
+  "Connecting to neighbourhood service…": "ನೆರೆಹೊರೆ ಸೇವೆಗೆ ಸಂಪರ್ಕಿಸಲಾಗುತ್ತಿದೆ…",
+  "Connecting alerts…": "ಎಚ್ಚರಿಕೆಗಳಿಗೆ ಸಂಪರ್ಕಿಸಲಾಗುತ್ತಿದೆ…",
+  "Area alerts connected": "ಪ್ರದೇಶದ ಎಚ್ಚರಿಕೆಗಳು ಸಂಪರ್ಕಗೊಂಡಿವೆ",
+  "Reconnecting · periodic updates active":
+    "ಮರುಸಂಪರ್ಕಿಸಲಾಗುತ್ತಿದೆ · ನಿಯತಕಾಲಿಕ ಅಪ್‌ಡೇಟ್‌ಗಳು ಸಕ್ರಿಯ",
+  "Alerts unavailable · periodic updates active":
+    "ಎಚ್ಚರಿಕೆಗಳು ಲಭ್ಯವಿಲ್ಲ · ನಿಯತಕಾಲಿಕ ಅಪ್‌ಡೇಟ್‌ಗಳು ಸಕ್ರಿಯ",
+  "Recommended network path": "ಶಿಫಾರಸು ಮಾಡಿದ ಜಾಲ ಮಾರ್ಗ",
+  "Flood-aware path": "ಪ್ರವಾಹ-ಜಾಗೃತ ಮಾರ್ಗ",
+  "Shortest path": "ಕಡಿಮೆ ದೂರದ ಮಾರ್ಗ",
+  Zone: "ವಲಯ",
+  "Response status": "ಪ್ರತಿಕ್ರಿಯೆ ಸ್ಥಿತಿ",
+  Action: "ಕ್ರಮ",
+  "Zoom in": "ಹಿಗ್ಗಿಸಿ",
+  "Zoom out": "ಕುಗ್ಗಿಸಿ",
+  "Approximate water depth": "ಅಂದಾಜು ನೀರಿನ ಆಳ",
+  "The nearest listed location": "ಪಟ್ಟಿಯಲ್ಲಿರುವ ಹತ್ತಿರದ ಸ್ಥಳ",
+  "Whether a storm drain looks blocked":
+    "ಮಳೆನೀರಿನ ಚರಂಡಿ ಕಟ್ಟಿಕೊಂಡಂತೆ ಕಾಣುತ್ತದೆಯೇ",
+  "An optional photo (preview only)": "ಐಚ್ಛಿಕ ಫೋಟೋ (ಮುನ್ನೋಟ ಮಾತ್ರ)",
+  Clear: "ಸ್ಪಷ್ಟ",
+  Waterlogged: "ನೀರು ನಿಂತಿದೆ",
+  Flooded: "ಪ್ರವಾಹ",
+  Impassable: "ಸಂಚಾರಯೋಗ್ಯವಲ್ಲ",
+  Unknown: "ತಿಳಿದಿಲ್ಲ",
+  Minor: "ಸಣ್ಣ",
+  Moderate: "ಮಧ್ಯಮ",
+  Severe: "ತೀವ್ರ",
+  "Axle breaker": "ಆಕ್ಸಲ್ ಮುರಿಯುವಂತಹದು",
+  Pending: "ಬಾಕಿ",
+  Confirmed: "ದೃಢೀಕರಿಸಲಾಗಿದೆ",
+  Rejected: "ತಿರಸ್ಕರಿಸಲಾಗಿದೆ",
+  community: "ಸಮುದಾಯ",
+  synthetic: "ಕೃತಕ",
+  confirmed: "ದೃಢೀಕೃತ",
+  unavailable: "ಲಭ್ಯವಿಲ್ಲ",
+  scenario: "ಸನ್ನಿವೇಶ",
+  "Synthetic weather scenario": "ಕೃತಕ ಹವಾಮಾನ ಸನ್ನಿವೇಶ",
+  "OpenWeatherMap Live": "OpenWeatherMap ಲೈವ್",
+  "Silk Board & BTM": "ಸಿಲ್ಕ್ ಬೋರ್ಡ್ ಮತ್ತು ಬಿಟಿಎಂ",
+  "Demo reports reset to the sample entries.":
+    "ಡೆಮೊ ವರದಿಗಳನ್ನು ಮಾದರಿ ನಮೂದುಗಳಿಗೆ ಮರುಹೊಂದಿಸಲಾಗಿದೆ.",
+  "Report for {place} saved by the report service.":
+    "{place} ವರದಿಯನ್ನು ವರದಿ ಸೇವೆ ಉಳಿಸಿದೆ.",
+  "Report for {place} saved in this browser tab. Nothing was sent to a server.":
+    "{place} ವರದಿಯನ್ನು ಈ ಬ್ರೌಸರ್ ಟ್ಯಾಬ್‌ನಲ್ಲಿ ಉಳಿಸಲಾಗಿದೆ. ಸರ್ವರ್‌ಗೆ ಏನನ್ನೂ ಕಳುಹಿಸಿಲ್ಲ.",
+  "Snapshot exported as floodsense-snapshot.csv.":
+    "ಸ್ನ್ಯಾಪ್‌ಶಾಟ್ ಅನ್ನು floodsense-snapshot.csv ಆಗಿ ರಫ್ತು ಮಾಡಲಾಗಿದೆ.",
+  "Reports could not be loaded.": "ವರದಿಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ.",
+  "Report storage is not ready. Retry loading reports.":
+    "ವರದಿ ಸಂಗ್ರಹಣೆ ಸಿದ್ಧವಾಗಿಲ್ಲ. ವರದಿಗಳನ್ನು ಮತ್ತೆ ಲೋಡ್ ಮಾಡಿ.",
+  "Could not save your report.": "ನಿಮ್ಮ ವರದಿಯನ್ನು ಉಳಿಸಲಾಗಲಿಲ್ಲ.",
+  "Choose a JPG, PNG or WebP image under 5 MB.":
+    "5 MB ಗಿಂತ ಚಿಕ್ಕ JPG, PNG ಅಥವಾ WebP ಚಿತ್ರವನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
+  "Sign-in failed.": "ಸೈನ್ ಇನ್ ವಿಫಲವಾಯಿತು.",
+  "Select a valid location.": "ಮಾನ್ಯ ಸ್ಥಳವನ್ನು ಆಯ್ಕೆಮಾಡಿ.",
+  "Water depth must be between 0 and 200 cm.":
+    "ನೀರಿನ ಆಳ 0 ಮತ್ತು 200 ಸೆಂ.ಮೀ ನಡುವೆ ಇರಬೇಕು.",
+  "Check the observation fields (maximum 400 characters).":
+    "ವೀಕ್ಷಣೆಯ ವಿವರಗಳನ್ನು ಪರಿಶೀಲಿಸಿ (ಗರಿಷ್ಠ 400 ಅಕ್ಷರಗಳು).",
+  "The report data is not a list.": "ವರದಿ ದತ್ತಾಂಶ ಪಟ್ಟಿಯಾಗಿಲ್ಲ.",
+  "A report has invalid fields.": "ಒಂದು ವರದಿಯಲ್ಲಿ ಅಮಾನ್ಯ ವಿವರಗಳಿವೆ.",
+  "Stored reports are invalid. Reset the demo session to recover.":
+    "ಉಳಿಸಿದ ವರದಿಗಳು ಅಮಾನ್ಯವಾಗಿವೆ. ಸರಿಪಡಿಸಲು ಡೆಮೊ ಸೆಷನ್ ಮರುಹೊಂದಿಸಿ.",
+  "Browser storage is full. Remove the photo and try again.":
+    "ಬ್ರೌಸರ್ ಸಂಗ್ರಹಣೆ ತುಂಬಿದೆ. ಫೋಟೋ ತೆಗೆದುಹಾಕಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+  "Browser storage is unavailable. Enable storage and retry.":
+    "ಬ್ರೌಸರ್ ಸಂಗ್ರಹಣೆ ಲಭ್ಯವಿಲ್ಲ. ಸಂಗ್ರಹಣೆ ಸಕ್ರಿಯಗೊಳಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+  "Sign in to submit a report.": "ವರದಿ ಸಲ್ಲಿಸಲು ಸೈನ್ ಇನ್ ಮಾಡಿ.",
+  "Report service unavailable ({status}). Please retry.":
+    "ವರದಿ ಸೇವೆ ಲಭ್ಯವಿಲ್ಲ ({status}). ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+  "Write your observation first.": "ಮೊದಲು ನಿಮ್ಮ ವೀಕ್ಷಣೆಯನ್ನು ಬರೆಯಿರಿ.",
+  "AI unavailable. Choose manually.": "AI ಲಭ್ಯವಿಲ್ಲ. ಕೈಯಾರೆ ಆಯ್ಕೆಮಾಡಿ.",
+  "Description changed. Request a new suggestion.":
+    "ವಿವರಣೆ ಬದಲಾಗಿದೆ. ಹೊಸ ಸಲಹೆ ಕೇಳಿ.",
+  "The AI could not select one category. Please choose manually.":
+    "AI ಒಂದೇ ವರ್ಗವನ್ನು ಆಯ್ಕೆಮಾಡಲಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಕೈಯಾರೆ ಆಯ್ಕೆಮಾಡಿ.",
+  "Category applied. Check the form before submitting for review.":
+    "ವರ್ಗ ಅನ್ವಯಿಸಲಾಗಿದೆ. ಪರಿಶೀಲನೆಗೆ ಸಲ್ಲಿಸುವ ಮೊದಲು ಫಾರ್ಮ್ ಪರಿಶೀಲಿಸಿ.",
+  "Some background map tiles could not load. Zone data remains available below.":
+    "ಕೆಲವು ಹಿನ್ನೆಲೆ ನಕ್ಷೆ ಟೈಲ್‌ಗಳು ಲೋಡ್ ಆಗಲಿಲ್ಲ. ವಲಯಗಳ ದತ್ತಾಂಶ ಕೆಳಗೆ ಲಭ್ಯವಿದೆ.",
+  "The interactive map could not load. Use the zone list below.":
+    "ಸಂವಾದಾತ್ಮಕ ನಕ್ಷೆ ಲೋಡ್ ಆಗಲಿಲ್ಲ. ಕೆಳಗಿನ ವಲಯ ಪಟ್ಟಿಯನ್ನು ಬಳಸಿ.",
+  "Map layers could not update. Use the zone list below.":
+    "ನಕ್ಷೆ ಪದರಗಳನ್ನು ಅಪ್‌ಡೇಟ್ ಮಾಡಲಾಗಲಿಲ್ಲ. ಕೆಳಗಿನ ವಲಯ ಪಟ್ಟಿಯನ್ನು ಬಳಸಿ.",
+  "BBMP layers could not be drawn.": "BBMP ಪದರಗಳನ್ನು ತೋರಿಸಲಾಗಲಿಲ್ಲ.",
+  "Could not load: {layers}.": "ಲೋಡ್ ಆಗಲಿಲ್ಲ: {layers}.",
+  "The street map could not load. Use the list below.":
+    "ರಸ್ತೆ ನಕ್ಷೆ ಲೋಡ್ ಆಗಲಿಲ್ಲ. ಕೆಳಗಿನ ಪಟ್ಟಿಯನ್ನು ಬಳಸಿ.",
+  "Neighbourhood service is not connected yet. Please try again later.":
+    "ನೆರೆಹೊರೆ ಸೇವೆ ಇನ್ನೂ ಸಂಪರ್ಕಗೊಂಡಿಲ್ಲ. ದಯವಿಟ್ಟು ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+  "Backend unreachable. Please retry later.":
+    "ಸರ್ವರ್ ತಲುಪಲಾಗುತ್ತಿಲ್ಲ. ದಯವಿಟ್ಟು ನಂತರ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+  "Unexpected response from the neighbourhood service.":
+    "ನೆರೆಹೊರೆ ಸೇವೆಯಿಂದ ಅನಿರೀಕ್ಷಿತ ಪ್ರತಿಕ್ರಿಯೆ.",
+  "Neighbourhood service is not responding ({status}).":
+    "ನೆರೆಹೊರೆ ಸೇವೆ ಪ್ರತಿಕ್ರಿಯಿಸುತ್ತಿಲ್ಲ ({status}).",
+  "Request failed ({status})": "ವಿನಂತಿ ವಿಫಲವಾಯಿತು ({status})",
+  "Request failed": "ವಿನಂತಿ ವಿಫಲವಾಯಿತು",
+  "Service unavailable.": "ಸೇವೆ ಲಭ್ಯವಿಲ್ಲ.",
+  "Weather service did not respond.": "ಹವಾಮಾನ ಸೇವೆ ಪ್ರತಿಕ್ರಿಯಿಸಲಿಲ್ಲ.",
+  "Weather service unavailable ({status}).":
+    "ಹವಾಮಾನ ಸೇವೆ ಲಭ್ಯವಿಲ್ಲ ({status}).",
+  "Weather response did not match the requested locations.":
+    "ಹವಾಮಾನ ಪ್ರತಿಕ್ರಿಯೆ ಕೇಳಿದ ಸ್ಥಳಗಳಿಗೆ ಹೊಂದಲಿಲ್ಲ.",
+  "{level} · {place}": "{level} · {place}",
+  "Very intense rain: {mm} mm/hr": "ಅತಿ ತೀವ್ರ ಮಳೆ: {mm} ಮಿ.ಮೀ/ಗಂ",
+  "Heavy rain: {mm} mm/hr": "ಭಾರೀ ಮಳೆ: {mm} ಮಿ.ಮೀ/ಗಂ",
+  "Moderate-to-heavy rain: {mm} mm/hr": "ಮಧ್ಯಮದಿಂದ ಭಾರೀ ಮಳೆ: {mm} ಮಿ.ಮೀ/ಗಂ",
+  "Rain: {mm} mm/hr": "ಮಳೆ: {mm} ಮಿ.ಮೀ/ಗಂ",
+  "Very heavy 24-hour total: {mm} mm":
+    "24 ಗಂಟೆಗಳಲ್ಲಿ ಅತಿ ಭಾರೀ ಒಟ್ಟು ಮಳೆ: {mm} ಮಿ.ಮೀ",
+  "Heavy 24-hour total: {mm} mm": "24 ಗಂಟೆಗಳಲ್ಲಿ ಭಾರೀ ಒಟ್ಟು ಮಳೆ: {mm} ಮಿ.ಮೀ",
+  "Large 24-hour total: {mm} mm": "24 ಗಂಟೆಗಳಲ್ಲಿ ಹೆಚ್ಚಿನ ಒಟ್ಟು ಮಳೆ: {mm} ಮಿ.ಮೀ",
+  "Moderate 24-hour total: {mm} mm":
+    "24 ಗಂಟೆಗಳಲ್ಲಿ ಮಧ್ಯಮ ಒಟ್ಟು ಮಳೆ: {mm} ಮಿ.ಮೀ",
+  "{mm} mm forecast in the next 6 hours":
+    "ಮುಂದಿನ 6 ಗಂಟೆಗಳಲ್ಲಿ {mm} ಮಿ.ಮೀ ಮುನ್ಸೂಚನೆ",
+  "Strong gusts up to {kmh} km/h (tree-fall risk)":
+    "{kmh} ಕಿ.ಮೀ/ಗಂ ವರೆಗೆ ಬಲವಾದ ಗಾಳಿ (ಮರ ಬೀಳುವ ಅಪಾಯ)",
+  "Low-lying, flood-prone location": "ತಗ್ಗು ಪ್ರದೇಶ, ಪ್ರವಾಹ ಪೀಡಿತ ಸ್ಥಳ",
+  "No rain-related action needed.": "ಮಳೆಗೆ ಸಂಬಂಧಿಸಿದ ಕ್ರಮ ಅಗತ್ಯವಿಲ್ಲ.",
+  "Carry rain gear and expect slow traffic near low-lying junctions.":
+    "ಮಳೆ ಸಾಮಗ್ರಿ ಜೊತೆಗಿರಲಿ ಮತ್ತು ತಗ್ಗು ಜಂಕ್ಷನ್‌ಗಳ ಬಳಿ ನಿಧಾನ ಸಂಚಾರ ನಿರೀಕ್ಷಿಸಿ.",
+  "Avoid underpasses and lake-side roads. Keep drains near your home clear and check before travelling.":
+    "ಅಂಡರ್‌ಪಾಸ್‌ಗಳು ಮತ್ತು ಕೆರೆ ಬದಿಯ ರಸ್ತೆಗಳನ್ನು ತಪ್ಪಿಸಿ. ಮನೆಯ ಬಳಿಯ ಚರಂಡಿಗಳನ್ನು ಸ್ವಚ್ಛವಾಗಿಡಿ ಮತ್ತು ಪ್ರಯಾಣಕ್ಕೆ ಮೊದಲು ಪರಿಶೀಲಿಸಿ.",
+  "Avoid non-essential travel. Move vehicles and valuables off basement and ground level. Call BBMP 1533 for waterlogging.":
+    "ಅನಗತ್ಯ ಪ್ರಯಾಣ ತಪ್ಪಿಸಿ. ವಾಹನಗಳು ಮತ್ತು ಬೆಲೆಬಾಳುವ ವಸ್ತುಗಳನ್ನು ನೆಲಮಾಳಿಗೆ ಮತ್ತು ನೆಲ ಮಹಡಿಯಿಂದ ಸ್ಥಳಾಂತರಿಸಿ. ನೀರು ನಿಲ್ಲುವುದಕ್ಕೆ BBMP 1533 ಗೆ ಕರೆ ಮಾಡಿ.",
+  "Stay indoors and away from flooded roads and open drains. Do not drive through water. Call 112 in an emergency.":
+    "ಮನೆಯೊಳಗೇ ಇರಿ, ಪ್ರವಾಹದ ರಸ್ತೆಗಳು ಮತ್ತು ತೆರೆದ ಚರಂಡಿಗಳಿಂದ ದೂರವಿರಿ. ನೀರಿನ ಮೂಲಕ ವಾಹನ ಚಲಾಯಿಸಬೇಡಿ. ತುರ್ತು ಸಂದರ್ಭದಲ್ಲಿ 112 ಗೆ ಕರೆ ಮಾಡಿ.",
+  "Weather unavailable; street condition unknown":
+    "ಹವಾಮಾನ ಲಭ್ಯವಿಲ್ಲ; ರಸ್ತೆ ಪರಿಸ್ಥಿತಿ ತಿಳಿದಿಲ್ಲ",
+  "Heavy rain advisory; street condition unverified":
+    "ಭಾರೀ ಮಳೆ ಸಲಹೆ; ರಸ್ತೆ ಪರಿಸ್ಥಿತಿ ಪರಿಶೀಲಿಸಲಾಗಿಲ್ಲ",
+  "Waterlogging possible": "ನೀರು ನಿಲ್ಲುವ ಸಾಧ್ಯತೆ",
+  "Waterlogging possible at dips and junctions":
+    "ತಗ್ಗುಗಳು ಮತ್ತು ಜಂಕ್ಷನ್‌ಗಳಲ್ಲಿ ನೀರು ನಿಲ್ಲುವ ಸಾಧ್ಯತೆ",
+  "Expect slow traffic": "ನಿಧಾನ ಸಂಚಾರ ನಿರೀಕ್ಷಿಸಿ",
+  "Rain advisory; flooding cannot be ruled out":
+    "ಮಳೆ ಸಲಹೆ; ಪ್ರವಾಹವನ್ನು ತಳ್ಳಿಹಾಕಲಾಗದು",
+  "No weather alert; street condition unverified":
+    "ಹವಾಮಾನ ಎಚ್ಚರಿಕೆಯಿಲ್ಲ; ರಸ್ತೆ ಪರಿಸ್ಥಿತಿ ಪರಿಶೀಲಿಸಲಾಗಿಲ್ಲ",
+
+  // Labels from the data modules (lib/demo, neighbourhood, bbmp, weather)
+  "Hebbal Flyover": "ಹೆಬ್ಬಾಳ ಮೇಲ್ಸೇತುವೆ",
+  "KR Puram": "ಕೆ.ಆರ್. ಪುರಂ",
+  Medium: "ಮಧ್ಯಮ",
+  Whitefield: "ವೈಟ್‌ಫೀಲ್ಡ್",
+  Marathahalli: "ಮಾರತ್ತಹಳ್ಳಿ",
+  Bellandur: "ಬೆಳ್ಳಂದೂರು",
+  "Very low": "ಅತಿ ಕಡಿಮೆ",
+  Varthur: "ವರ್ತೂರು",
+  "Sample flood history": "ಮಾದರಿ ಪ್ರವಾಹ ಇತಿಹಾಸ",
+  "Rainfall exposure": "ಮಳೆಯ ಪ್ರಭಾವ",
+  "Accumulated rainfall": "ಸಂಚಿತ ಮಳೆ",
+  "Reported drainage blockage": "ವರದಿಯಾದ ಚರಂಡಿ ಅಡಚಣೆ",
+  "Live rainfall exposure": "ಲೈವ್ ಮಳೆಯ ಪ್ರಭಾವ",
+  "Rain in past 3 hours": "ಕಳೆದ 3 ಗಂಟೆಗಳ ಮಳೆ",
+  "Low risk": "ಕಡಿಮೆ ಅಪಾಯ",
+  "High risk": "ಹೆಚ್ಚಿನ ಅಪಾಯ",
+  "Dry conditions": "ಒಣ ಹವೆ",
+  "Light rain": "ಹಗುರ ಮಳೆ",
+  "Moderate rainfall": "ಮಧ್ಯಮ ಮಳೆ",
+  "Heavy rainfall": "ಭಾರೀ ಮಳೆ",
+  Cloudburst: "ಮೇಘಸ್ಫೋಟ",
+  Mahadevapura: "ಮಹದೇವಪುರ",
+  "Service Road": "ಸರ್ವೀಸ್ ರಸ್ತೆ",
+  "Arterial Road": "ಮುಖ್ಯ ಸಂಪರ್ಕ ರಸ್ತೆ",
+  "Residential Main": "ವಸತಿ ಮುಖ್ಯ ರಸ್ತೆ",
+  "HSR Layout": "ಎಚ್‌ಎಸ್‌ಆರ್ ಲೇಔಟ್",
+  Bommanahalli: "ಬೊಮ್ಮನಹಳ್ಳಿ",
+  Junction: "ಜಂಕ್ಷನ್",
+  Underpass: "ಅಂಡರ್‌ಪಾಸ್",
+  Koramangala: "ಕೋರಮಂಗಲ",
+  South: "ದಕ್ಷಿಣ",
+  Hebbal: "ಹೆಬ್ಬಾಳ",
+  "Emergency (police · fire · ambulance)":
+    "ತುರ್ತು (ಪೊಲೀಸ್ · ಅಗ್ನಿಶಾಮಕ · ಆಂಬ್ಯುಲೆನ್ಸ್)",
+  "Life-threatening situations": "ಪ್ರಾಣಾಪಾಯದ ಸಂದರ್ಭಗಳು",
+  "Civic rain helpline (GBA / BBMP)": "ನಾಗರಿಕ ಮಳೆ ಸಹಾಯವಾಣಿ (GBA / BBMP)",
+  "Waterlogging, tree falls, flooding · 24×7":
+    "ನೀರು ನಿಲ್ಲುವುದು, ಮರ ಬೀಳುವುದು, ಪ್ರವಾಹ · 24×7",
+  "BBMP control room": "BBMP ನಿಯಂತ್ರಣ ಕೊಠಡಿ",
+  "24×7": "24×7",
+  "BBMP WhatsApp": "BBMP WhatsApp",
+  "Send photos and location": "ಫೋಟೋಗಳು ಮತ್ತು ಸ್ಥಳ ಕಳುಹಿಸಿ",
+  "Fire & emergency services": "ಅಗ್ನಿಶಾಮಕ ಮತ್ತು ತುರ್ತು ಸೇವೆಗಳು",
+  "Rescue from flooded buildings": "ಪ್ರವಾಹಕ್ಕೆ ಸಿಲುಕಿದ ಕಟ್ಟಡಗಳಿಂದ ರಕ್ಷಣೆ",
+  Ambulance: "ಆಂಬ್ಯುಲೆನ್ಸ್",
+  "Medical emergencies": "ವೈದ್ಯಕೀಯ ತುರ್ತು",
+  "BESCOM (electricity)": "BESCOM (ವಿದ್ಯುತ್)",
+  "Fallen lines, live wires in water":
+    "ಬಿದ್ದ ತಂತಿಗಳು, ನೀರಿನಲ್ಲಿ ವಿದ್ಯುತ್ ತಂತಿಗಳು",
+  "BWSSB (water & sewage)": "BWSSB (ನೀರು ಮತ್ತು ಒಳಚರಂಡಿ)",
+  "Overflowing manholes": "ಉಕ್ಕಿ ಹರಿಯುವ ಮ್ಯಾನ್‌ಹೋಲ್‌ಗಳು",
+  "Check that drains and gutters near your home are clear before the next rain.":
+    "ಮುಂದಿನ ಮಳೆಗೆ ಮೊದಲು ಮನೆಯ ಬಳಿಯ ಚರಂಡಿಗಳು ಮತ್ತು ಕಾಲುವೆಗಳು ಸ್ವಚ್ಛವಾಗಿವೆಯೇ ಎಂದು ಪರಿಶೀಲಿಸಿ.",
+  "Save the helplines below and share them with neighbours.":
+    "ಕೆಳಗಿನ ಸಹಾಯವಾಣಿಗಳನ್ನು ಉಳಿಸಿ ಮತ್ತು ನೆರೆಹೊರೆಯವರೊಂದಿಗೆ ಹಂಚಿಕೊಳ್ಳಿ.",
+  "Keep phones charged and important documents in a waterproof bag.":
+    "ಫೋನ್‌ಗಳನ್ನು ಚಾರ್ಜ್ ಮಾಡಿಡಿ ಮತ್ತು ಮುಖ್ಯ ದಾಖಲೆಗಳನ್ನು ಜಲನಿರೋಧಕ ಚೀಲದಲ್ಲಿಡಿ.",
+  "Avoid underpasses, lake-side roads and basement parking while it rains.":
+    "ಮಳೆಯಾಗುತ್ತಿರುವಾಗ ಅಂಡರ್‌ಪಾಸ್‌ಗಳು, ಕೆರೆ ಬದಿಯ ರಸ್ತೆಗಳು ಮತ್ತು ನೆಲಮಾಳಿಗೆ ಪಾರ್ಕಿಂಗ್ ತಪ್ಪಿಸಿ.",
+  "Drive slowly: potholes and open drains hide under standing water.":
+    "ನಿಧಾನವಾಗಿ ಚಲಾಯಿಸಿ: ನಿಂತ ನೀರಿನಡಿ ಗುಂಡಿಗಳು ಮತ್ತು ತೆರೆದ ಚರಂಡಿಗಳು ಮರೆಯಾಗಿರುತ್ತವೆ.",
+  "Report blocked drains or waterlogging to 1533 with the exact location.":
+    "ಕಟ್ಟಿಕೊಂಡ ಚರಂಡಿಗಳು ಅಥವಾ ನೀರು ನಿಲ್ಲುವುದನ್ನು ನಿಖರ ಸ್ಥಳದೊಂದಿಗೆ 1533 ಗೆ ವರದಿ ಮಾಡಿ.",
+  "Do not walk or drive through moving water: 15 cm can knock you over, 30 cm can float a car.":
+    "ಹರಿಯುವ ನೀರಿನಲ್ಲಿ ನಡೆಯಬೇಡಿ ಅಥವಾ ವಾಹನ ಚಲಾಯಿಸಬೇಡಿ: 15 ಸೆಂ.ಮೀ ನೀರು ನಿಮ್ಮನ್ನು ಬೀಳಿಸಬಹುದು, 30 ಸೆಂ.ಮೀ ಕಾರನ್ನು ತೇಲಿಸಬಹುದು.",
+  "Switch off electricity at the mains if water is entering your home.":
+    "ಮನೆಯೊಳಗೆ ನೀರು ಬರುತ್ತಿದ್ದರೆ ಮುಖ್ಯ ಸ್ವಿಚ್‌ನಲ್ಲಿ ವಿದ್ಯುತ್ ಆಫ್ ಮಾಡಿ.",
+  "Stay away from electric poles and fallen wires; report them to BESCOM 1912.":
+    "ವಿದ್ಯುತ್ ಕಂಬಗಳು ಮತ್ತು ಬಿದ್ದ ತಂತಿಗಳಿಂದ ದೂರವಿರಿ; ಅವನ್ನು BESCOM 1912 ಗೆ ವರದಿ ಮಾಡಿ.",
+  "Move to a higher floor and call 112 if you are trapped.":
+    "ಮೇಲಿನ ಮಹಡಿಗೆ ಹೋಗಿ, ಸಿಲುಕಿಕೊಂಡಿದ್ದರೆ 112 ಗೆ ಕರೆ ಮಾಡಿ.",
+  "Flood-prone": "ಪ್ರವಾಹ ಪೀಡಿತ",
+  "Locations BBMP lists as prone to flooding":
+    "ಪ್ರವಾಹಕ್ಕೆ ಒಳಗಾಗುವ ಸ್ಥಳಗಳೆಂದು BBMP ಪಟ್ಟಿ ಮಾಡಿದವು",
+  "Low-lying": "ತಗ್ಗು ಪ್ರದೇಶ",
+  "Low-lying areas identified by BBMP": "BBMP ಗುರುತಿಸಿದ ತಗ್ಗು ಪ್ರದೇಶಗಳು",
+  "Flood-vulnerable": "ಪ್ರವಾಹ ದುರ್ಬಲ",
+  "BBMP flood-vulnerable locations with ward and zone":
+    "ವಾರ್ಡ್ ಮತ್ತು ವಲಯ ಸಹಿತ BBMP ಪ್ರವಾಹ ದುರ್ಬಲ ಸ್ಥಳಗಳು",
+  "No alert": "ಎಚ್ಚರಿಕೆ ಇಲ್ಲ",
+  "Rain advisory": "ಮಳೆ ಸಲಹೆ",
+  "Flood watch": "ಪ್ರವಾಹ ನಿಗಾ",
+  "Flood warning": "ಪ್ರವಾಹ ಎಚ್ಚರಿಕೆ",
+  "Severe flood warning": "ತೀವ್ರ ಪ್ರವಾಹ ಎಚ್ಚರಿಕೆ",
+  "Clear sky": "ನಿರ್ಮಲ ಆಕಾಶ",
+  "Mainly clear": "ಬಹುತೇಕ ನಿರ್ಮಲ",
+  "Partly cloudy": "ಭಾಗಶಃ ಮೋಡ",
+  Overcast: "ಮೋಡ ಕವಿದಿದೆ",
+  Fog: "ಮಂಜು",
+  "Rime fog": "ಹಿಮ ಮಂಜು",
+  "Light drizzle": "ಹಗುರ ತುಂತುರು",
+  Drizzle: "ತುಂತುರು ಮಳೆ",
+  "Dense drizzle": "ದಟ್ಟ ತುಂತುರು",
+  "Freezing drizzle": "ಹೆಪ್ಪುಗಟ್ಟುವ ತುಂತುರು",
+  "Moderate rain": "ಮಧ್ಯಮ ಮಳೆ",
+  "Heavy rain": "ಭಾರೀ ಮಳೆ",
+  "Freezing rain": "ಹೆಪ್ಪುಗಟ್ಟುವ ಮಳೆ",
+  "Light snow": "ಹಗುರ ಹಿಮಪಾತ",
+  Snow: "ಹಿಮಪಾತ",
+  "Heavy snow": "ಭಾರೀ ಹಿಮಪಾತ",
+  "Snow grains": "ಹಿಮದ ಕಣಗಳು",
+  "Light rain showers": "ಹಗುರ ಮಳೆ ಹನಿಗಳು",
+  "Rain showers": "ಮಳೆ ಹನಿಗಳು",
+  "Violent rain showers": "ಅತಿ ಭಾರೀ ಮಳೆ ಹನಿಗಳು",
+  "Snow showers": "ಹಿಮದ ಹನಿಗಳು",
+  "Heavy snow showers": "ಭಾರೀ ಹಿಮದ ಹನಿಗಳು",
+  Thunderstorm: "ಗುಡುಗು ಸಹಿತ ಮಳೆ",
+  "Thunderstorm with hail": "ಆಲಿಕಲ್ಲು ಸಹಿತ ಗುಡುಗು ಮಳೆ",
+  "Severe thunderstorm with hail": "ಆಲಿಕಲ್ಲು ಸಹಿತ ತೀವ್ರ ಗುಡುಗು ಮಳೆ",
+};
+
+export default kn;

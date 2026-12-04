@@ -17,6 +17,7 @@ import {
 } from "../lib/demo";
 import { AREAS } from "../lib/areas";
 import { useApp } from "./AppProvider";
+import { useT } from "./I18n";
 
 /** Marker / ring colours. Low = green, Watch = amber, High = red everywhere.
  * White marker numbers keep at least 4.5:1 contrast on low and high. */
@@ -29,12 +30,13 @@ export const SEVERITY_COLOR = {
 const severityIcon = { low: CircleCheck, watch: Eye, high: TriangleAlert };
 
 export function RiskBadge({ value }: { value: number }) {
+  const { t } = useT();
   const level = severity(value);
   const Icon = severityIcon[level];
   return (
     <span className={`status-pill status-${level}`}>
       <Icon size={13} aria-hidden="true" />
-      {severityLabel(value)}
+      {t(severityLabel(value))}
     </span>
   );
 }
@@ -121,6 +123,7 @@ export function AreaSelect({
   disabledId?: string;
   id?: string;
 }) {
+  const { t } = useT();
   const usable = AREAS.filter((a) => a.simulation);
   const other = AREAS.filter((a) => !a.simulation);
   const select = (
@@ -131,17 +134,17 @@ export function AreaSelect({
       value={value}
       onChange={(e) => onChange(e.target.value)}
     >
-      {all && <option value="all">All locations</option>}
+      {all && <option value="all">{t("All locations")}</option>}
       {usable.map((a) => (
         <option value={a.id} key={a.id} disabled={a.id === disabledId}>
-          {a.name}
+          {t(a.name)}
         </option>
       ))}
       {other.length > 0 && (
-        <optgroup label="Neighbourhood service only">
+        <optgroup label={t("Neighbourhood service only")}>
           {other.map((a) => (
             <option value={a.id} key={a.id} disabled>
-              {a.name}
+              {t(a.name)}
             </option>
           ))}
         </optgroup>
@@ -196,7 +199,8 @@ export function Metric({
   );
 }
 
-const minuteText = (m: number) => (m === 0 ? "Now" : `+${m} min`);
+const minuteText = (m: number, t: (k: string, v?: Record<string, number>) => string) =>
+  m === 0 ? t("Now") : t("+{m} min", { m });
 
 /**
  * Rainfall + forecast controls. In simulation mode they drive the scores; in
@@ -214,6 +218,7 @@ export function ScenarioControls({ compact = false }: { compact?: boolean }) {
     weather,
     liveSource,
   } = useApp();
+  const { t, locale } = useT();
   const areas = live.areas.filter((a) => a.rainfall !== null).length;
   const updated =
     liveSource === "open-meteo" ? weather.updatedAt : live.updatedAt || null;
@@ -224,29 +229,45 @@ export function ScenarioControls({ compact = false }: { compact?: boolean }) {
           <SourceTag />
           <p>
             {liveSource === "open-meteo"
-              ? "Each location uses Open-Meteo model rainfall for its own coordinates (current rate and the past 3 hours) plus approved community reports."
+              ? t(
+                  "Each location uses Open-Meteo model rainfall for its own coordinates (current rate and the past 3 hours) plus approved community reports.",
+                )
               : liveSource === "neighbourhood"
                 ? areas
-                  ? `Open-Meteo is unavailable, so each location uses rainfall from its nearest neighbourhood-service area (${areas} reporting) and approved community reports.`
-                  : "No source returned rainfall, so scores use history and approved reports only."
+                  ? t(
+                      "Open-Meteo is unavailable, so each location uses rainfall from its nearest neighbourhood-service area ({n} reporting) and approved community reports.",
+                      { n: areas },
+                    )
+                  : t(
+                      "No source returned rainfall, so scores use history and approved reports only.",
+                    )
                 : weather.status === "loading" || live.status === "loading"
-                  ? "Loading live readings…"
-                  : "Live weather is unavailable, so scores use history and your reports only."}
+                  ? t("Loading live readings…")
+                  : t(
+                      "Live weather is unavailable, so scores use history and your reports only.",
+                    )}
             {updated
-              ? ` Updated ${relativeTime(new Date(updated).toISOString(), now || Date.now())}.`
+              ? " " +
+                t("Updated {time}.", {
+                  time: relativeTime(
+                    new Date(updated).toISOString(),
+                    now || Date.now(),
+                    locale,
+                  ),
+                })
               : ""}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <button type="button" className="btn-secondary" onClick={refreshLive}>
-            <RefreshCw size={15} aria-hidden="true" /> Refresh
+            <RefreshCw size={15} aria-hidden="true" /> {t("Refresh")}
           </button>
           <button
             type="button"
             className="btn-secondary"
             onClick={() => setMode("simulation")}
           >
-            Explore a scenario
+            {t("Explore a scenario")}
           </button>
         </div>
       </div>
@@ -255,7 +276,7 @@ export function ScenarioControls({ compact = false }: { compact?: boolean }) {
     <div className={compact ? "space-y-3" : "space-y-4"}>
       <fieldset>
         <legend className="mb-2 text-xs font-bold text-slate-700">
-          Rainfall scenario
+          {t("Rainfall scenario")}
         </legend>
         <div className="flex flex-wrap gap-1 rounded-xl bg-slate-100 p-1">
           {scenarioChoices.map((c) => {
@@ -275,7 +296,7 @@ export function ScenarioControls({ compact = false }: { compact?: boolean }) {
                     setScenario({ ...userScenario, rainfall: c.value })
                   }
                 />
-                {c.label}
+                {t(c.label)}
               </label>
             );
           })}
@@ -287,10 +308,10 @@ export function ScenarioControls({ compact = false }: { compact?: boolean }) {
             htmlFor="forecast-minutes"
             className="font-bold text-slate-700"
           >
-            Forecast timeline
+            {t("Forecast timeline")}
           </label>
           <span className="font-semibold text-blue-700">
-            {minuteText(userScenario.minute)} ·{" "}
+            {minuteText(userScenario.minute, t)} ·{" "}
             {rainfallAt(userScenario).toFixed(1)} mm/h
           </span>
         </div>
@@ -304,8 +325,8 @@ export function ScenarioControls({ compact = false }: { compact?: boolean }) {
           value={userScenario.minute}
           aria-valuetext={
             userScenario.minute === 0
-              ? "Now"
-              : `${userScenario.minute} minutes ahead`
+              ? t("Now")
+              : t("{m} minutes ahead", { m: userScenario.minute })
           }
           onChange={(e) =>
             setScenario({ ...userScenario, minute: Number(e.target.value) })
@@ -315,11 +336,11 @@ export function ScenarioControls({ compact = false }: { compact?: boolean }) {
           className="flex justify-between text-xs text-slate-600"
           aria-hidden="true"
         >
-          <span>Now</span>
+          <span>{t("Now")}</span>
           <span>+15</span>
           <span>+30</span>
           <span>+45</span>
-          <span>+60 min</span>
+          <span>{t("+{m} min", { m: 60 })}</span>
         </div>
       </div>
     </div>
@@ -402,8 +423,9 @@ export function useSnapshotExport() {
 /** Says whether the Live inputs are real provider readings or demo values. */
 export function SourceTag() {
   const { mode, live, liveSource } = useApp();
+  const { t } = useT();
   if (mode !== "live")
-    return <span className="status-pill status-unknown">Scenario</span>;
+    return <span className="status-pill status-unknown">{t("Scenario")}</span>;
   if (liveSource === "open-meteo")
     return (
       <span className="status-pill status-low">
@@ -411,22 +433,26 @@ export function SourceTag() {
           aria-hidden="true"
           className="h-1.5 w-1.5 rounded-full bg-emerald-600"
         />
-        Live · Open-Meteo weather
+        {t("Live · Open-Meteo weather")}
       </span>
     );
   if (live.status !== "ready")
     return (
-      <span className="status-pill status-unknown">Live · unavailable</span>
+      <span className="status-pill status-unknown">
+        {t("Live · unavailable")}
+      </span>
     );
   return live.sample ? (
-    <span className="status-pill status-watch">Live mode · sample data</span>
+    <span className="status-pill status-watch">
+      {t("Live mode · sample data")}
+    </span>
   ) : (
     <span className="status-pill status-low">
       <span
         aria-hidden="true"
         className="h-1.5 w-1.5 rounded-full bg-emerald-600"
       />
-      Live · provider readings
+      {t("Live · provider readings")}
     </span>
   );
 }

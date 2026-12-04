@@ -9,6 +9,7 @@ import {
 import { useApp } from "./AppProvider";
 import Modal from "./Modal";
 import { AreaSelect } from "./ui";
+import { useT } from "./I18n";
 
 const NOTE_LIMIT = 400;
 
@@ -43,6 +44,7 @@ export default function ReportDialog({
   mode: "session" | "api";
 }) {
   const { area } = useApp();
+  const { t, tx } = useT();
   const [zone, setZone] = useState(area),
     [depth, setDepth] = useState("25"),
     [blocked, setBlocked] = useState(false),
@@ -65,12 +67,12 @@ export default function ReportDialog({
   return (
     <Modal
       titleId="report-title"
-      kicker="Community contribution"
-      title="Report a condition"
+      kicker={t("Community contribution")}
+      title={t("Report a condition")}
       sub={
         mode === "session"
-          ? "Saved in this browser tab only."
-          : "Submitted as an unverified observation."
+          ? t("Saved in this browser tab only.")
+          : t("Submitted as an unverified observation.")
       }
       busy={busy}
       onClose={onClose}
@@ -109,17 +111,17 @@ export default function ReportDialog({
         <AreaSelect
           id="report-zone"
           showLabel
-          label="Location"
+          label={t("Location")}
           value={zone}
           onChange={setZone}
         />
         <fieldset>
-          <legend className="field-label">Estimated water depth</legend>
+          <legend className="field-label">{t("Estimated water depth")}</legend>
           <div className="grid grid-cols-3 gap-2">
             {[
-              ["10", "Ankle", "≈ 10 cm"],
-              ["25", "Knee", "≈ 25 cm"],
-              ["50", "Thigh+", "≈ 50 cm"],
+              ["10", t("Ankle"), "≈ 10 cm"],
+              ["25", t("Knee"), "≈ 25 cm"],
+              ["50", t("Thigh+"), "≈ 50 cm"],
             ].map(([value, label, cm]) => (
               <label
                 key={value}
@@ -146,11 +148,11 @@ export default function ReportDialog({
             checked={blocked}
             onChange={(e) => setBlocked(e.target.checked)}
           />
-          Storm drain appears blocked
+          {t("Storm drain appears blocked")}
         </label>
         <div>
           <label htmlFor="report-note" className="field-label">
-            What did you see? (optional)
+            {t("What did you see? (optional)")}
           </label>
           <textarea
             id="report-note"
@@ -159,41 +161,44 @@ export default function ReportDialog({
             aria-invalid={noteTooLong}
             aria-describedby="report-note-count"
             onChange={(e) => setNote(e.target.value)}
-            placeholder="Describe the water and road, without personal details."
+            placeholder={t("Describe the water and road, without personal details.")}
           />
           <p
             id="report-note-count"
             className={`mt-1 text-right text-xs ${noteTooLong ? "font-semibold text-rose-700" : "text-slate-600"}`}
           >
             {noteTooLong
-              ? `${note.trim().length - NOTE_LIMIT} characters over the ${NOTE_LIMIT} limit`
+              ? t("{n} characters over the {limit} limit", {
+                  n: note.trim().length - NOTE_LIMIT,
+                  limit: NOTE_LIMIT,
+                })
               : `${note.length}/${NOTE_LIMIT}`}
           </p>
         </div>
         <div>
           <span className="field-label">
             {mode === "session"
-              ? "Photo (optional, kept in this browser tab)"
-              : "Photo (optional, preview only)"}
+              ? t("Photo (optional, kept in this browser tab)")
+              : t("Photo (optional, preview only)")}
           </span>
           {image && preview ? (
             <div className="flex items-center gap-3 rounded-xl border border-slate-200 p-2">
               <img
                 src={preview}
-                alt="Selected photo preview"
+                alt={t("Selected photo preview")}
                 className="h-16 w-16 shrink-0 rounded-lg bg-slate-50 object-cover"
               />
               <p className="min-w-0 flex-1 truncate text-sm text-slate-700">
                 {image.name}
                 <span className="block text-xs text-slate-600">
                   {mode === "session"
-                    ? "A smaller copy is saved with the report in this tab only"
-                    : "Not uploaded or saved with the report"}
+                    ? t("A smaller copy is saved with the report in this tab only")
+                    : t("Not uploaded or saved with the report")}
                 </span>
               </p>
               <button
                 type="button"
-                aria-label="Remove photo"
+                aria-label={t("Remove photo")}
                 className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100"
                 onClick={() => setImage(null)}
               >
@@ -205,7 +210,7 @@ export default function ReportDialog({
               htmlFor="report-photo"
               className="flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-slate-300 px-3 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-50 has-[:focus-visible]:outline has-[:focus-visible]:outline-[3px] has-[:focus-visible]:outline-[#93b6fb]"
             >
-              <ImageIcon size={16} aria-hidden="true" /> Choose a photo
+              <ImageIcon size={16} aria-hidden="true" /> {t("Choose a photo")}
               <input
                 id="report-photo"
                 type="file"
@@ -237,17 +242,16 @@ export default function ReportDialog({
               id="report-photo-error"
               className="mt-1 text-xs font-semibold text-rose-700"
             >
-              {imageError}
+              {tx(imageError)}
             </p>
           )}
         </div>
         <p className="rounded-xl bg-amber-50 p-3 text-xs leading-5 text-amber-950">
-          Reports are unverified and are not sent to emergency services. Only
-          observe from a safe place.
+          {t("Reports are unverified and are not sent to emergency services. Only observe from a safe place.")}
         </p>
         {error && (
           <p role="alert" className="text-sm font-semibold text-rose-700">
-            {error}
+            {tx(error)}
           </p>
         )}
         <div className="flex gap-3">
@@ -257,11 +261,11 @@ export default function ReportDialog({
             className="btn-secondary flex-1"
             onClick={onClose}
           >
-            Cancel
+            {t("Cancel")}
           </button>
           <button disabled={busy || noteTooLong} className="btn-primary flex-1">
             <Plus size={16} aria-hidden="true" />
-            {busy ? "Saving…" : "Save report"}
+            {busy ? t("Saving…") : t("Save report")}
           </button>
         </div>
       </form>

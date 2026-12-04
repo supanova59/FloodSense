@@ -17,11 +17,22 @@ export function writeStored(key: string, value: string) {
 }
 
 /** Short relative time such as "5 min ago" for an ISO timestamp. */
-export function relativeTime(iso: string | null | undefined, now = Date.now()) {
+export function relativeTime(
+  iso: string | null | undefined,
+  now = Date.now(),
+  locale?: string,
+) {
   if (!iso) return "";
   const time = new Date(iso).getTime();
   if (!Number.isFinite(time)) return "";
   const minutes = Math.max(0, Math.floor((now - time) / 60000));
+  // Other languages use the browser's own wording for "5 minutes ago".
+  if (locale && !locale.startsWith("en")) {
+    const format = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
+    if (minutes < 60) return format.format(-minutes, "minute");
+    if (minutes < 1440) return format.format(-Math.floor(minutes / 60), "hour");
+    return format.format(-Math.floor(minutes / 1440), "day");
+  }
   if (minutes < 1) return "just now";
   if (minutes < 60) return `${minutes} min ago`;
   if (minutes < 1440) return `${Math.floor(minutes / 60)} hr ago`;

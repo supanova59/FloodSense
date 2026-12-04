@@ -150,7 +150,7 @@ function StreetSkeleton() {
 }
 
 export default function StreetMonitor() {
-  const { t } = useT();
+  const { t, tx, locale } = useT();
   const { liveArea, setArea, mode, setMode, now, notify } = useApp();
   const router = useRouter();
   const openReports = () => router.push("/reports");
@@ -376,7 +376,9 @@ export default function StreetMonitor() {
       });
       form.reset();
       notify(
-        "Report saved for review. It will affect street conditions after approval.",
+        t(
+          "Report saved for review. It will affect street conditions after approval.",
+        ),
       );
       await refreshPersonal();
     });
@@ -385,7 +387,9 @@ export default function StreetMonitor() {
     await api(`reports/${id}/status`, "PATCH", { status });
     await refreshPersonal();
     if (area) setDashboard(await api<Dashboard>(`areas/${area}`));
-    notify(`Report ${status}.`);
+    notify(
+      status === "confirmed" ? t("Report confirmed.") : t("Report rejected."),
+    );
   }
   const rainfall =
     dashboard?.weather.rainfallMmPerHr != null
@@ -414,7 +418,7 @@ export default function StreetMonitor() {
           },
           {
             label: "Weather alert",
-            value: areaAlert ? ALERT_LABEL[areaAlert.level] : "—",
+            value: areaAlert ? t(ALERT_LABEL[areaAlert.level]) : "—",
             icon: TriangleAlert,
           },
           { label: "Rain now", value: rainfall ?? "—", icon: CloudRain },
@@ -449,8 +453,10 @@ export default function StreetMonitor() {
   return (
     <>
       <PageHeader
-        title={t("nav.neighbourhood")}
-        sub="Street conditions, local observations and area alerts in one place."
+        title={t("My neighbourhood")}
+        sub={t(
+          "Street conditions, local observations and area alerts in one place.",
+        )}
         actions={
           <>
             <button
@@ -459,30 +465,32 @@ export default function StreetMonitor() {
               onClick={refreshAll}
             >
               <RefreshCw size={15} aria-hidden="true" />
-              Refresh
+              {t("Refresh")}
             </button>
             <button className="btn-primary" onClick={startReport}>
               <Plus size={16} aria-hidden="true" />
-              {t("action.report")}
+              {t("Report a condition")}
             </button>
           </>
         }
       />
-      <section className="space-y-5" aria-label="Neighbourhood conditions">
+      <section className="space-y-5" aria-label={t("Neighbourhood conditions")}>
         {mode === "simulation" && (
           <p className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700">
-            This page always shows live neighbourhood data, even in Simulation.{" "}
+            {t(
+              "This page always shows live neighbourhood data, even in Simulation.",
+            )}{" "}
             <button
               className="font-semibold text-blue-700 underline"
               onClick={() => setMode("live")}
             >
-              Switch to Live
+              {t("Switch to Live")}
             </button>
           </p>
         )}
         <div className="flex flex-wrap items-center gap-3">
           <label htmlFor="live-area" className="sr-only">
-            Area
+            {t("Area")}
           </label>
           <select
             id="live-area"
@@ -491,10 +499,10 @@ export default function StreetMonitor() {
             onChange={(e) => chooseArea(e.target.value)}
             disabled={!areas.length}
           >
-            {!areas.length && <option value="">Loading areas…</option>}
+            {!areas.length && <option value="">{t("Loading areas…")}</option>}
             {areas.map((a) => (
               <option key={a.slug} value={a.slug}>
-                {a.name}
+                {t(a.name)}
               </option>
             ))}
           </select>
@@ -502,7 +510,7 @@ export default function StreetMonitor() {
             className={`inline-flex items-center gap-2 rounded-full border px-3 py-2 text-xs font-semibold ${service === "offline" ? "border-amber-200 bg-amber-50 text-amber-900" : "border-blue-100 bg-blue-50 text-blue-900"}`}
           >
             <Radio size={14} aria-hidden="true" />
-            {connection}
+            {t(connection)}
           </span>
         </div>
         {service === "offline" && (
@@ -511,20 +519,24 @@ export default function StreetMonitor() {
             className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900"
           >
             <p className="font-bold">
-              Live street reports are temporarily unavailable.
+              {t("Live street reports are temporarily unavailable.")}
             </p>
             <p className="mt-1 text-xs leading-5">
-              {serviceNote} Showing neighbourhood reference data with live
-              weather, alerts, helplines and BBMP flood-prone locations instead.{" "}
+              {tx(serviceNote)}{" "}
+              {t(
+                "Showing neighbourhood reference data with live weather, alerts, helplines and BBMP flood-prone locations instead.",
+              )}{" "}
               {retryIn !== null
-                ? `Reconnecting automatically in about ${retryIn} s.`
-                : "Automatic reconnection paused."}
+                ? t("Reconnecting automatically in about {s} s.", {
+                    s: retryIn,
+                  })
+                : t("Automatic reconnection paused.")}
             </p>
             <button
               className="mt-1 min-h-11 text-xs font-bold underline"
               onClick={() => void connect()}
             >
-              Try to reconnect now
+              {t("Try to reconnect now")}
             </button>
           </div>
         )}
@@ -533,7 +545,7 @@ export default function StreetMonitor() {
             role="alert"
             className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800"
           >
-            {error}
+            {tx(error)}
           </p>
         )}
         <section
@@ -541,16 +553,18 @@ export default function StreetMonitor() {
           aria-labelledby="area-weather-title"
         >
           <h2 id="area-weather-title" className="text-base font-extrabold">
-            Weather in {areaName || "this area"}
+            {areaName
+              ? t("Weather in {place}", { place: t(areaName) })
+              : t("Weather in this area")}
           </h2>
           {areaAlert && alertRank >= ALERT_RANK.advisory && (
             <div
               role="alert"
               className={`rounded-xl border p-3 text-xs ${levelStyle[areaAlert.level]}`}
             >
-              <p className="font-bold">{areaAlert.title}</p>
-              <p className="mt-1">{areaAlert.reasons.join(" · ")}</p>
-              <p className="mt-1">{areaAlert.advice}</p>
+              <p className="font-bold">{tx(areaAlert.title)}</p>
+              <p className="mt-1">{areaAlert.reasons.map(tx).join(" · ")}</p>
+              <p className="mt-1">{tx(areaAlert.advice)}</p>
             </div>
           )}
           {areaWeather ? (
@@ -562,8 +576,10 @@ export default function StreetMonitor() {
           ) : (
             <p className="text-xs text-slate-600">
               {weather.status === "loading"
-                ? "Loading live weather…"
-                : weather.error || "Live weather unavailable for this area."}
+                ? t("Loading live weather…")
+                : weather.error
+                  ? tx(weather.error)
+                  : t("Live weather unavailable for this area.")}
             </p>
           )}
         </section>
@@ -575,7 +591,7 @@ export default function StreetMonitor() {
                 className="mb-3 text-blue-700"
                 aria-hidden="true"
               />
-              <p className="text-xs text-slate-600">{label}</p>
+              <p className="text-xs text-slate-600">{t(label)}</p>
               {value === undefined ? (
                 <div className="skeleton mt-2 h-7 w-16" aria-hidden="true" />
               ) : (
@@ -593,29 +609,39 @@ export default function StreetMonitor() {
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <h2 id="streets-title" className="text-base font-extrabold">
-                Street conditions
+                {t("Street conditions")}
               </h2>
               {dashboard &&
                 (dashboard.dataMode === "synthetic" ||
                 isSampleSource(dashboard.weather.source) ? (
-                  <span className="status-pill status-watch">Sample data</span>
+                  <span className="status-pill status-watch">
+                    {t("Sample data")}
+                  </span>
                 ) : (
                   <span className="status-pill status-low">
                     <span
                       aria-hidden="true"
                       className="h-1.5 w-1.5 rounded-full bg-emerald-600"
                     />
-                    Live · {dashboard.weather.source || "community reports"}
+                    {t("Live")} ·{" "}
+                    {dashboard.weather.source
+                      ? t(dashboard.weather.source)
+                      : t("community reports")}
                   </span>
                 ))}
             </div>
             <p className="mt-1 text-xs text-slate-600">
               {service === "offline"
-                ? "Outlooks combine live rainfall for the area with the type of road. They are guidance, not observations. Not a safe-travel guarantee."
-                : "From moderated community reports, valid for 24 hours. Unknown means no current observation. Not a safe-travel guarantee."}
+                ? t(
+                    "Outlooks combine live rainfall for the area with the type of road. They are guidance, not observations. Not a safe-travel guarantee.",
+                  )
+                : t(
+                    "From moderated community reports, valid for 24 hours. Unknown means no current observation. Not a safe-travel guarantee.",
+                  )}
               {dashboard?.dataMode === "synthetic" &&
-                " Demo: synthetic sample data."}
-              {rainfall && ` Rainfall ${rainfall} · ${rainSource}.`}
+                ` ${t("Demo: synthetic sample data.")}`}
+              {rainfall &&
+                ` ${t("Rainfall {rain} · {source}.", { rain: rainfall, source: t(rainSource ?? "") })}`}
             </p>
           </div>
           {service === "offline" && localArea && (
@@ -627,13 +653,13 @@ export default function StreetMonitor() {
           {loading && !dashboard && service !== "offline" && (
             <>
               <p role="status" className="sr-only">
-                Loading conditions…
+                {t("Loading conditions…")}
               </p>
               <StreetSkeleton />
             </>
           )}
           {!loading && !areas.length && !error && (
-            <p className="text-sm">No areas have been imported yet.</p>
+            <p className="text-sm">{t("No areas have been imported yet.")}</p>
           )}
           {dashboard && (
             <>
@@ -666,7 +692,7 @@ export default function StreetMonitor() {
                     },
                     s.estimatedFloodTimeMins !== null && {
                       label: "Formula ETA",
-                      value: `${s.estimatedFloodTimeMins} min`,
+                      value: `${s.estimatedFloodTimeMins} ${t("min")}`,
                     },
                   ].filter(Boolean) as { label: string; value: string }[];
                   return (
@@ -678,30 +704,37 @@ export default function StreetMonitor() {
                     >
                       <div className="flex items-start justify-between gap-3">
                         <div className="min-w-0">
-                          <h3 className="font-bold">{s.name}</h3>
-                          <p className="mt-0.5 text-xs text-slate-600">
+                          <h3 className="font-bold" translate="no">
+                            {s.name}
+                          </h3>
+                          <p
+                            className="mt-0.5 text-xs text-slate-600"
+                            translate="no"
+                          >
                             {s.landmark}
                           </p>
                         </div>
                         <span
                           className={`status-pill shrink-0 ${statusStyle[s.floodStatus] ?? "status-unknown"}`}
                         >
-                          {s.floodStatus.charAt(0) +
-                            s.floodStatus
-                              .slice(1)
-                              .replaceAll("_", " ")
-                              .toLowerCase()}
+                          {t(
+                            s.floodStatus.charAt(0) +
+                              s.floodStatus
+                                .slice(1)
+                                .replaceAll("_", " ")
+                                .toLowerCase(),
+                          )}
                         </span>
                       </div>
                       <p className="mt-3 flex items-center gap-2 text-sm">
                         {s.currentWaterDepthCm === null ? (
                           <span className="text-slate-600">
-                            No current reading
+                            {t("No current reading")}
                           </span>
                         ) : (
                           <>
                             <DepthBadge cm={s.currentWaterDepthCm} />
-                            reported water depth
+                            {t("reported water depth")}
                           </>
                         )}
                       </p>
@@ -709,7 +742,7 @@ export default function StreetMonitor() {
                         <dl className="mt-3 flex flex-wrap gap-x-5 gap-y-2 rounded-lg bg-slate-50 p-3 text-xs">
                           {facts.map((f) => (
                             <div key={f.label}>
-                              <dt className="text-slate-600">{f.label}</dt>
+                              <dt className="text-slate-600">{t(f.label)}</dt>
                               <dd className="font-bold">{f.value}</dd>
                             </div>
                           ))}
@@ -718,31 +751,43 @@ export default function StreetMonitor() {
                       {s.potholes.length > 0 && (
                         <details className="mt-2 text-xs">
                           <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-blue-700">
-                            Pothole details
+                            {t("Pothole details")}
                           </summary>
                           {s.potholes.map((p, i) => (
                             <p className="mt-1" key={i}>
-                              {p.landmark} · {p.estimatedDepthCm} cm example
-                              depth · {p.dangerRating.replaceAll("_", " ")}
+                              <span translate="no">{p.landmark}</span> ·{" "}
+                              {t("{cm} cm example depth", {
+                                cm: p.estimatedDepthCm,
+                              })}{" "}
+                              ·{" "}
+                              {t(
+                                p.dangerRating.charAt(0) +
+                                  p.dangerRating
+                                    .slice(1)
+                                    .replaceAll("_", " ")
+                                    .toLowerCase(),
+                              )}
                             </p>
                           ))}
                         </details>
                       )}
                       <p className="mt-3 text-xs text-slate-600">
-                        Source: {s.source}
+                        {t("Source: {source}", { source: t(s.source) })}
                         {s.observedAt
-                          ? ` · ${relativeTime(s.observedAt, now || Date.now())}`
+                          ? ` · ${relativeTime(s.observedAt, now || Date.now(), locale)}`
                           : ""}
                         {dashboard.dataMode === "synthetic" &&
                           facts.length > 0 &&
-                          " · sample values, not measurements"}
+                          ` · ${t("sample values, not measurements")}`}
                       </p>
                     </article>
                   );
                 })}
               </div>
               {!dashboard.streets.length && (
-                <p className="text-sm">No streets registered for this area.</p>
+                <p className="text-sm">
+                  {t("No streets registered for this area.")}
+                </p>
               )}
             </>
           )}
@@ -750,7 +795,7 @@ export default function StreetMonitor() {
         <div className="grid gap-5 xl:grid-cols-[1.5fr_1fr]">
           <section className="panel p-5">
             <h2 className="text-base font-extrabold text-slate-800">
-              Community observations
+              {t("Community observations")}
             </h2>
             {service === "offline" ? (
               <LocalReports
@@ -759,12 +804,12 @@ export default function StreetMonitor() {
               />
             ) : (
               <p className="mt-1 text-xs text-slate-600">
-                Confirmed observations for the selected area.
+                {t("Confirmed observations for the selected area.")}
               </p>
             )}
             {dashboard && !dashboard.reports.length && (
               <p className="mt-4 text-sm text-slate-600">
-                No active observations in this area.
+                {t("No active observations in this area.")}
               </p>
             )}
             {dashboard?.reports.map((r) => (
@@ -773,12 +818,17 @@ export default function StreetMonitor() {
                 className="mt-4 border-t border-slate-100 pt-4"
               >
                 <div className="flex items-start justify-between gap-3">
-                  <h3 className="text-sm font-bold">{r.streetName}</h3>
+                  <h3 className="text-sm font-bold" translate="no">
+                    {r.streetName}
+                  </h3>
                   <DepthBadge cm={r.reportedWaterDepthCm} />
                 </div>
-                <p className="mt-1 text-sm text-slate-700">{r.description}</p>
+                <p className="mt-1 text-sm text-slate-700" translate="no">
+                  {r.description}
+                </p>
                 <p className="mt-2 text-xs text-slate-600">
-                  {r.source} · {relativeTime(r.createdAt, now || Date.now())}
+                  {t(r.source)} ·{" "}
+                  {relativeTime(r.createdAt, now || Date.now(), locale)}
                 </p>
               </article>
             ))}
@@ -787,10 +837,12 @@ export default function StreetMonitor() {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <h2 className="text-base font-extrabold text-slate-800">
-                  Area alert stream
+                  {t("Area alert stream")}
                 </h2>
                 <p className="mt-1 text-xs text-slate-600">
-                  Weather alerts and new events for this area during your visit.
+                  {t(
+                    "Weather alerts and new events for this area during your visit.",
+                  )}
                 </p>
               </div>
               {user?.role === "admin" && dashboard?.simulationEnabled && (
@@ -801,12 +853,12 @@ export default function StreetMonitor() {
                     void action(async () => {
                       await api(`ai/simulate-rain/${area}`, "POST", {});
                       setRefreshTick((n) => n + 1);
-                      notify("Synthetic cloudburst saved for this area.");
+                      notify(t("Synthetic cloudburst saved for this area."));
                     })
                   }
                 >
                   <CloudRain size={15} aria-hidden="true" />
-                  Simulate cloudburst
+                  {t("Simulate cloudburst")}
                 </button>
               )}
             </div>
@@ -816,12 +868,12 @@ export default function StreetMonitor() {
                   className={`mt-4 rounded-lg border p-3 ${levelStyle[areaAlert.level]}`}
                 >
                   <h3 className="text-sm font-bold">
-                    {ALERT_LABEL[areaAlert.level]} · weather
+                    {t(ALERT_LABEL[areaAlert.level])} · {t("weather")}
                   </h3>
                   <p className="mt-1 text-sm">
                     {areaAlert.reasons.length
-                      ? areaAlert.reasons.join(" · ")
-                      : `${areaWeather?.condition}. No significant rain expected in the next 6 hours.`}
+                      ? areaAlert.reasons.map(tx).join(" · ")
+                      : `${t(areaWeather?.condition ?? "")}. ${t("No significant rain expected in the next 6 hours.")}`}
                   </p>
                   <p className="mt-2 text-xs">
                     Open-Meteo ·{" "}
@@ -829,6 +881,7 @@ export default function StreetMonitor() {
                       ? relativeTime(
                           new Date(areaWeather.observedAt).toISOString(),
                           now || Date.now(),
+                          locale,
                         )
                       : ""}
                   </p>
@@ -837,8 +890,12 @@ export default function StreetMonitor() {
               {!alerts.length && (
                 <p className="mt-4 text-sm text-slate-600">
                   {service === "offline"
-                    ? "Community alerts resume when the neighbourhood service reconnects."
-                    : "No new community alerts. Confirmed reports and demo cloudbursts appear here when alerts are connected."}
+                    ? t(
+                        "Community alerts resume when the neighbourhood service reconnects.",
+                      )
+                    : t(
+                        "No new community alerts. Confirmed reports and demo cloudbursts appear here when alerts are connected.",
+                      )}
                 </p>
               )}
               {alerts.map((event, i) => (
@@ -846,14 +903,14 @@ export default function StreetMonitor() {
                   key={event.timestamp + i}
                   className="mt-4 rounded-lg bg-blue-50 p-3"
                 >
-                  <h3 className="text-sm font-bold">
-                    {event.report?.streetName || "Area update"}
+                  <h3 className="text-sm font-bold" translate="no">
+                    {event.report?.streetName || t("Area update")}
                   </h3>
-                  <p className="mt-1 text-sm">
+                  <p className="mt-1 text-sm" translate="no">
                     {event.report?.description || event.type}
                   </p>
                   <p className="mt-2 text-xs text-slate-600">
-                    {relativeTime(event.timestamp, now || Date.now())}
+                    {relativeTime(event.timestamp, now || Date.now(), locale)}
                   </p>
                 </article>
               ))}
@@ -868,19 +925,21 @@ export default function StreetMonitor() {
         {service === "offline" && (
           <section className="panel p-5 text-sm text-slate-700">
             <h2 className="text-base font-extrabold text-slate-800">
-              Report an observation
+              {t("Report an observation")}
             </h2>
             <p className="mt-2">
-              Signing in and moderated street reports need the neighbourhood
-              service, which is reconnecting. You can still add an observation
-              in{" "}
+              {t(
+                "Signing in and moderated street reports need the neighbourhood service, which is reconnecting. You can still add an observation in",
+              )}{" "}
               <button
                 className="min-h-11 font-semibold text-blue-700 underline"
                 onClick={openReports}
               >
-                Community reports
+                {t("Community reports")}
               </button>
-              , or call 1533 to report waterlogging to the civic authority.
+              {t(
+                ", or call 1533 to report waterlogging to the civic authority.",
+              )}
             </p>
           </section>
         )}
@@ -892,10 +951,10 @@ export default function StreetMonitor() {
             >
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <h2 id="report-form-title" className="text-lg font-extrabold">
-                  Report an observation
+                  {t("Report an observation")}
                   <span className="block text-sm font-normal text-slate-600">
-                    Signed in as {user.name}
-                    {user.role === "admin" ? " · reviewer" : ""}
+                    {t("Signed in as {name}", { name: user.name })}
+                    {user.role === "admin" ? ` · ${t("reviewer")}` : ""}
                   </span>
                 </h2>
                 <button
@@ -910,7 +969,7 @@ export default function StreetMonitor() {
                     })
                   }
                 >
-                  Sign out
+                  {t("Sign out")}
                 </button>
               </div>
               <form
@@ -921,7 +980,7 @@ export default function StreetMonitor() {
               >
                 <div>
                   <label htmlFor="street-id" className="field-label">
-                    Street
+                    {t("Street")}
                   </label>
                   <select
                     id="street-id"
@@ -931,10 +990,10 @@ export default function StreetMonitor() {
                     defaultValue=""
                   >
                     <option value="" disabled>
-                      Select street
+                      {t("Select street")}
                     </option>
                     {dashboard?.streets.map((s) => (
-                      <option key={s.id} value={s.id}>
+                      <option key={s.id} value={s.id} translate="no">
                         {s.name}
                       </option>
                     ))}
@@ -942,18 +1001,20 @@ export default function StreetMonitor() {
                 </div>
                 <div>
                   <label htmlFor="report-type" className="field-label">
-                    Observation type
+                    {t("Observation type")}
                   </label>
                   <select id="report-type" name="reportType" className="field">
-                    <option value="FLOODING">Flooding</option>
-                    <option value="POTHOLE">Pothole</option>
-                    <option value="DRAIN_BLOCKAGE">Drain blockage</option>
-                    <option value="TRAFFIC_STUCK">Traffic stuck</option>
+                    <option value="FLOODING">{t("Flooding")}</option>
+                    <option value="POTHOLE">{t("Pothole")}</option>
+                    <option value="DRAIN_BLOCKAGE">
+                      {t("Drain blockage")}
+                    </option>
+                    <option value="TRAFFIC_STUCK">{t("Traffic stuck")}</option>
                   </select>
                 </div>
                 <div>
                   <label htmlFor="water-depth" className="field-label">
-                    Observed water depth (cm)
+                    {t("Observed water depth (cm)")}
                   </label>
                   <input
                     id="water-depth"
@@ -968,7 +1029,7 @@ export default function StreetMonitor() {
                 </div>
                 <div>
                   <label htmlFor="street-description" className="field-label">
-                    Description
+                    {t("Description")}
                   </label>
                   <textarea
                     id="street-description"
@@ -982,13 +1043,13 @@ export default function StreetMonitor() {
                   className="btn-primary"
                   disabled={busy || !dashboard?.streets.length}
                 >
-                  Submit for review
+                  {t("Submit for review")}
                 </button>
                 <ReportCategoryAssistant />
               </form>
             </section>
             <section className="panel p-5">
-              <h2 className="text-lg font-extrabold">My submissions</h2>
+              <h2 className="text-lg font-extrabold">{t("My submissions")}</h2>
               {mine.length ? (
                 <ul className="mt-2 divide-y divide-slate-100">
                   {mine.map((r) => (
@@ -997,26 +1058,31 @@ export default function StreetMonitor() {
                       className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm"
                     >
                       <span>
-                        {r.streetName} · {r.reportedWaterDepthCm} cm
+                        <span translate="no">{r.streetName}</span> ·{" "}
+                        {r.reportedWaterDepthCm} cm
                       </span>
                       <span className="status-pill status-unknown">
-                        {r.status.charAt(0).toUpperCase() + r.status.slice(1)}
+                        {t(
+                          r.status.charAt(0).toUpperCase() + r.status.slice(1),
+                        )}
                       </span>
                     </li>
                   ))}
                 </ul>
               ) : (
-                <p className="mt-3 text-sm text-slate-600">No reports yet.</p>
+                <p className="mt-3 text-sm text-slate-600">
+                  {t("No reports yet.")}
+                </p>
               )}
             </section>
             {user.role === "admin" && (
               <section className="panel p-5">
                 <h2 className="text-lg font-extrabold">
-                  Review pending reports
+                  {t("Review pending reports")}
                 </h2>
                 {!pending.length && (
                   <p className="mt-3 text-sm text-slate-600">
-                    No reports awaiting review.
+                    {t("No reports awaiting review.")}
                   </p>
                 )}
                 {pending.map((r) => (
@@ -1025,9 +1091,12 @@ export default function StreetMonitor() {
                     className="mt-4 space-y-2 border-t border-slate-200 pt-4"
                   >
                     <h3 className="font-bold">
-                      {r.streetName} · {r.reportedWaterDepthCm} cm
+                      <span translate="no">{r.streetName}</span> ·{" "}
+                      {r.reportedWaterDepthCm} cm
                     </h3>
-                    <p className="text-sm">{r.description}</p>
+                    <p className="text-sm" translate="no">
+                      {r.description}
+                    </p>
                     <div className="flex gap-3">
                       <button
                         className="btn-primary"
@@ -1036,7 +1105,7 @@ export default function StreetMonitor() {
                           void action(() => moderate(r.id, "confirmed"))
                         }
                       >
-                        Confirm
+                        {t("Confirm")}
                       </button>
                       <button
                         className="btn-secondary"
@@ -1045,7 +1114,7 @@ export default function StreetMonitor() {
                           void action(() => moderate(r.id, "rejected"))
                         }
                       >
-                        Reject
+                        {t("Reject")}
                       </button>
                     </div>
                   </article>
@@ -1062,7 +1131,7 @@ export default function StreetMonitor() {
             focusForm.current = true;
             setAuthOpen(false);
             setUser(u);
-            notify(`Signed in as ${u.name}.`);
+            notify(t("Signed in as {name}.", { name: u.name }));
           }}
         />
       )}

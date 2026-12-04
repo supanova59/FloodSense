@@ -43,9 +43,11 @@ export default function OperationsView() {
     setAssigned(flip);
     notify(
       wasAssigned
-        ? `Demo team recalled from ${name}.`
-        : `Demo team assigned to ${name}. No real team was dispatched.`,
-      { label: "Undo", run: () => setAssigned(flip) },
+        ? t("Demo team recalled from {place}.", { place: t(name) })
+        : t("Demo team assigned to {place}. No real team was dispatched.", {
+            place: t(name),
+          }),
+      { label: t("Undo"), run: () => setAssigned(flip) },
     );
   };
 
@@ -72,22 +74,23 @@ export default function OperationsView() {
       className={`min-h-11 rounded-lg px-3 text-sm font-semibold ${assigned.includes(id) ? "text-slate-700 hover:bg-slate-100" : "text-blue-700 hover:bg-blue-50"}`}
       onClick={() => toggle(id, name)}
     >
-      {assigned.includes(id) ? "Recall team" : "Assign demo team"}
-      <span className="sr-only"> for {name}</span>
+      {assigned.includes(id) ? t("Recall team") : t("Assign demo team")}
+      <span className="sr-only"> {t("for {place}", { place: t(name) })}</span>
     </button>
   );
 
   return (
     <>
       <PageHeader
-        title={t("nav.operations")}
-        sub="A conceptual workspace for planning response coordination. No real dispatch."
+        title={t("City operations")}
+        sub={t(
+          "A conceptual workspace for planning response coordination. No real dispatch.",
+        )}
         actions={
           <button onClick={exportSnapshot} className="btn-secondary">
             <Download size={16} aria-hidden="true" />
-            <span>
-              Export<span className="hidden sm:inline"> snapshot</span>
-            </span>
+            <span className="hidden sm:inline">{t("Export snapshot")}</span>
+            <span className="sm:hidden">{t("Export")}</span>
           </button>
         }
       />
@@ -95,58 +98,62 @@ export default function OperationsView() {
         <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
           <Metric
             icon={MapPin}
-            label="Monitored locations"
+            label={t("Monitored locations")}
             value={ZONES.length}
-            foot="Sample Bengaluru corridors"
+            foot={t("Sample Bengaluru corridors")}
           />
           <Metric
             icon={TriangleAlert}
-            label="Need attention"
+            label={t("Need attention")}
             value={attention}
-            foot="Score 35 or more"
+            foot={t("Score 35 or more")}
             color="amber"
           />
           <Metric
             icon={ShieldCheck}
-            label="Demo teams assigned"
+            label={t("Demo teams assigned")}
             value={assigned.length}
-            foot="Local UI state only"
+            foot={t("Local UI state only")}
             color="green"
           />
           <Metric
             icon={FileText}
-            label="Incident reports"
+            label={t("Incident reports")}
             value={reports.length}
-            foot="Community observations"
+            foot={t("Community observations")}
           />
         </div>
         <section className="panel overflow-hidden">
           <div className="p-5 pb-1">
             <SectionHeading
-              title="Operational zone register"
-              sub="Response status is separate from modelled flood exposure"
+              title={t("Operational zone register")}
+              sub={t(
+                "Response status is separate from modelled flood exposure",
+              )}
             />
           </div>
           <ul className="space-y-2 px-4 pb-4 md:hidden">
             {riskList.map((z) => (
               <li key={z.id} className="rounded-xl border border-slate-200 p-4">
                 <div className="flex items-center justify-between gap-3">
-                  <b className="text-sm">{z.name}</b>
+                  <b className="text-sm">{t(z.name)}</b>
                   <RiskBadge value={z.risk} />
                 </div>
                 <dl className="mt-3 grid grid-cols-2 gap-2 text-xs">
                   <div>
-                    <dt className="text-slate-600">Drain status</dt>
+                    <dt className="text-slate-600">{t("Drain status")}</dt>
                     <dd className="font-semibold">
-                      {blocked(z.id) ? "Blockage reported" : "None flagged"}
+                      {blocked(z.id)
+                        ? t("Blockage reported")
+                        : t("None flagged")}
                     </dd>
                   </div>
                   <div>
-                    <dt className="text-slate-600">Response</dt>
+                    <dt className="text-slate-600">{t("Response")}</dt>
                     <dd className="font-semibold">
                       {assigned.includes(z.id)
-                        ? "Demo team assigned"
-                        : "Unassigned"}
+                        ? t("Demo team assigned")
+                        : t("Unassigned")}
                     </dd>
                   </div>
                 </dl>
@@ -166,7 +173,7 @@ export default function OperationsView() {
                     "Action",
                   ].map((h) => (
                     <th key={h} scope="col" className="px-5 py-3 font-semibold">
-                      {h}
+                      {t(h)}
                     </th>
                   ))}
                 </tr>
@@ -175,18 +182,20 @@ export default function OperationsView() {
                 {riskList.map((z) => (
                   <tr key={z.id} className="border-t border-slate-100">
                     <th scope="row" className="px-5 py-2 font-bold">
-                      {z.name}
+                      {t(z.name)}
                     </th>
                     <td className="px-5 py-2">
                       <RiskBadge value={z.risk} />
                     </td>
                     <td className="px-5 py-2">
-                      {blocked(z.id) ? "Blockage reported" : "None flagged"}
+                      {blocked(z.id)
+                        ? t("Blockage reported")
+                        : t("None flagged")}
                     </td>
                     <td className="px-5 py-2">
                       {assigned.includes(z.id)
-                        ? "Demo team assigned"
-                        : "Unassigned"}
+                        ? t("Demo team assigned")
+                        : t("Unassigned")}
                     </td>
                     <td className="px-3 py-1">{actionButton(z.id, z.name)}</td>
                   </tr>
@@ -198,14 +207,16 @@ export default function OperationsView() {
         <details className="panel group">
           <summary className="flex min-h-11 cursor-pointer items-center gap-2 p-5 text-sm font-bold text-slate-800">
             <Code2 size={17} className="text-slate-600" aria-hidden="true" />
-            Developer preview: example API response
+            {t("Developer preview: example API response")}
           </summary>
           <div className="px-5 pb-5">
             <pre className="scroll-thin max-h-[340px] overflow-auto rounded-xl bg-[#132238] p-5 text-xs leading-6 text-sky-200">
               {JSON.stringify(apiExample, null, 2)}
             </pre>
             <p className="mt-3 text-xs text-slate-600">
-              Frontend-only example of a future contract. No endpoint is called.
+              {t(
+                "Frontend-only example of a future contract. No endpoint is called.",
+              )}
             </p>
           </div>
         </details>

@@ -1,6 +1,7 @@
 "use client";
 import { useState, type FormEvent } from "react";
 import Modal from "./Modal";
+import { useT } from "./I18n";
 
 export type User = { id: string; name: string; role: "resident" | "admin" };
 
@@ -12,6 +13,7 @@ export default function AuthDialog({
   onClose: () => void;
   onSignedIn: (user: User) => void;
 }) {
+  const { t, tx } = useT();
   const [register, setRegister] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -42,9 +44,9 @@ export default function AuthDialog({
   return (
     <Modal
       titleId="auth-title"
-      kicker="Report a condition"
-      title={register ? "Create an account" : "Sign in to report"}
-      sub="Reports are reviewed before they change street conditions."
+      kicker={t("Report a condition")}
+      title={register ? t("Create an account") : t("Sign in to report")}
+      sub={t("Reports are reviewed before they change street conditions.")}
       busy={busy}
       onClose={onClose}
     >
@@ -52,7 +54,7 @@ export default function AuthDialog({
         {register && (
           <div>
             <label htmlFor="auth-name" className="field-label">
-              Name
+              {t("Name")}
             </label>
             <input
               id="auth-name"
@@ -66,7 +68,7 @@ export default function AuthDialog({
         )}
         <div>
           <label htmlFor="auth-email" className="field-label">
-            Email
+            {t("Email")}
           </label>
           <input
             id="auth-email"
@@ -80,7 +82,7 @@ export default function AuthDialog({
         </div>
         <div>
           <label htmlFor="auth-password" className="field-label">
-            Password
+            {t("Password")}
           </label>
           <input
             id="auth-password"
@@ -95,17 +97,21 @@ export default function AuthDialog({
           />
           {register && (
             <p id="auth-password-hint" className="mt-1 text-xs text-slate-600">
-              At least 12 characters.
+              {t("At least 12 characters.")}
             </p>
           )}
         </div>
         {error && (
           <p role="alert" className="text-sm font-semibold text-rose-700">
-            {error}
+            {tx(error)}
           </p>
         )}
         <button className="btn-primary w-full" disabled={busy}>
-          {busy ? "Please wait…" : register ? "Create account" : "Sign in"}
+          {busy
+            ? t("Please wait…")
+            : register
+              ? t("Create account")
+              : t("Sign in")}
         </button>
         <button
           type="button"
@@ -116,8 +122,8 @@ export default function AuthDialog({
           }}
         >
           {register
-            ? "Already registered? Sign in"
-            : "New contributor? Create an account"}
+            ? t("Already registered? Sign in")
+            : t("New contributor? Create an account")}
         </button>
       </form>
     </Modal>

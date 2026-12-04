@@ -1,4 +1,6 @@
+"use client";
 import { HelpCircle } from "lucide-react";
+import { useT } from "./I18n";
 import {
   getZone,
   riskBreakdown,
@@ -18,6 +20,7 @@ export default function RiskExplanation({
   reports: Report[];
   live?: LiveRain;
 }) {
+  const { t } = useT();
   const result = riskBreakdown(getZone(zone), scenario, reports, live);
   const capped = result.raw > 100;
   return (
@@ -27,13 +30,13 @@ export default function RiskExplanation({
     >
       <summary className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-bold text-blue-900">
         <HelpCircle size={16} aria-hidden="true" />
-        Why this score?
+        {t("Why this score?")}
       </summary>
       <ul className="space-y-3 pb-1 pt-2">
         {result.factors.map((f) => (
           <li key={f.label}>
             <div className="mb-1 flex justify-between gap-3 text-xs">
-              <span className="text-slate-700">{f.label}</span>
+              <span className="text-slate-700">{t(f.label)}</span>
               <span className="font-semibold tabular-nums">
                 +{f.value.toFixed(1)}
               </span>
@@ -49,20 +52,22 @@ export default function RiskExplanation({
       </ul>
       <p className="mt-3 flex justify-between gap-3 border-t border-blue-100 pt-3 text-sm">
         <span className="text-slate-700">
-          Score{" "}
+          {t("Score")}{" "}
           <span className="text-xs">
-            (sum {result.raw.toFixed(1)}
-            {capped ? ", capped at 100" : ", rounded"})
+            (
+            {capped
+              ? t("sum {n}, capped at 100", { n: result.raw.toFixed(1) })
+              : t("sum {n}, rounded", { n: result.raw.toFixed(1) })}
+            )
           </span>
         </span>
         <b className="tabular-nums">{result.total}/100</b>
       </p>
       <p className="mt-1 text-xs text-slate-600">
-        Low under 35 · Watch 35–64 · High 65 or more
+        {t("Low under 35 · Watch 35–64 · High 65 or more")}
       </p>
       <p className="mb-4 mt-2 text-xs leading-5 text-slate-600">
-        Illustrative weights and sample assumptions. Not a probability or a
-        validated forecast.
+        {t("Illustrative weights and sample assumptions. Not a probability or a validated forecast.")}
       </p>
     </details>
   );

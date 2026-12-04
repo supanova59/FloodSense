@@ -8,6 +8,7 @@ import {
   type AlertLevel,
   type WeatherAlert,
 } from "../lib/weather";
+import { useT } from "./I18n";
 
 const STORE = "floodsense-alert-history";
 const PREF = "floodsense-alert-notifications";
@@ -80,6 +81,7 @@ export function AlertBell({
   alerts: WeatherAlert[];
   onToast: (message: string) => void;
 }) {
+  const { t, tx } = useT();
   const [open, setOpen] = useState(false);
   const [enabled, setEnabled] = useState(false);
   const [permission, setPermission] = useState<string>("default");
@@ -112,17 +114,20 @@ export function AlertBell({
       (a, b) => ALERT_RANK[b.level] - ALERT_RANK[a.level],
     )[0];
     onToast(
-      `${top.title}${fresh.length > 1 ? ` (+${fresh.length - 1} more)` : ""}`,
+      tx(top.title) +
+        (fresh.length > 1
+          ? ` ${t("(+{n} more)", { n: fresh.length - 1 })}`
+          : ""),
     );
     if (enabled)
       fresh.forEach((a) =>
         sendBrowserNotification(
-          `FloodSense: ${a.title}`,
-          `${a.reasons.join(" · ")}\n${a.advice}`,
+          `FloodSense: ${tx(a.title)}`,
+          `${a.reasons.map(tx).join(" · ")}\n${tx(a.advice)}`,
           `floodsense-${a.id}`,
         ),
       );
-  }, [alerts, enabled, onToast]);
+  }, [alerts, enabled, onToast, t, tx]);
 
   useEffect(() => {
     if (!open) return;
@@ -146,12 +151,14 @@ export function AlertBell({
     if (enabled) {
       setEnabled(false);
       writeJson(PREF, false);
-      onToast("Browser alerts turned off.");
+      onToast(t("Browser alerts turned off."));
       return;
     }
     if (!notificationsSupported()) {
       onToast(
-        "This browser does not support notifications. In-app alerts stay on.",
+        t(
+          "This browser does not support notifications. In-app alerts stay on.",
+        ),
       );
       return;
     }
@@ -162,7 +169,9 @@ export function AlertBell({
     setPermission(result);
     if (result !== "granted") {
       onToast(
-        "Notifications are blocked for this site. Allow them in your browser settings.",
+        t(
+          "Notifications are blocked for this site. Allow them in your browser settings.",
+        ),
       );
       return;
     }
@@ -171,18 +180,22 @@ export function AlertBell({
     // Clear history so current warnings are delivered as browser notifications now.
     writeJson(STORE, {});
     sendBrowserNotification(
-      "FloodSense alerts are on",
-      "You'll be notified when rainfall reaches watch or warning levels.",
+      t("FloodSense alerts are on"),
+      t("You'll be notified when rainfall reaches watch or warning levels."),
       "floodsense-enabled",
     );
-    onToast("Browser alerts are on.");
+    onToast(t("Browser alerts are on."));
   }
 
   const Icon = serious.length ? BellRing : enabled ? Bell : BellOff;
   return (
     <div className="relative" ref={panel}>
       <button
-        aria-label={`Weather alerts${active.length ? `: ${active.length} active` : ""}`}
+        aria-label={
+          active.length
+            ? t("Weather alerts: {n} active", { n: active.length })
+            : t("Weather alerts")
+        }
         aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
         className={`relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full border ${serious.length ? "border-orange-200 bg-orange-50 text-orange-800" : "border-slate-200 bg-white text-slate-700"}`}
@@ -200,9 +213,9 @@ export function AlertBell({
       {open && (
         <div className="absolute right-0 top-11 z-[1200] w-[min(92vw,360px)] rounded-2xl border border-slate-200 bg-white p-4 shadow-xl">
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-sm font-extrabold">Weather alerts</h2>
+            <h2 className="text-sm font-extrabold">{t("Weather alerts")}</h2>
             <button
-              aria-label="Close alerts"
+              aria-label={t("Close alerts")}
               className="flex h-11 w-11 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100"
               onClick={() => setOpen(false)}
             >
@@ -211,7 +224,7 @@ export function AlertBell({
           </div>
           {!active.length && (
             <p className="rounded-xl bg-emerald-50 p-3 text-xs text-emerald-800">
-              No rain alerts for monitored locations right now.
+              {t("No rain alerts for monitored locations right now.")}
             </p>
           )}
           <div className="max-h-[50vh] space-y-2 overflow-y-auto">
@@ -220,9 +233,9 @@ export function AlertBell({
                 key={a.id}
                 className={`rounded-xl border p-3 text-xs ${levelStyle[a.level]}`}
               >
-                <h3 className="font-bold">{a.title}</h3>
-                <p className="mt-1">{a.reasons.join(" · ")}</p>
-                <p className="mt-1 opacity-80">{a.advice}</p>
+                <h3 className="font-bold">{tx(a.title)}</h3>
+                <p className="mt-1">{a.reasons.map(tx).join(" · ")}</p>
+                <p className="mt-1">{tx(a.advice)}</p>
               </article>
             ))}
           </div>
@@ -236,15 +249,25 @@ export function AlertBell({
               ) : (
                 <Bell size={15} aria-hidden="true" />
               )}
-              {enabled ? "Turn off browser alerts" : "Enable browser alerts"}
+              {enabled
+                ? t("Turn off browser alerts")
+                : t("Enable browser alerts")}
             </button>
             <p className="mt-2 text-xs leading-5 text-slate-600">
               {permission === "unsupported"
-                ? "Browser notifications aren't supported here; alerts appear in the app."
+                ? t(
+                    "Browser notifications aren't supported here; alerts appear in the app.",
+                  )
                 : permission === "denied"
-                  ? "Notifications are blocked in your browser settings for this site."
-                  : "Notifies you once when a location reaches watch level or higher, while this page is open."}{" "}
-              Not an official warning: follow IMD, KSNDMC and BBMP advisories.
+                  ? t(
+                      "Notifications are blocked in your browser settings for this site.",
+                    )
+                  : t(
+                      "Notifies you once when a location reaches watch level or higher, while this page is open.",
+                    )}{" "}
+              {t(
+                "Not an official warning: follow IMD, KSNDMC and BBMP advisories.",
+              )}
             </p>
           </div>
         </div>
@@ -255,6 +278,7 @@ export function AlertBell({
 
 /** Prominent banner for the most serious current alert. */
 export function AlertBanner({ alerts }: { alerts: WeatherAlert[] }) {
+  const { t, tx } = useT();
   const [dismissed, setDismissed] = useState("");
   const serious = alerts
     .filter((a) => ALERT_RANK[a.level] >= ALERT_RANK.watch)
@@ -270,16 +294,16 @@ export function AlertBanner({ alerts }: { alerts: WeatherAlert[] }) {
       <TriangleAlert size={19} className="mt-0.5 shrink-0" aria-hidden="true" />
       <div className="min-w-0 flex-1">
         <p className="font-extrabold">
-          {ALERT_LABEL[top.level]}
+          {t(ALERT_LABEL[top.level])}
           {serious.length > 1
-            ? ` · ${serious.map((a) => a.title.split(" · ")[1]).join(", ")}`
-            : ` · ${top.title.split(" · ")[1]}`}
+            ? ` · ${serious.map((a) => t(a.title.split(" · ")[1])).join(", ")}`
+            : ` · ${t(top.title.split(" · ")[1])}`}
         </p>
         <p className="mt-1 text-xs">
-          {serious.length > 1 ? `${top.title.split(" · ")[1]}: ` : ""}
-          {top.reasons.join(" · ")}
+          {serious.length > 1 ? `${t(top.title.split(" · ")[1])}: ` : ""}
+          {top.reasons.map(tx).join(" · ")}
         </p>
-        <p className="mt-1 text-xs">{top.advice}</p>
+        <p className="mt-1 text-xs">{tx(top.advice)}</p>
         <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs font-semibold">
           <a
             className="inline-flex items-center gap-1 underline"
@@ -291,12 +315,12 @@ export function AlertBanner({ alerts }: { alerts: WeatherAlert[] }) {
             className="inline-flex items-center gap-1 underline"
             href="tel:112"
           >
-            <Phone size={12} aria-hidden="true" /> Emergency 112
+            <Phone size={12} aria-hidden="true" /> {t("Emergency")} 112
           </a>
         </p>
       </div>
       <button
-        aria-label="Dismiss alert"
+        aria-label={t("Dismiss alert")}
         className="-m-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-white/50"
         onClick={() => setDismissed(signature)}
       >

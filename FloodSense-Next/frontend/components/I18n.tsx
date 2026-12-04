@@ -4,21 +4,29 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useState,
 } from "react";
 import {
   LANGUAGE_KEY,
   isLanguage,
+  localeFor,
   translate,
+  translateDynamic,
   type Language,
-  type MessageKey,
+  type Vars,
 } from "../lib/i18n";
 import { readStored, writeStored } from "../lib/storage";
 
 type I18nState = {
   lang: Language;
+  /** BCP 47 locale for Intl formatting, e.g. "kn-IN". */
+  locale: string;
   setLang: (lang: Language) => void;
-  t: (key: MessageKey, vars?: Record<string, string | number>) => string;
+  /** Fixed interface text (English is the key). */
+  t: (key: string, vars?: Vars) => string;
+  /** Text built at runtime by data modules (alert reasons, outlooks, errors). */
+  tx: (text: string) => string;
 };
 
 const I18nContext = createContext<I18nState | null>(null);
@@ -46,14 +54,15 @@ export default function I18nProvider({
     setLangState(next);
     writeStored(LANGUAGE_KEY, next);
   }, []);
-  const t = useCallback(
-    (key: MessageKey, vars?: Record<string, string | number>) =>
-      translate(lang, key, vars),
-    [lang],
+  const value = useMemo<I18nState>(
+    () => ({
+      lang,
+      locale: localeFor(lang),
+      setLang,
+      t: (key, vars) => translate(lang, key, vars),
+      tx: (text) => translateDynamic(lang, text),
+    }),
+    [lang, setLang],
   );
-  return (
-    <I18nContext.Provider value={{ lang, setLang, t }}>
-      {children}
-    </I18nContext.Provider>
-  );
+  return <I18nContext.Provider value={value}>{children}</I18nContext.Provider>;
 }

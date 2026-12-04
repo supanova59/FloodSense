@@ -1,5 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { useT } from "./I18n";
+import { labelZoomButtons } from "./mapLabels";
 
 export type StreetPin = {
   id: string;
@@ -36,6 +38,12 @@ export default function StreetMap({
   const container = useRef<HTMLDivElement>(null);
   const mapRef = useRef<import("leaflet").Map | null>(null);
   const layer = useRef<import("leaflet").LayerGroup | null>(null);
+  const { t, tx } = useT();
+  const tRef = useRef(t);
+  useEffect(() => {
+    tRef.current = t;
+    labelZoomButtons(container.current, t);
+  }, [t]);
   const cb = useRef(onSelect);
   cb.current = onSelect;
   const [ready, setReady] = useState(false);
@@ -53,6 +61,7 @@ export default function StreetMap({
           zoomControl: false,
         }).setView([12.95, 77.66], 13);
         L.control.zoom({ position: "bottomright" }).addTo(map);
+        labelZoomButtons(container.current, tRef.current);
         L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
           attribution:
             '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',
@@ -87,7 +96,7 @@ export default function StreetMap({
         const st = STYLE[s.floodStatus] ?? UNKNOWN;
         const depth =
           s.currentWaterDepthCm === null
-            ? "no current reading"
+            ? t("no current reading")
             : `${s.currentWaterDepthCm} cm`;
         const marker = L.marker([s.coordinates!.lat, s.coordinates!.lng], {
           icon: L.divIcon({
@@ -97,15 +106,16 @@ export default function StreetMap({
             iconAnchor: [18, 18],
           }),
         })
-          .bindTooltip(`${s.name} · ${st.label}`, {
+          .bindTooltip(`${s.name} · ${t(st.label)}`, {
             direction: "top",
             offset: [0, -18],
           })
           .on("click", () => cb.current(s.id))
           .addTo(group);
-        marker
-          .getElement()
-          ?.setAttribute("aria-label", `${s.name}: ${st.label}, ${depth}`);
+        const el = marker.getElement();
+        el?.setAttribute("aria-label", `${s.name}: ${t(st.label)}, ${depth}`);
+        // The label starts with the street name, which is shown as written.
+        el?.setAttribute("translate", "no");
       }
       if (placed.length)
         map.fitBounds(
@@ -118,7 +128,7 @@ export default function StreetMap({
     return () => {
       cancelled = true;
     };
-  }, [streets, ready]);
+  }, [streets, ready, t]);
 
   return (
     <div>
@@ -127,7 +137,7 @@ export default function StreetMap({
           ref={container}
           className="h-full w-full"
           role="region"
-          aria-label="Map of street conditions in the selected area"
+          aria-label={t("Map of street conditions in the selected area")}
         />
         <div className="pointer-events-none absolute bottom-3 left-3 z-[400] flex flex-wrap gap-x-3 gap-y-1 rounded-lg bg-white/95 px-3 py-2 text-xs text-slate-700 shadow-sm">
           {[...Object.values(STYLE), UNKNOWN].map((st) => (
@@ -139,12 +149,12 @@ export default function StreetMap({
               >
                 {st.mark}
               </span>
-              {st.label}
+              {t(st.label)}
             </span>
           ))}
         </div>
       </div>
-      {error && <p className="mt-2 text-xs text-amber-900">{error}</p>}
+      {error && <p className="mt-2 text-xs text-amber-900">{tx(error)}</p>}
     </div>
   );
 }

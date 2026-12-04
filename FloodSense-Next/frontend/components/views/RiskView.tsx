@@ -27,24 +27,26 @@ export default function RiskView() {
   return (
     <>
       <PageHeader
-        title={t("nav.risk")}
-        sub="Compare modelled flood exposure across sample Bengaluru locations."
+        title={t("Risk explorer")}
+        sub={t(
+          "Compare modelled flood exposure across sample Bengaluru locations.",
+        )}
         actions={
           <button onClick={exportSnapshot} className="btn-secondary">
             <Download size={16} aria-hidden="true" />
-            <span>
-              Export<span className="hidden sm:inline"> snapshot</span>
-            </span>
+            <span className="hidden sm:inline">{t("Export snapshot")}</span>
+            <span className="sm:hidden">{t("Export")}</span>
           </button>
         }
       />
       <div className="space-y-5">
         <section className="panel overflow-hidden">
           <div className="p-5 pb-4">
-            <h2 className="font-extrabold">Geospatial risk map</h2>
+            <h2 className="font-extrabold">{t("Geospatial risk map")}</h2>
             <p className="mt-1 text-xs text-slate-600">
-              Marker positions are approximate, not verified flood boundaries.
-              BBMP reference layers can be switched on from the map.
+              {t(
+                "Marker positions are approximate, not verified flood boundaries. BBMP reference layers can be switched on from the map.",
+              )}
             </p>
           </div>
           <RiskMap
@@ -62,8 +64,8 @@ export default function RiskView() {
         <section className="panel overflow-hidden">
           <div className="p-5 pb-1">
             <SectionHeading
-              title="Location risk register"
-              sub="Select a location to focus its marker on the map"
+              title={t("Location risk register")}
+              sub={t("Select a location to focus its marker on the map")}
             />
           </div>
           <ul className="space-y-2 px-4 pb-4 md:hidden">
@@ -75,7 +77,7 @@ export default function RiskView() {
                   className={`w-full rounded-xl border p-4 text-left ${area === z.id ? "border-blue-300 bg-blue-50/60" : "border-slate-200"}`}
                 >
                   <span className="flex items-center justify-between gap-3">
-                    <b className="text-sm">{z.name}</b>
+                    <b className="text-sm">{t(z.name)}</b>
                     <b className="text-lg tabular-nums">
                       {z.risk}
                       <span className="text-xs font-medium text-slate-600">
@@ -85,7 +87,9 @@ export default function RiskView() {
                   </span>
                   <span className="mt-2 flex items-center justify-between gap-3 text-xs text-slate-600">
                     <RiskBadge value={z.risk} />
-                    {count(z.id)} community report{count(z.id) === 1 ? "" : "s"}
+                    {count(z.id) === 1
+                      ? t("1 community report")
+                      : t("{n} community reports", { n: count(z.id) })}
                   </span>
                 </button>
               </li>
@@ -96,16 +100,16 @@ export default function RiskView() {
               <thead className="bg-slate-50 text-xs text-slate-600">
                 <tr>
                   <th scope="col" className="px-5 py-3 font-semibold">
-                    Location
+                    {t("Location")}
                   </th>
                   <th scope="col" className="px-5 py-3 font-semibold">
-                    Risk score
+                    {t("Risk score")}
                   </th>
                   <th scope="col" className="px-5 py-3 font-semibold">
-                    Risk level
+                    {t("Risk level")}
                   </th>
                   <th scope="col" className="px-5 py-3 font-semibold">
-                    Community reports
+                    {t("Community reports")}
                   </th>
                 </tr>
               </thead>
@@ -121,7 +125,7 @@ export default function RiskView() {
                         onClick={() => setArea(z.id)}
                         className="min-h-11 text-left text-blue-800 hover:underline"
                       >
-                        {z.name}
+                        {t(z.name)}
                       </button>
                     </th>
                     <td className="px-5 py-2 tabular-nums">{z.risk}/100</td>

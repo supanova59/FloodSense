@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, type ReactNode } from "react";
 import { X } from "lucide-react";
+import { useT } from "./I18n";
 
 /**
  * Native modal dialog with focus trap, Escape / backdrop close and focus
@@ -23,6 +24,7 @@ export default function Modal({
   onClose: () => void;
   children: ReactNode;
 }) {
+  const { t } = useT();
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const node = dialog.current,
@@ -87,7 +89,7 @@ export default function Modal({
           type="button"
           disabled={busy}
           onClick={onClose}
-          aria-label="Close"
+          aria-label={t("Close")}
           className="flex h-11 w-11 shrink-0 items-center justify-center rounded-lg hover:bg-slate-100"
         >
           <X size={20} />
