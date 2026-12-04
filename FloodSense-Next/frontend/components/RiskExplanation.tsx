@@ -1,6 +1,7 @@
 import {
   getZone,
   riskBreakdown,
+  type LiveRain,
   type Report,
   type Scenario,
 } from "../lib/demo";
@@ -9,12 +10,14 @@ export default function RiskExplanation({
   zone,
   scenario,
   reports,
+  live,
 }: {
   zone: string;
   scenario: Scenario;
   reports: Report[];
+  live?: LiveRain;
 }) {
-  const result = riskBreakdown(getZone(zone), scenario, reports);
+  const result = riskBreakdown(getZone(zone), scenario, reports, live);
   return (
     <details
       className="risk-explanation mt-5 rounded-xl border border-slate-200 bg-slate-50/60 p-4"
