@@ -51,7 +51,9 @@ async function proxy(
       body,
       cache: "no-store",
       redirect: "error",
-      signal: AbortSignal.timeout(15000),
+      // Stay under the hosting function limit (about 10 s on Netlify) so the client
+      // gets a JSON error and switches to reference mode instead of an HTML page.
+      signal: AbortSignal.timeout(9000),
     });
     const data = upstream.status === 204 ? null : await upstream.json();
     const sessionToken = data?.token;

@@ -36,9 +36,14 @@ import {
   scenarioChoices,
   findRoute,
   routeEstimate,
+  type LiveRain,
   type Report,
   type Scenario,
 } from "../lib/demo";
+import { buildAlert, liveRainAt, type WeatherAlert } from "../lib/weather";
+import { useLiveWeather } from "../lib/useLiveWeather";
+import { AlertBanner, AlertBell } from "./AlertCenter";
+import WeatherPanel from "./WeatherPanel";
 import {
   createSessionRepository,
   createApiRepository,
@@ -58,7 +63,51 @@ const RiskMap = dynamic(() => import("./RiskMap"), {
   ),
 });
 type View =
-  "streets" | "overview" | "explorer" | "routes" | "reports" | "operations";
+  | "streets"
+  | "overview"
+  | "explorer"
+  | "routes"
+  | "reports"
+  | "operations";
+type RainMode = "live" | "scenario";
+const ZONE_POINTS = ZONES.map((z) => ({ id: z.id, lat: z.lat, lng: z.lng }));
+function RainfallSelect({
+  mode,
+  rainfall,
+  liveReady,
+  onChange,
+  className,
+}: {
+  mode: RainMode;
+  rainfall: number;
+  liveReady: boolean;
+  onChange: (mode: RainMode, rainfall: number) => void;
+  className: string;
+}) {
+  return (
+    <select
+      aria-label="Rainfall source"
+      className={className}
+      value={mode === "live" ? "live" : String(rainfall)}
+      onChange={(e) =>
+        e.target.value === "live"
+          ? onChange("live", rainfall)
+          : onChange("scenario", Number(e.target.value))
+      }
+    >
+      <option value="live">
+        {liveReady ? "Live weather (Open-Meteo)" : "Live weather (connecting…)"}
+      </option>
+      <optgroup label="Planning scenarios">
+        {scenarioChoices.map((c) => (
+          <option key={c.value} value={c.value}>
+            {c.label}
+          </option>
+        ))}
+      </optgroup>
+    </select>
+  );
+}
 const nav = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
   { id: "streets", label: "My neighbourhood", icon: Droplets },
@@ -78,7 +127,7 @@ const headings: Record<View, [string, string]> = {
   ],
   explorer: [
     "Risk explorer",
-    "Explore scenario-based flood exposure across Bengaluru.",
+    "Explore live and scenario-based flood exposure across Bengaluru.",
   ],
   routes: [
     "Route intelligence",
@@ -182,6 +231,7 @@ export default function Dashboard() {
   const [view, setView] = useState<View>("overview"),
     [sidebar, setSidebar] = useState(false),
     [scenario, setScenario] = useState<Scenario>({ rainfall: 30, minute: 0 }),
+    [rainMode, setRainMode] = useState<RainMode>("live"),
     [selected, setSelected] = useState("bellandur");
   const [reports, setReports] = useState<Report[]>([]),
     [assigned, setAssigned] = useState<string[]>([]),
@@ -237,9 +287,40 @@ export default function Dashboard() {
     if (toastTimer.current) clearTimeout(toastTimer.current);
     toastTimer.current = setTimeout(() => setToast(""), 3800);
   }, []);
+  const weather = useLiveWeather(ZONE_POINTS);
+  const liveReady = Object.keys(weather.data).length > 0;
+  // Live mode uses provider rainfall; if weather is unavailable it falls back to the scenario.
+  const liveInputs = useMemo<Record<string, LiveRain> | null>(
+    () =>
+      rainMode === "live" && liveReady
+        ? Object.fromEntries(
+            ZONES.filter((z) => weather.data[z.id]).map((z) => [
+              z.id,
+              liveRainAt(weather.data[z.id], scenario.minute),
+            ]),
+          )
+        : null,
+    [rainMode, liveReady, weather.data, scenario.minute],
+  );
+  const usingLive = liveInputs !== null;
+  const alertMap = useMemo(
+    () =>
+      Object.fromEntries(
+        ZONES.filter((z) => weather.data[z.id]).map((z) => [
+          z.id,
+          buildAlert(weather.data[z.id], z.name, z.vulnerability >= 0.9),
+        ]),
+      ) as Record<string, WeatherAlert>,
+    [weather.data],
+  );
+  const alerts = useMemo(() => Object.values(alertMap), [alertMap]);
+  const changeRain = (mode: RainMode, rainfall: number) => {
+    setRainMode(mode);
+    setScenario((s) => ({ ...s, rainfall }));
+  };
   const getRisk = useCallback(
-    (id: string) => score(getZone(id), scenario, reports),
-    [scenario, reports],
+    (id: string) => score(getZone(id), scenario, reports, liveInputs?.[id]),
+    [scenario, reports, liveInputs],
   );
   const risks = useMemo(
     () => Object.fromEntries(ZONES.map((z) => [z.id, getRisk(z.id)])),
@@ -286,6 +367,10 @@ export default function Dashboard() {
       "Severity",
       "Community reports",
       "Blocked drain",
+      "Rain now (mm/hr)",
+      "Rain past 24h (mm)",
+      "Temperature (C)",
+      "Weather alert",
     ];
     const rows = ZONES.map((z) => [
       z.name,
@@ -295,6 +380,10 @@ export default function Dashboard() {
       severityLabel(risks[z.id]),
       reports.filter((r) => r.zone === z.id).length,
       reports.some((r) => r.zone === z.id && r.blocked),
+      weather.data[z.id]?.rateMmHr ?? "",
+      weather.data[z.id]?.past24hMm ?? "",
+      weather.data[z.id]?.tempC ?? "",
+      alertMap[z.id] ? alertMap[z.id].title.split(" · ")[0] : "",
     ]);
     const csv = [header, ...rows]
       .map((row) =>
@@ -322,9 +411,9 @@ export default function Dashboard() {
     );
   };
   const apiExample = {
-    mode: "demo",
+    mode: usingLive ? "live-weather" : "demo",
     forecast_minutes: scenario.minute,
-    scenario_rain_mm_hr: scenario.rainfall,
+    scenario_rain_mm_hr: usingLive ? null : scenario.rainfall,
     avoid_zones: riskList
       .filter((z) => z.risk >= 35)
       .map((z) => ({
@@ -400,7 +489,11 @@ export default function Dashboard() {
               mode
             </div>
             <div className="mt-1 pl-4 text-[11px] text-[#93a6bd]">
-              {view === "streets" ? "Community observations and provider weather · No active sensors" : "Scenario data · No active sensors"}
+              {view === "streets"
+                ? "Community observations and provider weather · No active sensors"
+                : usingLive
+                  ? "Live weather · Open-Meteo model data"
+                  : "Scenario data · No active sensors"}
             </div>
           </div>
           <button
@@ -441,8 +534,13 @@ export default function Dashboard() {
             </span>
             <span className="flex items-center gap-2 rounded-full bg-[#f0f6ff] px-3 py-1.5 text-[10px] font-bold tracking-wider text-blue-700">
               <span className="h-1.5 w-1.5 rounded-full bg-blue-500" />{" "}
-              {view === "streets" ? "COMMUNITY OBSERVATIONS" : "PLANNING SCENARIO"}
+              {view === "streets"
+                ? "COMMUNITY OBSERVATIONS"
+                : usingLive
+                  ? "LIVE WEATHER"
+                  : "PLANNING SCENARIO"}
             </span>
+            <AlertBell alerts={alerts} onToast={notify} />
             <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#e4eafb] text-xs font-bold text-[#3b57a3]">
               FS
             </span>
@@ -484,15 +582,18 @@ export default function Dashboard() {
               </button>
             </div>
           </div>
+          <AlertBanner alerts={alerts} />
           {view !== "streets" && (
             <>
               <div className="mb-7 flex items-start gap-3 rounded-xl border border-[#d9e7f9] bg-[#edf5ff] px-4 py-3 text-[12px] leading-relaxed text-[#3c6289]">
                 <Info size={17} className="mt-0.5 shrink-0" />
                 <p>
-                  <b>Interactive prototype.</b> Forecasts, risk scores, route
-                  estimates and dispatch actions are simulated. Reports are
-                  unverified observations; sample entries are labelled. This is
-                  not a live emergency warning service.
+                  <b>Interactive prototype.</b>{" "}
+                  {usingLive
+                    ? "Weather is live Open-Meteo model data. Risk scores, route estimates and dispatch actions are modelled from it and are not validated forecasts."
+                    : "Forecasts, risk scores, route estimates and dispatch actions are simulated."}{" "}
+                  Reports are unverified observations; sample entries are
+                  labelled. This is not an official emergency warning service.
                 </p>
               </div>
               <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs">
@@ -563,33 +664,25 @@ export default function Dashboard() {
             </>
           )}
           <div key={view} className="fade-enter">
-            {view === "streets" && <StreetMonitor />}
+            {view === "streets" && (
+              <StreetMonitor onOpenReports={() => openView("reports")} />
+            )}
             {view === "overview" && (
               <div className="space-y-6">
                 <div className="flex flex-wrap items-end justify-between gap-3">
                   <SectionHeading
                     title="Situation at a glance"
-                    sub={`Scenario-based assessment · ${scenario.minute === 0 ? "Now" : `+${scenario.minute} min forecast`}`}
+                    sub={`${usingLive ? "Live weather assessment" : "Scenario-based assessment"} · ${scenario.minute === 0 ? "Now" : `+${scenario.minute} min forecast`}`}
                   />
                   <div className="flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3">
                     <CloudRain size={17} className="text-slate-500" />
-                    <select
-                      aria-label="Rainfall scenario"
+                    <RainfallSelect
+                      mode={rainMode}
+                      rainfall={scenario.rainfall}
+                      liveReady={liveReady}
+                      onChange={changeRain}
                       className="bg-transparent py-2.5 text-[12px] font-semibold text-slate-700"
-                      value={scenario.rainfall}
-                      onChange={(e) =>
-                        setScenario({
-                          ...scenario,
-                          rainfall: Number(e.target.value),
-                        })
-                      }
-                    >
-                      {scenarioChoices.map((c) => (
-                        <option key={c.value} value={c.value}>
-                          {c.label}
-                        </option>
-                      ))}
-                    </select>
+                    />
                     <ChevronDown size={13} />
                   </div>
                 </div>
@@ -611,8 +704,15 @@ export default function Dashboard() {
                   <Metric
                     icon={CloudRain}
                     label="Rainfall intensity"
-                    value={`${rainfallAt(scenario).toFixed(1)}`}
-                    foot="Estimated mm/hr · selected forecast"
+                    value={(liveInputs?.[selected]
+                      ? liveInputs[selected].rateMmHr
+                      : rainfallAt(scenario)
+                    ).toFixed(1)}
+                    foot={
+                      liveInputs?.[selected]
+                        ? `mm/hr · live at ${getZone(selected).name}`
+                        : "Estimated mm/hr · selected scenario"
+                    }
                   />
                   <Metric
                     icon={Users}
@@ -622,6 +722,31 @@ export default function Dashboard() {
                     color="green"
                   />
                 </div>
+                <WeatherPanel
+                  places={ZONES}
+                  weather={weather.data}
+                  alerts={alertMap}
+                  selected={selected}
+                  onSelect={setSelected}
+                  status={weather.status}
+                  error={weather.error}
+                  updatedAt={weather.updatedAt}
+                  onRefresh={weather.refresh}
+                />
+                {rainMode === "live" &&
+                  !usingLive &&
+                  weather.status === "error" && (
+                    <p
+                      role="status"
+                      className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900"
+                    >
+                      Live weather is unavailable, so scores below use the{" "}
+                      {scenarioChoices
+                        .find((c) => c.value === scenario.rainfall)
+                        ?.label.toLowerCase()}{" "}
+                      planning scenario.
+                    </p>
+                  )}
                 <div className="grid gap-5 xl:grid-cols-[1.55fr_1fr]">
                   <section className="panel self-start overflow-hidden">
                     <div className="flex items-start justify-between gap-3 p-5 pb-4">
@@ -716,7 +841,9 @@ export default function Dashboard() {
                                 : "Relatively stable"}
                           </p>
                           <p className="mt-1 text-[11px] leading-relaxed text-slate-500">
-                            Calculated from the selected simulated scenario.
+                            {usingLive
+                              ? "Calculated from live rainfall at this location."
+                              : "Calculated from the selected simulated scenario."}
                           </p>
                         </div>
                       </div>
@@ -750,6 +877,7 @@ export default function Dashboard() {
                         zone={selected}
                         scenario={scenario}
                         reports={reports}
+                        live={liveInputs?.[selected]}
                       />
                     </section>
                     <section className="panel panel-pad">
@@ -843,23 +971,13 @@ export default function Dashboard() {
                         flood boundaries.
                       </p>
                     </div>
-                    <select
-                      aria-label="Rainfall scenario"
-                      className="field max-w-[220px]"
-                      value={scenario.rainfall}
-                      onChange={(e) =>
-                        setScenario({
-                          ...scenario,
-                          rainfall: Number(e.target.value),
-                        })
-                      }
-                    >
-                      {scenarioChoices.map((c) => (
-                        <option key={c.value} value={c.value}>
-                          {c.label}
-                        </option>
-                      ))}
-                    </select>
+                    <RainfallSelect
+                      mode={rainMode}
+                      rainfall={scenario.rainfall}
+                      liveReady={liveReady}
+                      onChange={changeRain}
+                      className="field max-w-[240px]"
+                    />
                   </div>
                   <RiskMap
                     zones={ZONES}
@@ -1364,4 +1482,3 @@ export default function Dashboard() {
     </div>
   );
 }
-
