@@ -1,8 +1,24 @@
 import "./globals.css";
 import "leaflet/dist/leaflet.css";
 import type { Metadata, Viewport } from "next";
+import { DM_Sans, Manrope } from "next/font/google";
 import AppProvider from "../components/AppProvider";
 import AppShell from "../components/AppShell";
+
+// Downloaded at build time and served from this site: no request to Google
+// when a visitor loads the page, and no flash of fallback text.
+const body = DM_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-body",
+  display: "swap",
+});
+const heading = Manrope({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-heading",
+  display: "swap",
+});
 
 const siteUrl = process.env.URL || "http://localhost:3000";
 
@@ -33,7 +49,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${body.variable} ${heading.variable}`}>
       <body>
         <AppProvider>
           <AppShell>{children}</AppShell>
