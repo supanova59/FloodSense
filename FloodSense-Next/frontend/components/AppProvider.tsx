@@ -8,32 +8,58 @@ import {
   useRef,
   useState,
 } from "react";
-import { ZONES, getZone, score, type Report, type Scenario } from "../lib/demo";
+import {
+  ZONES,
+  getZone,
+  rainfallAt,
+  score,
+  type Report,
+  type Scenario,
+} from "../lib/demo";
 import {
   createApiRepository,
   createSessionRepository,
   type ReportInput,
   type ReportRepository,
 } from "../lib/reports";
-import { LIVE_RAINFALL_AREA, getArea } from "../lib/areas";
+import { getArea } from "../lib/areas";
+import {
+  confirmedReports,
+  isSampleSource,
+  zoneRainfall,
+  type LiveAreaData,
+  type ZoneRain,
+} from "../lib/live";
 import { readStored, writeStored } from "../lib/storage";
 
 export type DataMode = "live" | "simulation";
-export type LiveWeather =
-  | { status: "loading" }
-  | { status: "unavailable" }
-  | { status: "ready"; rainfall: number; source: string; observedAt: string };
+export type LiveData = {
+  status: "loading" | "ready" | "unavailable";
+  areas: LiveAreaData[];
+  /** Rainfall reading each model location uses (nearest service area). */
+  rain: Record<string, ZoneRain>;
+  /** Approved neighbourhood reports for model locations. */
+  reports: Report[];
+  updatedAt: number;
+  /** The service returned demo / synthetic values rather than live readings. */
+  sample: boolean;
+};
 export type ToastAction = { label: string; run: () => void };
 export type Toast = { id: number; message: string; action?: ToastAction };
 
 type AppState = {
   mode: DataMode;
   setMode: (mode: DataMode) => void;
-  /** Scenario the scores are computed from (live rainfall in live mode). */
-  scenario: Scenario;
+  /** Scenario a location's score is computed from (its live reading in Live). */
+  scenarioFor: (id: string) => Scenario;
+  /** Rainfall shown in summaries: scenario value, or the live city average. */
+  displayRain: number;
   userScenario: Scenario;
   setScenario: (s: Scenario) => void;
-  liveWeather: LiveWeather;
+  live: LiveData;
+  refreshLive: () => void;
+  /** Observations that count towards scores in the current mode. */
+  scoreReports: Report[];
   /** Selected area for the risk model (always a simulation area). */
   area: string;
   /** Selected area for the neighbourhood service (always a live area). */
@@ -81,8 +107,13 @@ export default function AppProvider({
     rainfall: 30,
     minute: 0,
   });
-  const [liveWeather, setLiveWeather] = useState<LiveWeather>({
+  const [live, setLive] = useState<LiveData>({
     status: "loading",
+    areas: [],
+    rain: {},
+    reports: [],
+    updatedAt: 0,
+    sample: false,
   });
   const [area, setSimArea] = useState("bellandur");
   const [liveArea, setLiveArea] = useState("bellandur");
@@ -111,43 +142,96 @@ export default function AppProvider({
     if (info?.live) setLiveArea(id);
   }, []);
 
+  const loadLive = useCallback(async () => {
+    try {
+      const res = await fetch("/api/street/areas", { cache: "no-store" });
+      if (!res.ok) throw new Error();
+      const list: {
+        slug: string;
+        name: string;
+        coordinates?: { lat: number; lng: number };
+      }[] = (await res.json())?.data ?? [];
+      const rows = await Promise.all(
+        list
+          .filter((a) => a.coordinates)
+          .map(async (a): Promise<(LiveAreaData & { mode: string }) | null> => {
+            const r = await fetch(`/api/street/areas/${a.slug}`, {
+              cache: "no-store",
+            });
+            if (!r.ok) return null;
+            const d = await r.json();
+            const rain = d?.weather?.rainfallMmPerHr;
+            return {
+              area: {
+                slug: a.slug,
+                name: a.name,
+                lat: a.coordinates!.lat,
+                lng: a.coordinates!.lng,
+              },
+              rainfall:
+                typeof rain === "number" && Number.isFinite(rain) ? rain : null,
+              source: String(d?.weather?.source ?? ""),
+              observedAt: d?.weather?.observedAt ?? null,
+              reports: Array.isArray(d?.reports) ? d.reports : [],
+              mode: String(d?.dataMode ?? ""),
+            };
+          }),
+      );
+      const data = rows.filter((r): r is LiveAreaData & { mode: string } =>
+        Boolean(r),
+      );
+      if (!data.length) throw new Error();
+      setLive({
+        status: "ready",
+        areas: data,
+        rain: zoneRainfall(data),
+        reports: confirmedReports(data),
+        updatedAt: Date.now(),
+        sample: data.some(
+          (d) => d.mode === "synthetic" || isSampleSource(d.source),
+        ),
+      });
+    } catch {
+      // Keep the last good reading if a refresh fails.
+      setLive((prev) =>
+        prev.status === "ready" ? prev : { ...prev, status: "unavailable" },
+      );
+    }
+  }, []);
+
   useEffect(() => {
     if (mode !== "live") return;
-    let alive = true;
-    setLiveWeather({ status: "loading" });
-    fetch(`/api/street/weather/${LIVE_RAINFALL_AREA}`, { cache: "no-store" })
-      .then(async (res) => {
-        if (!res.ok) throw new Error();
-        const body = await res.json();
-        const rainfall = Number(body?.data?.rainfallMmPerHr);
-        if (!Number.isFinite(rainfall)) throw new Error();
-        if (alive)
-          setLiveWeather({
-            status: "ready",
-            rainfall,
-            source: String(body.data.source ?? "Weather provider"),
-            observedAt: String(body.data.observedAt ?? ""),
-          });
-      })
-      .catch(() => {
-        if (alive) setLiveWeather({ status: "unavailable" });
-      });
-    return () => {
-      alive = false;
-    };
-  }, [mode]);
+    void loadLive();
+    // The service caches provider weather for 5 minutes.
+    const timer = setInterval(() => {
+      if (document.visibilityState === "visible") void loadLive();
+    }, 5 * 60000);
+    return () => clearInterval(timer);
+  }, [mode, loadLive]);
 
-  const scenario = useMemo<Scenario>(
+  const scoreReports = useMemo(
     () =>
       mode === "live"
-        ? {
-            rainfall: liveWeather.status === "ready" ? liveWeather.rainfall : 0,
-            minute: 0,
-            live: true,
-          }
-        : userScenario,
-    [mode, liveWeather, userScenario],
+        ? [...live.reports, ...reports.filter((r) => r.source === "community")]
+        : reports,
+    [mode, live.reports, reports],
   );
+  const scenarioFor = useCallback(
+    (id: string): Scenario =>
+      mode === "live"
+        ? { rainfall: live.rain[id]?.rainfall ?? 0, minute: 0, live: true }
+        : userScenario,
+    [mode, live.rain, userScenario],
+  );
+  const displayRain = useMemo(() => {
+    if (mode !== "live") return rainfallAt(userScenario);
+    const values = ZONES.map((z) => live.rain[z.id]?.rainfall).filter(
+      (v): v is number => typeof v === "number",
+    );
+    return values.length
+      ? values.reduce((a, b) => a + b, 0) / values.length
+      : 0;
+  }, [mode, live.rain, userScenario]);
 
   const loadReports = useCallback(
     async (signal?: AbortSignal) => {
@@ -232,8 +316,8 @@ export default function AppProvider({
   );
 
   const getRisk = useCallback(
-    (id: string) => score(getZone(id), scenario, reports),
-    [scenario, reports],
+    (id: string) => score(getZone(id), scenarioFor(id), scoreReports),
+    [scenarioFor, scoreReports],
   );
   const risks = useMemo(
     () => Object.fromEntries(ZONES.map((z) => [z.id, getRisk(z.id)])),
@@ -255,10 +339,13 @@ export default function AppProvider({
   const value: AppState = {
     mode,
     setMode,
-    scenario,
+    scenarioFor,
+    displayRain,
     userScenario,
     setScenario,
-    liveWeather,
+    live,
+    refreshLive: () => void loadLive(),
+    scoreReports,
     area,
     liveArea,
     setArea,

@@ -21,6 +21,7 @@ import { useApp } from "./AppProvider";
 import AuthDialog, { type User } from "./AuthDialog";
 import { DepthBadge, PageHeader } from "./ui";
 import { relativeTime } from "../lib/storage";
+import { isSampleSource } from "../lib/live";
 
 type Area = { slug: string; name: string };
 type Report = {
@@ -372,9 +373,24 @@ export default function StreetMonitor() {
           aria-labelledby="streets-title"
         >
           <div>
-            <h2 id="streets-title" className="text-base font-extrabold">
-              Street conditions
-            </h2>
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 id="streets-title" className="text-base font-extrabold">
+                Street conditions
+              </h2>
+              {dashboard &&
+                (dashboard.dataMode === "synthetic" ||
+                isSampleSource(dashboard.weather.source) ? (
+                  <span className="status-pill status-watch">Sample data</span>
+                ) : (
+                  <span className="status-pill status-low">
+                    <span
+                      aria-hidden="true"
+                      className="h-1.5 w-1.5 rounded-full bg-emerald-600"
+                    />
+                    Live · {dashboard.weather.source || "community reports"}
+                  </span>
+                ))}
+            </div>
             <p className="mt-1 text-xs text-slate-600">
               From moderated community reports, valid for 24 hours. Unknown
               means no current observation. Not a safe-travel guarantee.

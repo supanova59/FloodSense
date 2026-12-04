@@ -21,11 +21,12 @@ export default function OperationsView() {
   const {
     riskList,
     risks,
-    reports,
+    scoreReports: reports,
     assigned,
     setAssigned,
     notify,
-    scenario,
+    displayRain,
+    userScenario,
     mode,
   } = useApp();
   const exportSnapshot = useSnapshotExport();
@@ -48,8 +49,8 @@ export default function OperationsView() {
 
   const apiExample = {
     mode: mode === "live" ? "live-inputs" : "simulation",
-    forecast_minutes: scenario.minute,
-    rain_mm_hr: scenario.rainfall,
+    forecast_minutes: mode === "live" ? 0 : userScenario.minute,
+    rain_mm_hr: Number(displayRain.toFixed(1)),
     avoid_zones: riskList
       .filter((z) => z.risk >= 35)
       .map((z) => ({

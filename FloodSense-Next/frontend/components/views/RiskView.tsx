@@ -12,7 +12,14 @@ import {
 } from "../ui";
 
 export default function RiskView() {
-  const { risks, riskList, reports, area, setArea, mode } = useApp();
+  const {
+    risks,
+    riskList,
+    scoreReports: reports,
+    area,
+    setArea,
+    mode,
+  } = useApp();
   const exportSnapshot = useSnapshotExport();
   const count = (id: string) => reports.filter((r) => r.zone === id).length;
   return (

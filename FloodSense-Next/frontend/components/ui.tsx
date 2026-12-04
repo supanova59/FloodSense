@@ -1,6 +1,13 @@
 "use client";
 import type { ReactNode } from "react";
-import { CircleCheck, Eye, TriangleAlert, type LucideIcon } from "lucide-react";
+import {
+  CircleCheck,
+  Eye,
+  RefreshCw,
+  TriangleAlert,
+  type LucideIcon,
+} from "lucide-react";
+import { relativeTime } from "../lib/storage";
 import {
   getZone,
   scenarioChoices,
@@ -195,30 +202,38 @@ const minuteText = (m: number) => (m === 0 ? "Now" : `+${m} min`);
  * live mode the scores use the latest provider rainfall instead.
  */
 export function ScenarioControls({ compact = false }: { compact?: boolean }) {
-  const { mode, setMode, userScenario, setScenario, liveWeather, scenario } =
+  const { mode, setMode, userScenario, setScenario, live, refreshLive, now } =
     useApp();
+  const areas = live.areas.filter((a) => a.rainfall !== null).length;
   if (mode === "live")
     return (
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-700">
-        <p role="status">
-          {liveWeather.status === "loading" && "Loading live rainfall…"}
-          {liveWeather.status === "ready" && (
-            <>
-              Scores use live rainfall:{" "}
-              <b>{liveWeather.rainfall.toFixed(1)} mm/h</b> ·{" "}
-              {liveWeather.source}
-            </>
-          )}
-          {liveWeather.status === "unavailable" &&
-            "Live rainfall is unavailable, so scores use history and community observations only."}
-        </p>
-        <button
-          type="button"
-          className="btn-secondary"
-          onClick={() => setMode("simulation")}
-        >
-          Explore a rainfall scenario
-        </button>
+        <div role="status" className="min-w-0 flex-1 space-y-1">
+          <SourceTag />
+          <p>
+            {live.status === "loading" && "Loading live readings…"}
+            {live.status === "ready" &&
+              (areas
+                ? `Each location uses rainfall from its nearest neighbourhood-service area (${areas} reporting) and approved community reports.`
+                : "No area returned rainfall, so scores use history and approved reports only.")}
+            {live.status === "unavailable" &&
+              "The neighbourhood service is unavailable, so scores use history and your reports only."}
+            {live.updatedAt > 0 &&
+              ` Updated ${relativeTime(new Date(live.updatedAt).toISOString(), now || Date.now())}; refreshes every 5 min.`}
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <button type="button" className="btn-secondary" onClick={refreshLive}>
+            <RefreshCw size={15} aria-hidden="true" /> Refresh
+          </button>
+          <button
+            type="button"
+            className="btn-secondary"
+            onClick={() => setMode("simulation")}
+          >
+            Explore a scenario
+          </button>
+        </div>
       </div>
     );
   return (
@@ -261,7 +276,7 @@ export function ScenarioControls({ compact = false }: { compact?: boolean }) {
           </label>
           <span className="font-semibold text-blue-700">
             {minuteText(userScenario.minute)} ·{" "}
-            {rainfallAt(scenario).toFixed(1)} mm/h
+            {rainfallAt(userScenario).toFixed(1)} mm/h
           </span>
         </div>
         <input
@@ -297,7 +312,14 @@ export function ScenarioControls({ compact = false }: { compact?: boolean }) {
 }
 
 export function useSnapshotExport() {
-  const { risks, reports, scenario, mode, notify } = useApp();
+  const {
+    risks,
+    scoreReports: reports,
+    scenarioFor,
+    mode,
+    live,
+    notify,
+  } = useApp();
   return () => {
     const header = [
       "Area",
@@ -309,6 +331,7 @@ export function useSnapshotExport() {
       "Blocked drain",
       "Data mode",
       "Rainfall (mm/h)",
+      "Rainfall source",
       "Minutes ahead",
     ];
     const rows = AREAS.filter((a) => a.simulation).map((a) => {
@@ -322,8 +345,13 @@ export function useSnapshotExport() {
         reports.filter((r) => r.zone === z.id).length,
         reports.some((r) => r.zone === z.id && r.blocked),
         mode,
-        scenario.rainfall,
-        scenario.minute,
+        rainfallAt(scenarioFor(z.id)).toFixed(1),
+        mode === "live"
+          ? live.rain[z.id]?.from
+            ? `${live.rain[z.id].source} · ${live.rain[z.id].from}`
+            : "unavailable"
+          : "scenario",
+        scenarioFor(z.id).minute,
       ];
     });
     const csv = [header, ...rows]
@@ -339,4 +367,26 @@ export function useSnapshotExport() {
     URL.revokeObjectURL(url);
     notify("Snapshot exported as floodsense-snapshot.csv.");
   };
+}
+
+/** Says whether the Live inputs are real provider readings or demo values. */
+export function SourceTag() {
+  const { mode, live } = useApp();
+  if (mode !== "live")
+    return <span className="status-pill status-unknown">Scenario</span>;
+  if (live.status !== "ready")
+    return (
+      <span className="status-pill status-unknown">Live · unavailable</span>
+    );
+  return live.sample ? (
+    <span className="status-pill status-watch">Live mode · sample data</span>
+  ) : (
+    <span className="status-pill status-low">
+      <span
+        aria-hidden="true"
+        className="h-1.5 w-1.5 rounded-full bg-emerald-600"
+      />
+      Live · provider readings
+    </span>
+  );
 }

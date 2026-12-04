@@ -15,7 +15,8 @@ export type Report = {
   note: string;
   minutes: number | null;
   timestamp?: number;
-  source?: "sample" | "community";
+  /** sample = built-in example, community = this tab, confirmed = approved by the neighbourhood service */
+  source?: "sample" | "community" | "confirmed";
 };
 export type Scenario = {
   rainfall: number;

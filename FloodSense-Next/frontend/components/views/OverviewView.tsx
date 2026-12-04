@@ -10,7 +10,7 @@ import {
   TriangleAlert,
   Users,
 } from "lucide-react";
-import { ZONES, getZone, rainfallAt, severity } from "../../lib/demo";
+import { ZONES, getZone, severity } from "../../lib/demo";
 import { reportAge } from "../../lib/reports";
 import { useApp } from "../AppProvider";
 import RiskExplanation from "../RiskExplanation";
@@ -32,7 +32,11 @@ const pad = (n: number) => n.toString().padStart(2, "0");
 export default function OverviewView() {
   const {
     mode,
-    scenario,
+    scenarioFor,
+    displayRain,
+    userScenario,
+    scoreReports,
+    live,
     risks,
     riskList,
     reports,
@@ -47,13 +51,28 @@ export default function OverviewView() {
   const high = riskList.filter((z) => z.risk >= 65);
   const watch = riskList.filter((z) => z.risk >= 35 && z.risk < 65);
   const top = riskList[0];
-  const rain = rainfallAt(scenario);
+  const rain = displayRain;
   const when =
     mode === "live"
       ? "right now"
-      : scenario.minute === 0
+      : userScenario.minute === 0
         ? "now"
-        : `in ${scenario.minute} minutes`;
+        : `in ${userScenario.minute} minutes`;
+  const zoneRain = live.rain[area];
+  // On narrow layouts the assessment sits below the map, so bring it into view.
+  const selectFromMap = (id: string) => {
+    setArea(id);
+    if (!window.matchMedia("(max-width: 1279px)").matches) return;
+    const target = document.getElementById("location-assessment");
+    const reduce = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    target?.scrollIntoView({
+      behavior: reduce ? "auto" : "smooth",
+      block: "start",
+    });
+    target?.querySelector<HTMLElement>("h2")?.focus({ preventScroll: true });
+  };
   const headline =
     high.length + watch.length === 0
       ? `All ${ZONES.length} monitored locations are low risk ${when}.`
@@ -90,8 +109,9 @@ export default function OverviewView() {
         >
           <div>
             <p className="label-kicker">
-              {mode === "live" ? "Live inputs" : "Simulation"} ·{" "}
-              {rain.toFixed(1)} mm/h rainfall
+              {mode === "live"
+                ? `Live inputs · average ${rain.toFixed(1)} mm/h rainfall`
+                : `Simulation · ${rain.toFixed(1)} mm/h rainfall`}
             </p>
             <h2
               id="headline"
@@ -130,7 +150,13 @@ export default function OverviewView() {
             icon={CloudRain}
             label="Rainfall"
             value={rain.toFixed(1)}
-            foot={mode === "live" ? "mm/h · live provider" : "mm/h · scenario"}
+            foot={
+              mode === "live"
+                ? live.sample
+                  ? "mm/h · average · sample data"
+                  : "mm/h · average of live readings"
+                : "mm/h · scenario"
+            }
           />
           <Metric
             icon={Users}
@@ -161,7 +187,7 @@ export default function OverviewView() {
                 zones={ZONES}
                 risks={risks}
                 selected={area}
-                onSelect={setArea}
+                onSelect={selectFromMap}
                 height="380px"
                 live={mode === "live"}
               />
@@ -211,8 +237,13 @@ export default function OverviewView() {
               )}
             </section>
           </div>
-          <section className="panel panel-pad self-start">
-            <h2 className="mb-4 font-extrabold">Location assessment</h2>
+          <section
+            id="location-assessment"
+            className="panel panel-pad scroll-mt-36 self-start"
+          >
+            <h2 tabIndex={-1} className="mb-4 font-extrabold outline-none">
+              Location assessment
+            </h2>
             <AreaSelect value={area} onChange={setArea} label="Location" />
             <div className="mt-5 flex items-center gap-5">
               <div
@@ -245,6 +276,23 @@ export default function OverviewView() {
               </div>
             </div>
             <dl className="mt-5 space-y-2 border-t border-slate-100 pt-4 text-sm">
+              {mode === "live" && (
+                <div className="flex justify-between gap-3">
+                  <dt className="text-slate-600">Rainfall used</dt>
+                  <dd className="text-right font-bold">
+                    {zoneRain?.rainfall != null
+                      ? `${zoneRain.rainfall.toFixed(1)} mm/h`
+                      : "Unavailable"}
+                    {zoneRain?.from && (
+                      <span className="block text-xs font-normal text-slate-600">
+                        {zoneRain.km < 1
+                          ? `${zoneRain.from} reading`
+                          : `Nearest reading: ${zoneRain.from}, ${zoneRain.km.toFixed(0)} km`}
+                      </span>
+                    )}
+                  </dd>
+                </div>
+              )}
               <div className="flex justify-between gap-3">
                 <dt className="text-slate-600">Ground elevation</dt>
                 <dd className="font-bold">{getZone(area).ground}</dd>
@@ -252,7 +300,7 @@ export default function OverviewView() {
               <div className="flex justify-between gap-3">
                 <dt className="text-slate-600">Reported drain blockage</dt>
                 <dd className="font-bold">
-                  {reports.some((r) => r.zone === area && r.blocked)
+                  {scoreReports.some((r) => r.zone === area && r.blocked)
                     ? "Yes"
                     : "None flagged"}
                 </dd>
@@ -260,14 +308,14 @@ export default function OverviewView() {
               <div className="flex justify-between gap-3">
                 <dt className="text-slate-600">Area reports</dt>
                 <dd className="font-bold">
-                  {reports.filter((r) => r.zone === area).length}
+                  {scoreReports.filter((r) => r.zone === area).length}
                 </dd>
               </div>
             </dl>
             <RiskExplanation
               zone={area}
-              scenario={scenario}
-              reports={reports}
+              scenario={scenarioFor(area)}
+              reports={scoreReports}
             />
           </section>
         </div>
