@@ -15,9 +15,17 @@ export type Report = {
   note: string;
   minutes: number | null;
   timestamp?: number;
-  source?: "sample" | "community";
+  /** Downscaled JPEG data URL, kept only in browser-tab storage. */
+  photo?: string;
+  /** sample = built-in example, community = this tab, confirmed = approved by the neighbourhood service */
+  source?: "sample" | "community" | "confirmed";
 };
-export type Scenario = { rainfall: number; minute: number };
+export type Scenario = {
+  rainfall: number;
+  minute: number;
+  /** Observed rate: held steady instead of following the storm curve. */
+  live?: boolean;
+};
 export const ZONES: Zone[] = [
   {
     id: "hebbal",
@@ -114,6 +122,8 @@ export const INITIAL_REPORTS: Report[] = [
 export const getZone = (id: string) =>
   ZONES.find((z) => z.id === id) ?? ZONES[0];
 export function rainfallAt(s: Scenario, minute = s.minute) {
+  // Live readings are a current rate; assume it has held for the past 30 min.
+  if (s.live) return s.rainfall;
   return s.rainfall * Math.exp(-Math.pow((minute - 20) / 22, 2));
 }
 export function accumulation(s: Scenario, minute = s.minute) {

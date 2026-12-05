@@ -1,9 +1,11 @@
 "use client";
 import { useRef, useState } from "react";
+import { useT } from "./I18n";
 
 const labels: Record<string, string> = { FLOODING: "Flooding", POTHOLE: "Pothole", DRAIN_BLOCKAGE: "Drain blockage", TRAFFIC_STUCK: "Traffic stuck" };
 
 export default function ReportCategoryAssistant() {
+  const { t, tx } = useT();
   const button = useRef<HTMLButtonElement>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -35,11 +37,11 @@ export default function ReportCategoryAssistant() {
     setSuggestion(null); setMessage("Category applied. Check the form before submitting for review.");
   }
   return <div className="space-y-2 sm:col-span-2">
-    <p className="text-sm text-slate-600">Optional AI assistance sends your description to Google Gemini. Do not include personal details. It suggests a category, not water depth or road safety.</p>
-    <button ref={button} type="button" className="btn-secondary" disabled={busy} onClick={() => void suggest()}>{busy ? "Suggesting…" : "Suggest category with AI"}</button>
+    <p className="text-sm text-slate-600">{t("Optional AI assistance sends your description to Google Gemini. Do not include personal details. It suggests a category, not water depth or road safety.")}</p>
+    <button ref={button} type="button" className="btn-secondary" disabled={busy} onClick={() => void suggest()}>{busy ? t("Suggesting…") : t("Suggest category with AI")}</button>
     <div aria-live="polite" className="text-sm">
-      {suggestion && <p>Suggested: {labels[suggestion.category]}. <button type="button" className="underline" onClick={accept}>Use this category</button> · <button type="button" className="underline" onClick={() => setSuggestion(null)}>Dismiss</button></p>}
-      {message && <p>{message}</p>}
+      {suggestion && <p>{t("Suggested: {category}.", { category: t(labels[suggestion.category]) })} <button type="button" className="underline" onClick={accept}>{t("Use this category")}</button> · <button type="button" className="underline" onClick={() => setSuggestion(null)}>{t("Dismiss")}</button></p>}
+      {message && <p>{tx(message)}</p>}
     </div>
   </div>;
 }

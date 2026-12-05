@@ -1,3 +1,6 @@
+"use client";
+import { HelpCircle } from "lucide-react";
+import { useT } from "./I18n";
 import {
   getZone,
   riskBreakdown,
@@ -17,20 +20,23 @@ export default function RiskExplanation({
   reports: Report[];
   live?: LiveRain;
 }) {
+  const { t } = useT();
   const result = riskBreakdown(getZone(zone), scenario, reports, live);
+  const capped = result.raw > 100;
   return (
     <details
-      className="risk-explanation mt-5 rounded-xl border border-slate-200 bg-slate-50/60 p-4"
+      className="risk-explanation mt-5 rounded-xl border border-blue-200 bg-blue-50/40 px-4"
       open
     >
-      <summary className="cursor-pointer text-xs font-bold text-slate-700">
-        Why this score?
+      <summary className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-bold text-blue-900">
+        <HelpCircle size={16} aria-hidden="true" />
+        {t("Why this score?")}
       </summary>
-      <div className="mt-4 space-y-3">
+      <ul className="space-y-3 pb-1 pt-2">
         {result.factors.map((f) => (
-          <div key={f.label}>
-            <div className="mb-1 flex justify-between gap-3 text-[11px]">
-              <span className="text-slate-600">{f.label}</span>
+          <li key={f.label}>
+            <div className="mb-1 flex justify-between gap-3 text-xs">
+              <span className="text-slate-700">{t(f.label)}</span>
               <span className="font-semibold tabular-nums">
                 +{f.value.toFixed(1)}
               </span>
@@ -41,17 +47,27 @@ export default function RiskExplanation({
                 style={{ width: `${Math.min(100, f.value)}%` }}
               />
             </div>
-          </div>
+          </li>
         ))}
-      </div>
-      <p className="mt-4 text-[11px] leading-5 text-slate-600">
-        Raw total {result.raw.toFixed(1)} → rounded and capped at 100:{" "}
-        <b>{result.total}</b>. Low &lt;35 · Watch 35–64 · High ≥65.
+      </ul>
+      <p className="mt-3 flex justify-between gap-3 border-t border-blue-100 pt-3 text-sm">
+        <span className="text-slate-700">
+          {t("Score")}{" "}
+          <span className="text-xs">
+            (
+            {capped
+              ? t("sum {n}, capped at 100", { n: result.raw.toFixed(1) })
+              : t("sum {n}, rounded", { n: result.raw.toFixed(1) })}
+            )
+          </span>
+        </span>
+        <b className="tabular-nums">{result.total}/100</b>
       </p>
-      <p className="mt-2 text-[11px] leading-5 text-slate-500">
-        Illustrative weights and sample location assumptions. This index is not
-        a probability or a validated flood forecast. Team assignment does not
-        change physical exposure.
+      <p className="mt-1 text-xs text-slate-600">
+        {t("Low under 35 · Watch 35–64 · High 65 or more")}
+      </p>
+      <p className="mb-4 mt-2 text-xs leading-5 text-slate-600">
+        {t("Illustrative weights and sample assumptions. Not a probability or a validated forecast.")}
       </p>
     </details>
   );

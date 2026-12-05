@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 const cookieName = "floodsense_session";
+const hintCookie = "floodsense_signed_in";
 async function proxy(
   req: NextRequest,
   context: { params: Promise<{ path: string[] }> },
@@ -74,8 +75,24 @@ async function proxy(
         path: "/",
         maxAge: 8 * 3600,
       });
-    if (endpoint === "auth/logout" || upstream.status === 401)
+    if (
+      upstream.ok &&
+      ["auth/login", "auth/register"].includes(endpoint) &&
+      typeof sessionToken === "string"
+    )
+      // Non-secret hint readable by the page, so it only calls auth/me when a
+      // session exists. The session itself stays in the HttpOnly cookie.
+      response.cookies.set(hintCookie, "1", {
+        httpOnly: false,
+        secure: process.env.NODE_ENV === "production",
+        sameSite: "strict",
+        path: "/",
+        maxAge: 8 * 3600,
+      });
+    if (endpoint === "auth/logout" || upstream.status === 401) {
       response.cookies.delete(cookieName);
+      response.cookies.delete(hintCookie);
+    }
     return response;
   } catch {
     return NextResponse.json(

@@ -110,16 +110,22 @@ const escapeHtml = (s: string) =>
       ] as string,
   );
 
-export function bbmpPopupHtml(layer: BbmpLayer, p: BbmpPoint) {
+export function bbmpPopupHtml(
+  layer: BbmpLayer,
+  p: BbmpPoint,
+  t: (text: string, vars?: Record<string, string>) => string = (text, vars) =>
+    text.replace(/\{(\w+)\}/g, (m, k) => vars?.[k] ?? m),
+) {
   const rows = [
     p.ward
-      ? `Ward: ${escapeHtml(p.ward)}${p.wardNo ? ` (No. ${p.wardNo})` : ""}`
+      ? t("Ward: {ward}", { ward: escapeHtml(p.ward) }) +
+        (p.wardNo ? ` (${t("No. {n}", { n: escapeHtml(String(p.wardNo)) })})` : "")
       : "",
-    p.zone ? `Zone: ${escapeHtml(p.zone)}` : "",
+    p.zone ? t("Zone: {zone}", { zone: escapeHtml(p.zone) }) : "",
     `${p.lat.toFixed(5)}, ${p.lng.toFixed(5)}`,
   ].filter(Boolean);
   return `<div style="font:12px/1.45 system-ui,sans-serif;min-width:160px">
-<div style="font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:${layer.color}">BBMP · ${escapeHtml(layer.label)}</div>
+<div style="font-size:10px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:${layer.color}">BBMP · ${escapeHtml(t(layer.label))}</div>
 <div style="font-weight:700;font-size:13px;margin:2px 0 4px;color:#0f172a">${escapeHtml(p.name)}</div>
 ${rows.map((r) => `<div style="color:#475569">${r}</div>`).join("")}
 </div>`;

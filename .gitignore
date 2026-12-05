@@ -7,6 +7,11 @@ out/
 build/
 .netlify/
 
+# Browser test output
+playwright-report/
+test-results/
+blob-report/
+
 # Secrets
 .env*
 !.env.example

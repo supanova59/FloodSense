@@ -171,3 +171,21 @@ test("HTTP adapter uses documented paths and rejects service errors or invalid r
     /not a list/,
   );
 });
+
+test("live scenarios use the observed rainfall rate directly", async () => {
+  const { rainfallAt } = await import("../lib/demo");
+  assert.equal(rainfallAt({ rainfall: 18.5, minute: 0, live: true }), 18.5);
+  assert.ok(rainfallAt({ rainfall: 18.5, minute: 0 }) < 18.5);
+});
+
+test("report photos are kept only when they are small JPEG data URLs", async () => {
+  const { validateReport, MAX_PHOTO_LENGTH } = await import("../lib/reports");
+  const base = { zone: "bellandur", cm: 10, blocked: false, note: "" };
+  const ok = "data:image/jpeg;base64,/9j/4AAQ";
+  assert.equal(validateReport({ ...base, photo: ok }).photo, ok);
+  assert.equal(validateReport({ ...base, photo: "data:text/html;base64,PHA+" }).photo, undefined);
+  assert.equal(
+    validateReport({ ...base, photo: ok + "A".repeat(MAX_PHOTO_LENGTH) }).photo,
+    undefined,
+  );
+});
