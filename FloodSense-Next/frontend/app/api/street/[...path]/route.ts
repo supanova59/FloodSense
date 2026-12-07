@@ -52,8 +52,9 @@ async function proxy(
       body,
       cache: "no-store",
       redirect: "error",
-      // Allow the backend's 12-second AI request to complete before proxy timeout.
-      signal: AbortSignal.timeout(15000),
+      // Give the bounded 25-second AI call time to return its result or error.
+      // Keep normal reads short so neighbourhood fallback remains responsive.
+      signal: AbortSignal.timeout(endpoint === "ai/categorise" ? 35000 : 15000),
     });
     const data = upstream.status === 204 ? null : await upstream.json();
     const sessionToken = data?.token;
