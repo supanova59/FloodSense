@@ -57,7 +57,7 @@ type JobReply = { status?: string; jobId?: string; message?: string };
 export async function apiJob<T>(
   path: string,
   body: unknown,
-  { maxMs = 45000, intervalMs = 2000, sleep = (ms: number) => new Promise((r) => setTimeout(r, ms)) } = {},
+  { maxMs = 60000, intervalMs = 2000, sleep = (ms: number) => new Promise((r) => setTimeout(r, ms)) } = {},
 ): Promise<T> {
   const started = Date.now();
   let reply = await api<T & JobReply>(path, "POST", body);

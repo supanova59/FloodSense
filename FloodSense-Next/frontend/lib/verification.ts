@@ -232,7 +232,7 @@ export async function serverVerify(body: {
   lng: number;
   photo?: { mime: string; data: string };
 }): Promise<Verification> {
-  const reply = await apiJob<{ data?: unknown }>("ai/verify", body, { maxMs: 30000 });
+  const reply = await apiJob<{ data?: unknown }>("ai/verify", body, { maxMs: 60000 });
   const v = parseVerification(reply.data);
   if (!v) throw new Error("Invalid verification response");
   return { ...v, origin: "server" };

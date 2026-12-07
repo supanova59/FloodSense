@@ -33,6 +33,8 @@ export default function ReportCategoryAssistant() {
           ? "AI suggestions are blocked for this server's region. Choose a category manually."
           : code === "NOT_CONFIGURED"
             ? "AI assistance is not configured. Choose a category manually."
+            : code === "ECONNABORTED" || code === "ETIMEDOUT"
+              ? "AI assistance took too long. Please try again."
             : error instanceof Error ? error.message : "AI unavailable. Choose manually.",
       );
     }

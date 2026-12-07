@@ -84,7 +84,7 @@ async function runVerification(reportId) {
         })),
         history: { confirmed: counts.confirmed || 0, rejected: counts.rejected || 0 },
       },
-      { budgetMs: 20000 },
+      { budgetMs: 45000 },
     );
     await Report.updateOne({ _id: r._id, status: "pending" }, { $set: { verification } });
   } catch (err) {

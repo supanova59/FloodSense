@@ -88,6 +88,19 @@ function record(code) {
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /**
+ * Keeps "thinking" short: classification and checks don't need long
+ * reasoning, and full thinking can take longer than the time budget
+ * (seen as ECONNABORTED). If a model rejects these settings, the call is
+ * retried once without them.
+ */
+function thinkingFor(model) {
+  if (/^gemini-2\.5-flash/.test(model)) return { thinkingBudget: 0 };
+  if (/^gemini-2\.5-pro/.test(model)) return { thinkingBudget: 128 };
+  if (/^gemini-3/.test(model)) return { thinkingLevel: "LOW" };
+  return null;
+}
+
+/**
  * Calls generateContent and returns the parsed JSON object.
  * @param {object} o
  * @param {string} o.system   System instruction.
@@ -119,8 +132,7 @@ async function generateJson({ system, parts, schema, budgetMs = 8000, temperatur
             generationConfig: {
               maxOutputTokens: 2048,
               temperature,
-              // Keeps the existing, tested setting for this model; dropped automatically if rejected.
-              ...(thinking && model === "gemini-3.8-flash" ? { thinkingConfig: { thinkingLevel: "LOW" } } : {}),
+              ...(thinking && thinkingFor(model) ? { thinkingConfig: thinkingFor(model) } : {}),
               responseMimeType: "application/json",
               responseSchema: schema,
             },
@@ -195,4 +207,4 @@ function _reset() {
   Object.assign(state, { blockedUntil: 0, blockedReason: null, consecutiveFailures: 0, lastError: null, lastSuccessAt: null, lastModel: null });
 }
 
-module.exports = { generateJson, status, classify, _reset, PERMANENT };
+module.exports = { generateJson, status, classify, thinkingFor, _reset, PERMANENT };

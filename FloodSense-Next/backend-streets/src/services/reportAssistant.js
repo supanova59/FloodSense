@@ -3,7 +3,7 @@ const { generateJson } = require("./gemini");
 const CATEGORIES = ["FLOODING", "POTHOLE", "DRAIN_BLOCKAGE", "TRAFFIC_STUCK", "UNSURE"];
 
 // Classification only: never infer depth, severity, road safety or verification.
-async function suggestCategory(description, { budgetMs = 20000 } = {}) {
+async function suggestCategory(description, { budgetMs = 40000 } = {}) {
   const input = text(description, "description", 500);
   const { data, model } = await generateJson({
     system:
