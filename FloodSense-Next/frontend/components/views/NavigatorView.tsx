@@ -391,7 +391,7 @@ export default function NavigatorView() {
           setAssessments(scored);
           setActiveId(list[bestRoute(list.map((x) => scored[x.id]))].id);
         })
-        .catch(() => notify(t("Rerouting failed. Keep to the highlighted route.")))
+        .catch(() => notify(t("Rerouting unavailable. The previous route is still shown.")))
         .finally(() => setBusy(false));
     }
   }, [position, navigating, to, busy, plan, notify, t]);
@@ -455,7 +455,9 @@ export default function NavigatorView() {
               {t("{km} km · about {m} min left", { km: remainingKm.toFixed(1), m: etaMin })}
               {waterAhead.length > 0
                 ? ` · ${t("water ahead: up to {cm} cm", { cm: activeA!.maxDepthCm })}`
-                : ` · ${t("no significant water ahead")}`}
+                : activeA && !activeA.fullyCovered
+                  ? ` · ${t("water conditions ahead unknown")}`
+                  : ` · ${t("no significant water ahead")}`}
             </p>
           </div>
           <button
@@ -509,7 +511,9 @@ export default function NavigatorView() {
                   t("Checked {time}. Re-checked every 2 minutes and whenever a weather alert changes.", {
                     time: new Date(checkedAt).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" }),
                   })}{" "}
-                {!reportsLive && t("Resident reports unavailable; water is estimated from rainfall only.")}
+                {!reportsLive && t("Resident reports unavailable; water is estimated from rainfall only.")}{" "}
+                {routes.some((r) => assessments[r.id] && !assessments[r.id].fullyCovered) &&
+                  t("Weather data is missing for some stretches, so water there is unknown and those routes are not recommended over routes with known conditions.")}
               </p>
               <ul className="mt-3 space-y-2">
                 {routes.map((r, i) => {
@@ -526,14 +530,23 @@ export default function NavigatorView() {
                           <span className="font-bold">
                             {t("Route {n}", { n: i + 1 })} · {Math.round(r.minutes)} {t("min")} · {r.km.toFixed(1)} km
                           </span>
-                          {r.id === recommendedId && <span className="status-pill status-low">{t("Recommended")}</span>}
+                          {r.id === recommendedId && a?.fullyCovered && <span className="status-pill status-low">{t("Recommended")}</span>}
                         </div>
                         {a && (
                           <p className="mt-1 flex flex-wrap items-center gap-2 text-xs">
                             <span className="inline-flex items-center gap-1 font-semibold" style={{ color: a.maxDepthCm >= 10 ? depthColour(a.maxDepthCm) : undefined }}>
                               {a.maxDepthCm >= 10 && <TriangleAlert size={13} aria-hidden="true" />}
-                              {a.maxDepthCm > 0 ? t("max water {cm} cm", { cm: a.maxDepthCm }) : t("no water expected")}
+                              {a.maxDepthCm > 0
+                                ? t("max water {cm} cm", { cm: a.maxDepthCm })
+                                : a.fullyCovered
+                                  ? t("no water expected")
+                                  : t("water conditions unknown")}
                             </span>
+                            {a.unknownKm > 0 && (
+                              <span className="font-semibold text-amber-800">
+                                · {t("no data for {km} km", { km: a.unknownKm })}
+                              </span>
+                            )}
                             {a.wetKm > 0 && <span>· {t("{km} km wet", { km: a.wetKm })}</span>}
                             {a.impassable && <span className="font-bold text-rose-700">· {t("may be impassable")}</span>}
                             {r.via && <span className="text-slate-600">· {t("detour")}</span>}

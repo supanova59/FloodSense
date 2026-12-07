@@ -1022,8 +1022,6 @@ const kn: Record<string, string> = {
     "ನೀವು ತಲುಪಿದ್ದೀರಿ.",
   "Off route. Rerouting…":
     "ಮಾರ್ಗದಿಂದ ಹೊರಗಿದ್ದೀರಿ. ಹೊಸ ಮಾರ್ಗ ಹುಡುಕಲಾಗುತ್ತಿದೆ…",
-  "Rerouting failed. Keep to the highlighted route.":
-    "ಹೊಸ ಮಾರ್ಗ ಸಿಗಲಿಲ್ಲ. ಗುರುತಿಸಿದ ಮಾರ್ಗದಲ್ಲೇ ಮುಂದುವರಿಯಿರಿ.",
   "Location is not available in this browser.":
     "ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಸ್ಥಳ ಲಭ್ಯವಿಲ್ಲ.",
   "My location":
@@ -1406,6 +1404,16 @@ const kn: Record<string, string> = {
     "{place} ಗಾಗಿ ವರದಿಯನ್ನು ಈ ಬ್ರೌಸರ್ ಟ್ಯಾಬ್‌ನಲ್ಲಿ ಉಳಿಸಲಾಗಿದೆ.",
   "Simulated":
     "ಅನುಕರಿಸಿದ",
+  "Rerouting unavailable. The previous route is still shown.":
+    "ಮರುಮಾರ್ಗ ಲಭ್ಯವಿಲ್ಲ. ಹಿಂದಿನ ಮಾರ್ಗವನ್ನೇ ತೋರಿಸಲಾಗುತ್ತಿದೆ.",
+  "water conditions ahead unknown":
+    "ಮುಂದಿನ ನೀರಿನ ಸ್ಥಿತಿ ತಿಳಿದಿಲ್ಲ",
+  "Weather data is missing for some stretches, so water there is unknown and those routes are not recommended over routes with known conditions.":
+    "ಕೆಲವು ಭಾಗಗಳಿಗೆ ಹವಾಮಾನ ಮಾಹಿತಿ ಇಲ್ಲ, ಆದ್ದರಿಂದ ಅಲ್ಲಿನ ನೀರು ತಿಳಿದಿಲ್ಲ; ಅಂತಹ ಮಾರ್ಗಗಳನ್ನು ತಿಳಿದ ಸ್ಥಿತಿಯ ಮಾರ್ಗಗಳಿಗಿಂತ ಶಿಫಾರಸು ಮಾಡಲಾಗುವುದಿಲ್ಲ.",
+  "water conditions unknown":
+    "ನೀರಿನ ಸ್ಥಿತಿ ತಿಳಿದಿಲ್ಲ",
+  "no data for {km} km":
+    "{km} ಕಿ.ಮೀ.ಗೆ ಮಾಹಿತಿ ಇಲ್ಲ",
 };
 
 export default kn;

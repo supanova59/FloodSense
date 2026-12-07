@@ -1022,8 +1022,6 @@ const hi: Record<string, string> = {
     "आप पहुँच गए हैं।",
   "Off route. Rerouting…":
     "रास्ते से हट गए। नया रास्ता खोजा जा रहा है…",
-  "Rerouting failed. Keep to the highlighted route.":
-    "नया रास्ता नहीं मिला। हाइलाइट किए गए रास्ते पर ही रहें।",
   "Location is not available in this browser.":
     "इस ब्राउज़र में स्थान उपलब्ध नहीं है।",
   "My location":
@@ -1406,6 +1404,16 @@ const hi: Record<string, string> = {
     "{place} की रिपोर्ट इस ब्राउज़र टैब में सहेजी गई।",
   "Simulated":
     "सिम्युलेटेड",
+  "Rerouting unavailable. The previous route is still shown.":
+    "नया रास्ता उपलब्ध नहीं। पिछला रास्ता ही दिखाया जा रहा है।",
+  "water conditions ahead unknown":
+    "आगे पानी की स्थिति अज्ञात",
+  "Weather data is missing for some stretches, so water there is unknown and those routes are not recommended over routes with known conditions.":
+    "कुछ हिस्सों का मौसम डेटा नहीं है, इसलिए वहाँ पानी अज्ञात है और ऐसे रास्तों को ज्ञात स्थिति वाले रास्तों से ऊपर नहीं सुझाया जाता।",
+  "water conditions unknown":
+    "पानी की स्थिति अज्ञात",
+  "no data for {km} km":
+    "{km} किमी के लिए डेटा नहीं",
 };
 
 export default hi;

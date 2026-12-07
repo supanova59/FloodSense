@@ -50,6 +50,10 @@ export type Assessment = {
   /** Travel minutes plus flood penalties; lower is better. */
   cost: number;
   impassable: boolean;
+  /** Length with no weather data and no confirmed report: water unknown. */
+  unknownKm: number;
+  /** Every stretch has weather data or a confirmed report. */
+  fullyCovered: boolean;
 };
 
 const SUSCEPTIBILITY: Record<HazardPoint["kind"], number> = {
@@ -155,10 +159,17 @@ export function assessRoute(
   const samples = sampleRoute(route.coords, 250);
   const hotspots: Hotspot[] = [];
   let wetSamples = 0;
+  let unknownSamples = 0;
   for (const p of samples) {
     const rain = ctx.rainAt(p);
     const report = ctx.reports.find((r) => toM(p, r) <= 150);
     let spot: Hotspot | null = null;
+    // Missing weather is not dry weather: without rain data or a confirmed
+    // report this stretch is unknown, never an estimate of zero.
+    if (!report && !rain) {
+      unknownSamples++;
+      continue;
+    }
     if (report) {
       spot = { lat: report.lat, lng: report.lng, depthCm: report.depthCm, source: report.simulated ? "simulated" : "report", label: report.streetName, rainMmHr: rain?.rateMmHr ?? 0 };
     } else {
@@ -190,14 +201,22 @@ export function assessRoute(
     wetKm: Math.round(wetSamples * 0.25 * 10) / 10,
     cost: Math.round((route.minutes + penalty) * 10) / 10,
     impassable: maxDepthCm >= DEEP_CM,
+    unknownKm: Math.round(unknownSamples * 0.25 * 10) / 10,
+    fullyCovered: unknownSamples === 0,
   };
 }
 
-/** Index of the lowest-cost route. */
+/**
+ * Index of the recommended route. Routes whose water is known everywhere
+ * come first; a route with unknown stretches is never preferred over one
+ * with known conditions just because its unknown parts count as dry.
+ */
 export function bestRoute(assessments: Assessment[]) {
   let best = 0;
+  const better = (a: Assessment, b: Assessment) =>
+    a.fullyCovered !== b.fullyCovered ? a.fullyCovered : a.cost < b.cost;
   assessments.forEach((a, i) => {
-    if (a.cost < assessments[best].cost) best = i;
+    if (better(a, assessments[best])) best = i;
   });
   return best;
 }
@@ -208,6 +227,8 @@ export function bestRoute(assessments: Assessment[]) {
  */
 export function shouldReroute(current: Assessment, alternative: Assessment) {
   if (alternative.routeId === current.routeId) return false;
+  // Unknown coverage is not evidence that a route is drier.
+  if (!alternative.fullyCovered) return false;
   const saves = current.cost - alternative.cost;
   return (
     (current.impassable && !alternative.impassable) ||

@@ -92,3 +92,33 @@ test("OSRM and Nominatim responses are parsed defensively", () => {
   assert.deepEqual(places, [{ lat: 12.93, lng: 77.68, name: "Bellandur", detail: "Bengaluru, Karnataka" }]);
   assert.equal(cellKey({ lat: 12.931, lng: 77.659 }), "12.930,77.670");
 });
+
+test("weather outage with no confirmed reports is unknown, not dry, and never justifies a reroute", () => {
+  const known = route("known", line(12.95), 14);
+  const unknown = route("unknown", line(12.93), 10);
+  // Weather provider failed everywhere south; north has data showing a wet spot.
+  const ctx = {
+    rainAt: (p: { lat: number }) => (p.lat > 12.94 ? { rateMmHr: 12, past3hMm: 18 } : undefined),
+    hazards: [{ lat: 12.9501, lng: 77.66, kind: "flood-prone" as const, name: "Known dip" }],
+    reports: [],
+  };
+  const u = assessRoute(unknown, ctx);
+  assert.equal(u.fullyCovered, false);
+  assert.ok(u.unknownKm > 4, `${u.unknownKm}`);
+  assert.equal(u.maxDepthCm, 0);
+  assert.deepEqual(u.hotspots, []);
+  const k = assessRoute(known, ctx);
+  assert.equal(k.fullyCovered, true);
+  assert.ok(k.maxDepthCm >= 15, `${k.maxDepthCm}`);
+  // Faster but unknown route is not recommended over the known one...
+  assert.equal(bestRoute([u, k]), 1);
+  // ...and is never offered as a "drier" reroute.
+  assert.equal(shouldReroute(k, u), false);
+  // A confirmed report still counts as known even when weather is missing.
+  const reported = assessRoute(unknown, { ...ctx, reports: [{ lat: 12.9301, lng: 77.65, depthCm: 25, streetName: "Reported Road", observedAt: "" }] });
+  assert.equal(reported.maxDepthCm, 25);
+  assert.equal(reported.fullyCovered, false);
+  // When every route is unknown, cost still decides.
+  const none = { ...ctx, rainAt: () => undefined };
+  assert.equal(bestRoute([assessRoute(known, none), assessRoute(unknown, none)]), 1);
+});
