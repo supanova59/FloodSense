@@ -44,7 +44,7 @@ exports.verifyDraft = wrap(async (req, res) => {
   sendJob(
     res,
     await startJob(
-      () => verifyReport({ reportType, depthCm, description, lat, lng, photo: b.photo }, {}, { budgetMs: 20000 }).then((data) => ({ data })),
+      () => verifyReport({ reportType, depthCm, description, lat, lng, photo: b.photo }, {}, { budgetMs: 40000 }).then((data) => ({ data })),
       { waitMs: 7000 },
     ),
   );
