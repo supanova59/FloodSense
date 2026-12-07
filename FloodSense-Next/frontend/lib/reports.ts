@@ -1,7 +1,9 @@
 import { INITIAL_REPORTS, ZONES, type Report } from "./demo";
+import { parseVerification } from "./verification";
 
 export type ReportInput = Pick<Report, "zone" | "cm" | "blocked" | "note"> & {
   photo?: string;
+  verification?: Report["verification"];
 };
 /** Largest stored photo (data URL length), roughly 150 KB of JPEG. */
 export const MAX_PHOTO_LENGTH = 200_000;
@@ -27,11 +29,14 @@ export function validateReport(input: ReportInput): ReportInput {
     input.note.trim().length > 400
   )
     throw new Error("Check the observation fields (maximum 400 characters).");
-  const { photo, ...rest } = input;
+  const verification = parseVerification(input.verification);
   return {
-    ...rest,
+    zone: input.zone,
+    cm: input.cm,
+    blocked: input.blocked,
     note: input.note.trim() || "Waterlogging observed near this location.",
-    ...(isPhoto(photo) ? { photo } : {}),
+    ...(isPhoto(input.photo) ? { photo: input.photo } : {}),
+    ...(verification ? { verification } : {}),
   };
 }
 export function parseReports(value: unknown): Report[] {

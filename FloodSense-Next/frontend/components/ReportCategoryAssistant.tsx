@@ -1,6 +1,7 @@
 "use client";
 import { useRef, useState } from "react";
 import { useT } from "./I18n";
+import { ApiError, apiJob } from "../lib/streetApi";
 
 const labels: Record<string, string> = { FLOODING: "Flooding", POTHOLE: "Pothole", DRAIN_BLOCKAGE: "Drain blockage", TRAFFIC_STUCK: "Traffic stuck" };
 
@@ -19,13 +20,22 @@ export default function ReportCategoryAssistant() {
     if (!original) { setMessage("Write your observation first."); return; }
     setBusy(true); setMessage("");
     try {
-      const res = await fetch("/api/street/ai/categorise", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ description: original }) });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.message || "AI unavailable. Choose manually.");
+      // The server answers within a few seconds; slower AI work is polled as a job.
+      const data = await apiJob<{ category?: string }>("ai/categorise", { description: original });
+      if (!data.category) throw new Error("AI unavailable. Choose manually.");
       if (description() !== original) { setMessage("Description changed. Request a new suggestion."); return; }
       if (!labels[data.category]) { setMessage("The AI could not select one category. Please choose manually."); return; }
       setSuggestion({ category: data.category, description: original });
-    } catch (error) { setMessage(error instanceof Error ? error.message : "AI unavailable. Choose manually."); }
+    } catch (error) {
+      const code = error instanceof ApiError ? error.data?.aiDiagnostic : null;
+      setMessage(
+        code === "REGION_UNSUPPORTED"
+          ? "AI suggestions are blocked for this server's region. Choose a category manually."
+          : code === "NOT_CONFIGURED"
+            ? "AI assistance is not configured. Choose a category manually."
+            : error instanceof Error ? error.message : "AI unavailable. Choose manually.",
+      );
+    }
     finally { setBusy(false); }
   }
   function accept() {

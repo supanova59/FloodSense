@@ -43,6 +43,16 @@ const ReportSchema = new mongoose.Schema(
     description: { type: String, required: true, maxlength: 500 },
     reportedBy: { type: String, default: "Commuter" },
     upvotes: { type: Number, default: 1 },
+    // AI-assisted verification result (advisory only; moderators decide).
+    verification: { type: mongoose.Schema.Types.Mixed, default: null },
+    hasPhoto: { type: Boolean, default: false },
+    // Kept only while the report awaits moderation, then removed.
+    photo: {
+      type: { mime: String, data: String },
+      select: false,
+      default: undefined,
+    },
+    pointsAwarded: { type: Number, default: 0 },
     isActive: { type: Boolean, default: true },
   },
   { timestamps: true },

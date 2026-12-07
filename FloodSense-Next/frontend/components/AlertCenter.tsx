@@ -77,9 +77,11 @@ function sendBrowserNotification(title: string, body: string, tag: string) {
 export function AlertBell({
   alerts,
   onToast,
+  realtimeStatus = "off",
 }: {
   alerts: WeatherAlert[];
   onToast: (message: string) => void;
+  realtimeStatus?: "off" | "connecting" | "connected" | "unavailable";
 }) {
   const { t, tx } = useT();
   const [open, setOpen] = useState(false);
@@ -239,6 +241,17 @@ export function AlertBell({
               </article>
             ))}
           </div>
+          <p className="mt-3 flex items-center gap-2 text-xs text-slate-600">
+            <span
+              aria-hidden="true"
+              className={`h-2 w-2 rounded-full ${realtimeStatus === "connected" ? "bg-emerald-600" : realtimeStatus === "off" ? "bg-slate-400" : "bg-amber-500"}`}
+            />
+            {realtimeStatus === "connected"
+              ? t("Live alert channel connected: the server pushes level changes instantly.")
+              : realtimeStatus === "off"
+                ? t("Live alert channel not configured; this page checks the weather every 10 minutes.")
+                : t("Live alert channel reconnecting; this page checks the weather every 10 minutes.")}
+          </p>
           <div className="mt-4 border-t border-slate-100 pt-3">
             <button
               className="btn-secondary w-full justify-center text-xs"

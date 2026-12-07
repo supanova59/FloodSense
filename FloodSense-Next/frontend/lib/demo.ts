@@ -7,6 +7,7 @@ export type Zone = {
   vulnerability: number;
   ground: string;
 };
+import type { Verification } from "./verification";
 export type Report = {
   id: string;
   zone: string;
@@ -19,6 +20,8 @@ export type Report = {
   photo?: string;
   /** sample = built-in example, community = this tab, confirmed = approved by the neighbourhood service */
   source?: "sample" | "community" | "confirmed";
+  /** Automated credibility check (advisory; see lib/verification.ts). */
+  verification?: Verification;
 };
 export type Scenario = {
   rainfall: number;

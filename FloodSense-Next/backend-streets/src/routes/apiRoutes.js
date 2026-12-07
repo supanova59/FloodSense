@@ -4,7 +4,10 @@ const c = require("../controllers/floodController");
 const { auth, admin } = require("../security");
 const rate = require("../rateLimit");
 const { wrap } = require("../security");
-const { suggestCategory } = require("../services/reportAssistant");
+// Attaches req.user when a valid session is sent, otherwise continues anonymously.
+const optionalAuth = (req, res, next) =>
+  req.headers.authorization ? auth(req, res, (err) => next(err && err.status === 401 ? undefined : err)) : next();
+const x = require("../controllers/extrasController");
 router.get("/health", (req, res) =>
   res
     .status(mongoose.connection.readyState === 1 ? 200 : 503)
@@ -20,10 +23,24 @@ router.get("/reports/pending", auth, admin, c.pending);
 router.get("/reports/:slug", c.getReportsByArea);
 router.post("/reports", auth, rate("reports", 10, 3600000), c.createAreaReport);
 router.patch("/reports/:id/status", auth, admin, c.moderate);
+router.post("/reports/:id/verify", auth, admin, rate("reverify", 30), c.reverify);
+router.get("/reports/:id/photo", auth, admin, c.photo);
+router.get("/hazards", c.hazards);
 router.post("/ai/predict", rate("predict", 60), c.predictFloodRisk);
-router.post("/ai/categorise", auth, rate("ai-category", 10, 3600000), wrap(async (req, res) => {
-  res.json(await suggestCategory(req.body?.description));
-}));
+// AI calls return within ~7 s; slower work continues as a job the browser polls.
+router.post("/ai/categorise", auth, rate("ai-category", 10, 3600000), x.categorise);
+router.post("/ai/verify", rate("ai-verify", 15, 3600000), x.verifyDraft);
+router.get("/ai/jobs/:id", optionalAuth, x.job);
+router.get("/ai/status", x.aiStatus);
+// Rewards for verified reports (redemptions are simulated).
+router.get("/rewards", auth, x.rewards);
+router.post("/rewards/redeem", auth, rate("redeem", 10), x.redeem);
+// Real-time weather alerts.
+router.get("/alerts/current", x.currentAlerts);
+router.get("/alerts/prefs", auth, x.alertPrefs);
+router.put("/alerts/prefs", auth, x.saveAlertPrefs);
+router.get("/alerts/unsubscribe", rate("unsubscribe", 20), x.unsubscribe);
+router.post("/alerts/simulate", auth, admin, rate("alert-sim", 10), x.simulateAlert);
 router.post(
   "/ai/simulate-rain/:slug",
   auth,

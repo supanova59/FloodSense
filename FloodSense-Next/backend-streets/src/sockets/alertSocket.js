@@ -4,8 +4,14 @@ function normalize(value) {
     ? value.trim().toLowerCase()
     : null;
 }
-function setupAlertSocket(io) {
+function setupAlertSocket(io, { currentAlerts } = {}) {
   io.on("connection", (socket) => {
+    // Every client gets city-wide weather alerts; it filters by the areas it watches.
+    socket.join("city");
+    if (currentAlerts) {
+      const now = currentAlerts();
+      if (now.length) socket.emit("weatherSnapshot", now);
+    }
     socket.on("joinArea", (value) => {
       const slug = normalize(value);
       if (!slug) return;

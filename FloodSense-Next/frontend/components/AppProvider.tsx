@@ -1,5 +1,10 @@
 "use client";
 import {
+  mergeAlerts,
+  useRealtimeAlerts,
+  type RealtimeStatus,
+} from "../lib/useRealtimeAlerts";
+import {
   createContext,
   useCallback,
   useContext,
@@ -69,6 +74,8 @@ type AppState = {
   /** Weather alert for each model location with weather data. */
   alertMap: Record<string, WeatherAlert>;
   alerts: WeatherAlert[];
+  /** Connection to the backend's real-time alert channel. */
+  realtimeStatus: RealtimeStatus;
   /** Live rainfall inputs used for a location's score, when Open-Meteo has data. */
   liveRainFor: (id: string) => LiveRain | undefined;
   /** Where Live rainfall comes from right now. */
@@ -241,7 +248,12 @@ export default function AppProvider({
       ) as Record<string, WeatherAlert>,
     [weather.data],
   );
-  const alerts = useMemo(() => Object.values(alertMap), [alertMap]);
+  // Alerts pushed by the backend watcher are merged with the page's own checks.
+  const realtime = useRealtimeAlerts();
+  const alerts = useMemo(
+    () => mergeAlerts(Object.values(alertMap), realtime.alerts),
+    [alertMap, realtime.alerts],
+  );
   const liveInputs = useMemo<Record<string, LiveRain>>(
     () =>
       Object.fromEntries(
@@ -362,7 +374,7 @@ export default function AppProvider({
       notify(
         apiBase
           ? `Report for ${getZone(saved.zone).name} saved by the report service.`
-          : `Report for ${getZone(saved.zone).name} saved in this browser tab. Nothing was sent to a server.`,
+          : `Report for ${getZone(saved.zone).name} saved in this browser tab.`,
       );
     },
     [apiBase, notify],
@@ -405,6 +417,7 @@ export default function AppProvider({
     weather,
     alertMap,
     alerts,
+    realtimeStatus: realtime.status,
     liveRainFor,
     liveSource,
     scoreReports,

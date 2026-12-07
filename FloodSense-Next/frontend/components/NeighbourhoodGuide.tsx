@@ -33,6 +33,40 @@ const toneStyle = {
   high: "bg-rose-50 text-rose-800",
 };
 
+/** Weather-based outlook line shared by street cards in both modes. */
+export function StreetOutlook({
+  streetType,
+  alertRank,
+}: {
+  streetType: string;
+  alertRank: number | null;
+}) {
+  const { t } = useT();
+  const outlook = streetOutlook(streetType, alertRank);
+  return (
+    <p
+      className={`mt-3 rounded-lg px-3 py-2 text-xs font-semibold ${toneStyle[outlook.tone]}`}
+    >
+      {t("Weather outlook: {text}", { text: t(outlook.text) })}
+    </p>
+  );
+}
+
+/** Opens the street in Google Maps in a new tab. */
+export function StreetMapLink({ query }: { query: string }) {
+  const { t } = useT();
+  return (
+    <a
+      className="inline-flex min-h-11 shrink-0 items-center gap-1 font-semibold text-blue-700"
+      href={mapsLink(`${query}, Bengaluru`)}
+      target="_blank"
+      rel="noreferrer"
+    >
+      {t("Map")} <ExternalLink size={12} aria-hidden="true" />
+    </a>
+  );
+}
+
 /** Street list used when the backend is unavailable: names, landmarks and a weather-based outlook. */
 export function OfflineStreets({
   area,

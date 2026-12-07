@@ -7,12 +7,33 @@ const { setupAlertSocket } = require("./sockets/alertSocket");
 function createServer() {
   const app = express();
   app.disable("x-powered-by");
+  // CLIENT_URL is a comma-separated list. An entry may use one "*" for
+  // Netlify deploy previews, e.g. https://*--floodsenseweb.netlify.app
   const origins = (process.env.CLIENT_URL || "http://localhost:3000")
     .split(",")
-    .map((s) => s.trim());
-  const origin = (value, done) => done(null, !value || origins.includes(value));
+    .map((s) => s.trim())
+    .filter(Boolean)
+    .map((s) =>
+      s.includes("*")
+        ? new RegExp(
+            `^${s
+              .split("*")
+              .map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+              .join("[a-z0-9-]+")}$`,
+          )
+        : s,
+    );
+  const allowed = (value) =>
+    origins.some((o) => (typeof o === "string" ? o === value : o.test(value)));
+  const origin = (value, done) => done(null, !value || allowed(value));
   app.use(cors({ origin }));
-  app.use(express.json({ limit: "16kb", strict: true }));
+  // Report submissions and checks may carry one compressed photo.
+  const largeBody = express.json({ limit: "1300kb", strict: true });
+  const smallBody = express.json({ limit: "16kb", strict: true });
+  const photoRoutes = new Set(["/api/reports", "/api/ai/verify"]);
+  app.use((req, res, next) =>
+    (req.method === "POST" && photoRoutes.has(req.path) ? largeBody : smallBody)(req, res, next),
+  );
   app.use((req, res, next) => {
     res.set("Cache-Control", "no-store");
     res.set("X-Content-Type-Options", "nosniff");
@@ -23,7 +44,17 @@ function createServer() {
   const server = http.createServer(app);
   const io = new Server(server, { cors: { origin }, maxHttpBufferSize: 16384 });
   app.set("io", io);
-  setupAlertSocket(io);
+  const { createAlertWatcher } = require("./services/alertWatcher");
+  const watcher = createAlertWatcher({
+    io,
+    Area: require("./models/Area"),
+    User: require("./models/User"),
+    sendEmail: require("./services/mailer").sendEmail,
+  });
+  app.set("alertWatcher", watcher);
+  setupAlertSocket(io, {
+    currentAlerts: () => watcher.current().areas.filter(Boolean),
+  });
   app.use("/api", require("./routes/apiRoutes"));
   app.use((req, res) =>
     res.status(404).json({ message: "Endpoint not found" }),
@@ -43,13 +74,13 @@ function createServer() {
           err.code === 11000
             ? "Record already exists"
             : status >= 500
-              ? typeof err.aiDiagnostic === "string" && /^(KEY_INVALID|REGION_UNSUPPORTED|PROJECT_ACCESS|THINKING_CONFIG|OUTPUT_CONFIG|TOKEN_CONFIG|REQUEST_INVALID|HTTP_[45][0-9]{2}|ECONNABORTED|ETIMEDOUT|ENOTFOUND|ECONNRESET|ERR_NETWORK|STOP|MAX_TOKENS|SAFETY|RECITATION|OTHER|unknown|INVALID_OUTPUT|REQUEST_FAILED)$/.test(err.aiDiagnostic)
+              ? typeof err.aiDiagnostic === "string" && /^[A-Z0-9_]{2,30}$/.test(err.aiDiagnostic)
                 ? `AI assistance is unavailable (${err.aiDiagnostic}). Choose a category manually.`
                 : "Service unavailable. Please retry later"
               : err.message,
       });
   });
-  return { app, server, io };
+  return { app, server, io, watcher };
 }
 module.exports = { createServer };
 
