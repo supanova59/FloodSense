@@ -7,6 +7,8 @@ const PAGES = [
   ["/routes", "Route intelligence"],
   ["/reports", "Community reports"],
   ["/operations", "City operations"],
+  ["/navigate", "Navigator"],
+  ["/rewards", "Rewards"],
   ["/about", "About this prototype"],
 ] as const;
 

@@ -246,6 +246,13 @@ test("malformed socket events cannot crash the API and rooms stay scoped", async
 });
 
 test("confirmed reports earn points; rewards, alerts and AI status respond", async () => {
+  // The previous test signs the resident out, so sign in again.
+  const login = await request("auth/login", "POST", {
+    email: "resident@example.com",
+    password: "a-long-password-123",
+  });
+  assert.equal(login.status, 200);
+  token = login.data.token;
   const rewards = await request("rewards", "GET", undefined, token);
   assert.equal(rewards.status, 200);
   assert.ok(rewards.data.points >= 10, "the confirmed report above earned points");
