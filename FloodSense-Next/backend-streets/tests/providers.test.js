@@ -15,6 +15,11 @@ test("AI validates output, rejects missing configuration and hides provider secr
   const mock = t.mock.method(axios, "post", async () => ({ data: { candidates: [{ finishReason: "STOP", content: { parts: [{ text: '{"category":"DRAIN_BLOCKAGE"}' }] } }] } }));
   assert.equal((await suggestCategory("Blocked drain")).category, "DRAIN_BLOCKAGE");
   assert.equal(mock.mock.calls[0].arguments[2].headers["x-goog-api-key"], "test-secret");
+  assert.equal(mock.mock.calls[0].arguments[2].timeout, 25000);
+  mock.mock.mockImplementation(async () => { throw Object.assign(new Error("timeout with test-secret"), { code: "ECONNABORTED" }); });
+  const callsBeforeTimeout = mock.mock.callCount();
+  await assert.rejects(suggestCategory("Street report"), e => e.aiDiagnostic === "ECONNABORTED" && !e.message.includes("test-secret"));
+  assert.equal(mock.mock.callCount(), callsBeforeTimeout + 1, "timeouts must not automatically spend quota on a retry");
   await assert.rejects(suggestCategory(" "), { status: 400 });
   mock.mock.mockImplementation(async () => ({ data: { candidates: [{ finishReason: "STOP", content: { parts: [{ text: '{"category":"SAFE_TO_DRIVE"}' }] } }] } }));
   await assert.rejects(suggestCategory("Street report"), { status: 503 });

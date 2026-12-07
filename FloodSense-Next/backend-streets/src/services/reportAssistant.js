@@ -24,7 +24,7 @@ async function suggestCategory(description) {
           responseSchema: { type: "OBJECT", properties: { category: { type: "STRING", enum: CATEGORIES } }, required: ["category"] },
         },
       },
-      { timeout: 12000, maxRedirects: 0, maxContentLength: 16384, headers: { "x-goog-api-key": key } },
+      { timeout: 25000, maxRedirects: 0, maxContentLength: 16384, headers: { "x-goog-api-key": key } },
     );
     const candidate = data.candidates?.[0];
     stage = "response";
