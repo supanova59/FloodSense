@@ -85,7 +85,7 @@ const COMPONENT_LABELS = [
   "Approximate water depth",
   "The nearest listed location",
   "Whether a storm drain looks blocked",
-  "An optional photo (preview only)",
+  "An optional photo (checked automatically)",
 ];
 
 /** Values sent by the neighbourhood service. */

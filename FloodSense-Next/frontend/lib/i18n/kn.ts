@@ -664,7 +664,7 @@ const kn: Record<string, string> = {
   "The nearest listed location": "ಪಟ್ಟಿಯಲ್ಲಿರುವ ಹತ್ತಿರದ ಸ್ಥಳ",
   "Whether a storm drain looks blocked":
     "ಮಳೆನೀರಿನ ಚರಂಡಿ ಕಟ್ಟಿಕೊಂಡಂತೆ ಕಾಣುತ್ತದೆಯೇ",
-  "An optional photo (preview only)": "ಐಚ್ಛಿಕ ಫೋಟೋ (ಮುನ್ನೋಟ ಮಾತ್ರ)",
+  "An optional photo (checked automatically)": "ಐಚ್ಛಿಕ ಫೋಟೋ (ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಪರಿಶೀಲಿಸಲಾಗುತ್ತದೆ)",
   Clear: "ಸ್ಪಷ್ಟ",
   Waterlogged: "ನೀರು ನಿಂತಿದೆ",
   Flooded: "ಪ್ರವಾಹ",

@@ -666,7 +666,7 @@ const hi: Record<string, string> = {
   "Approximate water depth": "पानी की अनुमानित गहराई",
   "The nearest listed location": "सूची में निकटतम स्थान",
   "Whether a storm drain looks blocked": "क्या बरसाती नाली जाम दिखती है",
-  "An optional photo (preview only)": "एक वैकल्पिक फ़ोटो (केवल पूर्वावलोकन)",
+  "An optional photo (checked automatically)": "एक वैकल्पिक फ़ोटो (अपने-आप जाँची जाती है)",
   Clear: "साफ़",
   Waterlogged: "जलभराव",
   Flooded: "बाढ़ग्रस्त",
