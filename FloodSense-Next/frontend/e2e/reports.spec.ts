@@ -20,12 +20,17 @@ test("a report saved in the browser appears at the top of the feed", async ({
   await dialog
     .getByLabel("What did you see? (optional)")
     .fill("Water across the service road near the junction.");
-  await dialog.getByRole("button", { name: "Save report" }).click();
+  // Saving first runs the automated check; without the neighbourhood
+  // service it falls back to rule checks in the browser.
+  await dialog.getByRole("button", { name: "Check and save" }).click();
 
   await expect(dialog).toBeHidden();
   await expect(status).toContainText(`${before + 1} reports`);
   await expect(page.getByRole("article").first()).toContainText(
     "Water across the service road near the junction.",
+  );
+  await expect(page.getByRole("article").first()).toContainText(
+    /Likely genuine|Needs review|Suspicious/,
   );
 });
 

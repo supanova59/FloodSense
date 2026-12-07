@@ -244,3 +244,32 @@ test("malformed socket events cannot crash the API and rooms stay scoped", async
     socket.close();
   }
 });
+
+test("confirmed reports earn points; rewards, alerts and AI status respond", async () => {
+  // The previous test signs the resident out, so sign in again.
+  const login = await request("auth/login", "POST", {
+    email: "resident@example.com",
+    password: "a-long-password-123",
+  });
+  assert.equal(login.status, 200);
+  token = login.data.token;
+  const rewards = await request("rewards", "GET", undefined, token);
+  assert.equal(rewards.status, 200);
+  assert.ok(rewards.data.points >= 10, "the confirmed report above earned points");
+  assert.ok(rewards.data.verifiedReports >= 1);
+  assert.equal(rewards.data.simulated, true);
+  assert.equal(rewards.data.history[0].type, "earn");
+  assert.equal((await request("rewards", "GET")).status, 401);
+  // Starter tier (fewer than 3 verified) cannot redeem yet.
+  assert.equal((await request("rewards/redeem", "POST", { partner: "ncmc", units: 1 }, token)).status, 403);
+  const prefs = await request("alerts/prefs", "PUT", { email: true, areas: ["bellandur", "not-an-area"], minLevel: "watch" }, token);
+  assert.equal(prefs.status, 200);
+  assert.deepEqual(prefs.data.areas, ["bellandur"]);
+  assert.equal((await request("alerts/current")).status, 200);
+  const ai = await request("ai/status");
+  assert.equal(ai.status, 200);
+  assert.equal(ai.data.state, "not_configured");
+  assert.ok(!JSON.stringify(ai.data).includes("GEMINI_API_KEY="));
+  assert.equal((await request("ai/jobs/0123456789abcdef0123456789abcdef")).status, 404);
+  assert.equal((await request("hazards")).status, 200);
+});

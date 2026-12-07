@@ -7,6 +7,38 @@ import {
   type ReportInput,
 } from "../lib/reports";
 import { useApp } from "./AppProvider";
+import { getZone } from "../lib/demo";
+import { compressPhoto } from "../lib/photo";
+import { localVerify, serverVerify, type Verification } from "../lib/verification";
+import type { LocationWeather } from "../lib/weather";
+
+/** Server check (rules + Gemini) first; browser rule checks if the service is unreachable. */
+async function checkReport(
+  input: ReportInput,
+  image: File | null,
+  weather: LocationWeather | undefined,
+): Promise<Verification> {
+  const zone = getZone(input.zone);
+  const photo = image ? await compressPhoto(image).catch(() => undefined) : undefined;
+  try {
+    return await serverVerify({
+      reportType: "FLOODING",
+      depthCm: input.cm,
+      description: input.note,
+      lat: zone.lat,
+      lng: zone.lng,
+      photo,
+    });
+  } catch {
+    return localVerify({
+      depthCm: input.cm,
+      note: input.note,
+      blocked: input.blocked,
+      weather,
+      hasPhoto: !!image,
+    });
+  }
+}
 import Modal from "./Modal";
 import { AreaSelect } from "./ui";
 import { useT } from "./I18n";
@@ -43,7 +75,7 @@ export default function ReportDialog({
   onSubmit: (input: ReportInput) => Promise<void>;
   mode: "session" | "api";
 }) {
-  const { area } = useApp();
+  const { area, weather } = useApp();
   const { t, tx } = useT();
   const [zone, setZone] = useState(area),
     [depth, setDepth] = useState("25"),
@@ -53,7 +85,8 @@ export default function ReportDialog({
     [preview, setPreview] = useState(""),
     [imageError, setImageError] = useState(""),
     [error, setError] = useState(""),
-    [busy, setBusy] = useState(false);
+    [busy, setBusy] = useState(false),
+    [stage, setStage] = useState("");
   useEffect(() => {
     if (!image) {
       setPreview("");
@@ -95,7 +128,10 @@ export default function ReportDialog({
               note,
               photo,
             });
-            await onSubmit(input);
+            setStage(image ? "Checking photo and report…" : "Checking report…");
+            const verification = await checkReport(input, image, weather.data[zone]);
+            setStage("Saving…");
+            await onSubmit({ ...input, verification });
             onClose();
           } catch (error) {
             setError(
@@ -105,6 +141,7 @@ export default function ReportDialog({
             );
           } finally {
             setBusy(false);
+            setStage("");
           }
         }}
       >
@@ -180,6 +217,11 @@ export default function ReportDialog({
             {mode === "session"
               ? t("Photo (optional, kept in this browser tab)")
               : t("Photo (optional, preview only)")}
+          </span>
+          <span className="mb-2 block text-xs text-slate-600">
+            {t(
+              "Each report gets an automated check: rainfall at the location, the description and, if attached, a Gemini review of the photo. The photo is resized and sent once for the check; avoid faces and number plates.",
+            )}
           </span>
           {image && preview ? (
             <div className="flex items-center gap-3 rounded-xl border border-slate-200 p-2">
@@ -265,7 +307,7 @@ export default function ReportDialog({
           </button>
           <button disabled={busy || noteTooLong} className="btn-primary flex-1">
             <Plus size={16} aria-hidden="true" />
-            {busy ? t("Saving…") : t("Save report")}
+            {busy ? tx(stage || "Saving…") : t("Check and save")}
           </button>
         </div>
       </form>

@@ -193,7 +193,6 @@ const kn: Record<string, string> = {
 
   // ReportDialog
   "Saving…": "ಉಳಿಸಲಾಗುತ್ತಿದೆ…",
-  "Save report": "ವರದಿ ಉಳಿಸಿ",
 
   // RiskExplanation
   "Why this score?": "ಈ ಅಂಕ ಏಕೆ?",
@@ -237,8 +236,6 @@ const kn: Record<string, string> = {
     "ಆಯ್ದ ಪ್ರದೇಶದ ರಸ್ತೆ ಪರಿಸ್ಥಿತಿಗಳ ನಕ್ಷೆ",
 
   // StreetMonitor
-  "Report saved for review. It will affect street conditions after approval.":
-    "ವರದಿಯನ್ನು ಪರಿಶೀಲನೆಗಾಗಿ ಉಳಿಸಲಾಗಿದೆ. ಅನುಮೋದನೆಯ ನಂತರ ಇದು ರಸ್ತೆ ಪರಿಸ್ಥಿತಿಯ ಮೇಲೆ ಪರಿಣಾಮ ಬೀರುತ್ತದೆ.",
   "Report confirmed.": "ವರದಿ ದೃಢೀಕರಿಸಲಾಗಿದೆ.",
   "Report rejected.": "ವರದಿ ತಿರಸ್ಕರಿಸಲಾಗಿದೆ.",
   "My neighbourhood": "ನನ್ನ ನೆರೆಹೊರೆ",
@@ -273,8 +270,6 @@ const kn: Record<string, string> = {
   "community reports": "ಸಮುದಾಯ ವರದಿಗಳು",
   "Outlooks combine live rainfall for the area with the type of road. They are guidance, not observations. Not a safe-travel guarantee.":
     "ಮುನ್ನೋಟಗಳು ಪ್ರದೇಶದ ಲೈವ್ ಮಳೆಯನ್ನು ರಸ್ತೆಯ ಪ್ರಕಾರದೊಂದಿಗೆ ಸೇರಿಸುತ್ತವೆ. ಇವು ಮಾರ್ಗದರ್ಶನ, ವೀಕ್ಷಣೆಗಳಲ್ಲ. ಸುರಕ್ಷಿತ ಪ್ರಯಾಣದ ಖಾತರಿಯಲ್ಲ.",
-  "From moderated community reports, valid for 24 hours. Unknown means no current observation. Not a safe-travel guarantee.":
-    "ಪರಿಶೀಲಿತ ಸಮುದಾಯ ವರದಿಗಳಿಂದ, 24 ಗಂಟೆಗಳ ಕಾಲ ಮಾನ್ಯ. ತಿಳಿದಿಲ್ಲ ಎಂದರೆ ಈಗಿನ ವೀಕ್ಷಣೆ ಇಲ್ಲ. ಸುರಕ್ಷಿತ ಪ್ರಯಾಣದ ಖಾತರಿಯಲ್ಲ.",
   "Demo: synthetic sample data.": "ಡೆಮೊ: ಕೃತಕ ಮಾದರಿ ದತ್ತಾಂಶ.",
   "Rainfall {rain} · {source}.": "ಮಳೆ {rain} · {source}.",
   "Loading conditions…": "ಪರಿಸ್ಥಿತಿಗಳು ಲೋಡ್ ಆಗುತ್ತಿವೆ…",
@@ -284,7 +279,6 @@ const kn: Record<string, string> = {
   min: "ನಿಮಿಷ",
 
   // StreetMonitor
-  "No current reading": "ಈಗಿನ ಮಾಪನವಿಲ್ಲ",
   "reported water depth": "ವರದಿಯಾದ ನೀರಿನ ಆಳ",
   "Pothole details": "ಗುಂಡಿಗಳ ವಿವರ",
   "{cm} cm example depth": "{cm} ಸೆಂ.ಮೀ ಉದಾಹರಣೆ ಆಳ",
@@ -670,7 +664,7 @@ const kn: Record<string, string> = {
   "The nearest listed location": "ಪಟ್ಟಿಯಲ್ಲಿರುವ ಹತ್ತಿರದ ಸ್ಥಳ",
   "Whether a storm drain looks blocked":
     "ಮಳೆನೀರಿನ ಚರಂಡಿ ಕಟ್ಟಿಕೊಂಡಂತೆ ಕಾಣುತ್ತದೆಯೇ",
-  "An optional photo (preview only)": "ಐಚ್ಛಿಕ ಫೋಟೋ (ಮುನ್ನೋಟ ಮಾತ್ರ)",
+  "An optional photo (checked automatically)": "ಐಚ್ಛಿಕ ಫೋಟೋ (ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಪರಿಶೀಲಿಸಲಾಗುತ್ತದೆ)",
   Clear: "ಸ್ಪಷ್ಟ",
   Waterlogged: "ನೀರು ನಿಂತಿದೆ",
   Flooded: "ಪ್ರವಾಹ",
@@ -695,8 +689,6 @@ const kn: Record<string, string> = {
     "ಡೆಮೊ ವರದಿಗಳನ್ನು ಮಾದರಿ ನಮೂದುಗಳಿಗೆ ಮರುಹೊಂದಿಸಲಾಗಿದೆ.",
   "Report for {place} saved by the report service.":
     "{place} ವರದಿಯನ್ನು ವರದಿ ಸೇವೆ ಉಳಿಸಿದೆ.",
-  "Report for {place} saved in this browser tab. Nothing was sent to a server.":
-    "{place} ವರದಿಯನ್ನು ಈ ಬ್ರೌಸರ್ ಟ್ಯಾಬ್‌ನಲ್ಲಿ ಉಳಿಸಲಾಗಿದೆ. ಸರ್ವರ್‌ಗೆ ಏನನ್ನೂ ಕಳುಹಿಸಿಲ್ಲ.",
   "Snapshot exported as floodsense-snapshot.csv.":
     "ಸ್ನ್ಯಾಪ್‌ಶಾಟ್ ಅನ್ನು floodsense-snapshot.csv ಆಗಿ ರಫ್ತು ಮಾಡಲಾಗಿದೆ.",
   "Reports could not be loaded.": "ವರದಿಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗಲಿಲ್ಲ.",
@@ -904,6 +896,524 @@ const kn: Record<string, string> = {
   Thunderstorm: "ಗುಡುಗು ಸಹಿತ ಮಳೆ",
   "Thunderstorm with hail": "ಆಲಿಕಲ್ಲು ಸಹಿತ ಗುಡುಗು ಮಳೆ",
   "Severe thunderstorm with hail": "ಆಲಿಕಲ್ಲು ಸಹಿತ ತೀವ್ರ ಗುಡುಗು ಮಳೆ",
+
+  // Navigator, rewards, report checks, real-time alerts
+  "Live alert channel connected: the server pushes level changes instantly.":
+    "ನೇರ ಎಚ್ಚರಿಕೆ ಚಾನೆಲ್ ಸಂಪರ್ಕಗೊಂಡಿದೆ: ಮಟ್ಟದ ಬದಲಾವಣೆಗಳನ್ನು ಸರ್ವರ್ ತಕ್ಷಣ ಕಳುಹಿಸುತ್ತದೆ.",
+  "Live alert channel not configured; this page checks the weather every 10 minutes.":
+    "ನೇರ ಎಚ್ಚರಿಕೆ ಚಾನೆಲ್ ಹೊಂದಿಸಿಲ್ಲ; ಈ ಪುಟ ಪ್ರತಿ 10 ನಿಮಿಷಕ್ಕೆ ಹವಾಮಾನ ಪರಿಶೀಲಿಸುತ್ತದೆ.",
+  "Live alert channel reconnecting; this page checks the weather every 10 minutes.":
+    "ನೇರ ಎಚ್ಚರಿಕೆ ಚಾನೆಲ್ ಮರುಸಂಪರ್ಕಿಸುತ್ತಿದೆ; ಈ ಪುಟ ಪ್ರತಿ 10 ನಿಮಿಷಕ್ಕೆ ಹವಾಮಾನ ಪರಿಶೀಲಿಸುತ್ತದೆ.",
+  "Alert settings saved.":
+    "ಎಚ್ಚರಿಕೆ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಉಳಿಸಲಾಗಿದೆ.",
+  "Test alert sent and emailed to you.":
+    "ಪರೀಕ್ಷಾ ಎಚ್ಚರಿಕೆ ಕಳುಹಿಸಲಾಗಿದೆ ಮತ್ತು ನಿಮಗೆ ಇಮೇಲ್ ಮಾಡಲಾಗಿದೆ.",
+  "Test alert sent. The email was not delivered; check the email settings on the server.":
+    "ಪರೀಕ್ಷಾ ಎಚ್ಚರಿಕೆ ಕಳುಹಿಸಲಾಗಿದೆ. ಇಮೇಲ್ ತಲುಪಿಲ್ಲ; ಸರ್ವರ್‌ನ ಇಮೇಲ್ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಪರಿಶೀಲಿಸಿ.",
+  "Test alert sent to everyone watching this area.":
+    "ಈ ಪ್ರದೇಶವನ್ನು ವೀಕ್ಷಿಸುತ್ತಿರುವ ಎಲ್ಲರಿಗೂ ಪರೀಕ್ಷಾ ಎಚ್ಚರಿಕೆ ಕಳುಹಿಸಲಾಗಿದೆ.",
+  "Email weather alerts":
+    "ಇಮೇಲ್ ಹವಾಮಾನ ಎಚ್ಚರಿಕೆಗಳು",
+  "The server checks rainfall for every area every 10 minutes. Open pages get alerts instantly; email reaches you even when FloodSense is closed.":
+    "ಸರ್ವರ್ ಪ್ರತಿ 10 ನಿಮಿಷಕ್ಕೆ ಎಲ್ಲಾ ಪ್ರದೇಶಗಳ ಮಳೆಯನ್ನು ಪರಿಶೀಲಿಸುತ್ತದೆ. ತೆರೆದ ಪುಟಗಳಿಗೆ ಎಚ್ಚರಿಕೆ ತಕ್ಷಣ ಬರುತ್ತದೆ; FloodSense ಮುಚ್ಚಿದ್ದರೂ ಇಮೇಲ್ ನಿಮ್ಮನ್ನು ತಲುಪುತ್ತದೆ.",
+  "Email delivery is not set up on the server yet, so settings are saved but no emails are sent.":
+    "ಸರ್ವರ್‌ನಲ್ಲಿ ಇನ್ನೂ ಇಮೇಲ್ ವಿತರಣೆ ಹೊಂದಿಸಿಲ್ಲ; ಸೆಟ್ಟಿಂಗ್‌ಗಳು ಉಳಿಯುತ್ತವೆ ಆದರೆ ಇಮೇಲ್ ಕಳುಹಿಸಲಾಗುವುದಿಲ್ಲ.",
+  "Email me when rainfall reaches the level below":
+    "ಮಳೆ ಕೆಳಗಿನ ಮಟ್ಟ ತಲುಪಿದಾಗ ನನಗೆ ಇಮೇಲ್ ಮಾಡಿ",
+  "Areas":
+    "ಪ್ರದೇಶಗಳು",
+  "Lowest level to email":
+    "ಇಮೇಲ್ ಮಾಡಬೇಕಾದ ಕನಿಷ್ಠ ಮಟ್ಟ",
+  "Save alert settings":
+    "ಎಚ್ಚರಿಕೆ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಉಳಿಸಿ",
+  "Moderator: send a test alert":
+    "ಮಾಡರೇಟರ್: ಪರೀಕ್ಷಾ ಎಚ್ಚರಿಕೆ ಕಳುಹಿಸಿ",
+  "Labelled as a test. Uses the area selected above.":
+    "ಪರೀಕ್ಷೆ ಎಂದು ಗುರುತಿಸಲಾಗುತ್ತದೆ. ಮೇಲೆ ಆಯ್ಕೆ ಮಾಡಿದ ಪ್ರದೇಶವನ್ನು ಬಳಸುತ್ತದೆ.",
+  "Test alert level":
+    "ಪರೀಕ್ಷಾ ಎಚ್ಚರಿಕೆ ಮಟ್ಟ",
+  "Push to open pages":
+    "ತೆರೆದ ಪುಟಗಳಿಗೆ ಕಳುಹಿಸಿ",
+  "Push and email me":
+    "ಕಳುಹಿಸಿ ಮತ್ತು ನನಗೆ ಇಮೇಲ್ ಮಾಡಿ",
+  "max water {cm} cm":
+    "ಗರಿಷ್ಠ ನೀರು {cm} ಸೆಂ.ಮೀ.",
+  "Reported by a resident (confirmed by a moderator)":
+    "ನಿವಾಸಿ ವರದಿ ಮಾಡಿದ್ದು (ಮಾಡರೇಟರ್ ದೃಢಪಡಿಸಿದ್ದಾರೆ)",
+  "Estimated from rainfall and flood-prone locations":
+    "ಮಳೆ ಮತ್ತು ಪ್ರವಾಹ ಪೀಡಿತ ಸ್ಥಳಗಳಿಂದ ಅಂದಾಜಿಸಲಾಗಿದೆ",
+  "Other route":
+    "ಇನ್ನೊಂದು ಮಾರ್ಗ",
+  "max {cm} cm":
+    "ಗರಿಷ್ಠ {cm} ಸೆಂ.ಮೀ.",
+  "About {cm} cm of water":
+    "ಸುಮಾರು {cm} ಸೆಂ.ಮೀ. ನೀರು",
+  "Rain here: {mm} mm/hr":
+    "ಇಲ್ಲಿ ಮಳೆ: {mm} ಮಿ.ಮೀ./ಗಂ.",
+  "You are here":
+    "ನೀವು ಇಲ್ಲಿದ್ದೀರಿ",
+  "Map of routes and water on the road":
+    "ಮಾರ್ಗಗಳು ಮತ್ತು ರಸ್ತೆಯ ಮೇಲಿನ ನೀರಿನ ನಕ್ಷೆ",
+  "Each report gets an automated check: rainfall at the location, the description and, if attached, a Gemini review of the photo. The photo is resized and sent once for the check; avoid faces and number plates.":
+    "ಪ್ರತಿ ವರದಿಗೂ ಸ್ವಯಂಚಾಲಿತ ಪರಿಶೀಲನೆ ಇದೆ: ಸ್ಥಳದ ಮಳೆ, ವಿವರಣೆ ಮತ್ತು ಫೋಟೋ ಇದ್ದರೆ ಅದರ Gemini ಪರಿಶೀಲನೆ. ಫೋಟೋವನ್ನು ಚಿಕ್ಕದಾಗಿಸಿ ಪರಿಶೀಲನೆಗಾಗಿ ಒಮ್ಮೆ ಕಳುಹಿಸಲಾಗುತ್ತದೆ; ಮುಖಗಳು ಮತ್ತು ನಂಬರ್ ಪ್ಲೇಟ್‌ಗಳನ್ನು ತಪ್ಪಿಸಿ.",
+  "Check and save":
+    "ಪರಿಶೀಲಿಸಿ ಉಳಿಸಿ",
+  "Report saved for review. An automated check is running; a moderator makes the final decision and you earn points if it is confirmed.":
+    "ವರದಿ ಪರಿಶೀಲನೆಗೆ ಉಳಿಸಲಾಗಿದೆ. ಸ್ವಯಂಚಾಲಿತ ಪರಿಶೀಲನೆ ನಡೆಯುತ್ತಿದೆ; ಅಂತಿಮ ನಿರ್ಧಾರ ಮಾಡರೇಟರ್‌ದು, ದೃಢಪಟ್ಟರೆ ನಿಮಗೆ ಅಂಕಗಳು ಸಿಗುತ್ತವೆ.",
+  "Report confirmed. The contributor earned {n} points.":
+    "ವರದಿ ದೃಢಪಟ್ಟಿದೆ. ವರದಿಗಾರರಿಗೆ {n} ಅಂಕಗಳು ಸಿಕ್ಕಿವೆ.",
+  "Automated check restarted.":
+    "ಸ್ವಯಂಚಾಲಿತ ಪರಿಶೀಲನೆ ಮರುಪ್ರಾರಂಭವಾಗಿದೆ.",
+  "Moderated community reports, valid for 24 hours, plus a live weather outlook for each road. Not a safe-travel guarantee.":
+    "24 ಗಂಟೆಗಳವರೆಗೆ ಮಾನ್ಯವಾದ ಪರಿಶೀಲಿತ ಸಮುದಾಯ ವರದಿಗಳು, ಜೊತೆಗೆ ಪ್ರತಿ ರಸ್ತೆಗೆ ನೇರ ಹವಾಮಾನ ಮುನ್ನೋಟ. ಸುರಕ್ಷಿತ ಪ್ರಯಾಣದ ಖಾತರಿಯಲ್ಲ.",
+  "No moderated report in the last 24 h":
+    "ಕಳೆದ 24 ಗಂಟೆಗಳಲ್ಲಿ ಪರಿಶೀಲಿತ ವರದಿ ಇಲ್ಲ",
+  "Photo (optional, recommended)":
+    "ಫೋಟೋ (ಐಚ್ಛಿಕ, ಶಿಫಾರಸು)",
+  "Resized in your browser with location data removed. Gemini checks whether it shows the reported condition; a photo that does earns 5 bonus points. Moderators see it until they review the report, then it is deleted. Avoid faces and number plates.":
+    "ನಿಮ್ಮ ಬ್ರೌಸರ್‌ನಲ್ಲೇ ಚಿಕ್ಕದಾಗಿಸಿ ಸ್ಥಳದ ಮಾಹಿತಿ ತೆಗೆಯಲಾಗುತ್ತದೆ. ವರದಿ ಮಾಡಿದ ಸ್ಥಿತಿ ಫೋಟೋದಲ್ಲಿ ಇದೆಯೇ ಎಂದು Gemini ಪರಿಶೀಲಿಸುತ್ತದೆ; ಇದ್ದರೆ 5 ಬೋನಸ್ ಅಂಕಗಳು. ಮಾಡರೇಟರ್ ಪರಿಶೀಲಿಸುವವರೆಗೆ ನೋಡಬಹುದು, ನಂತರ ಅಳಿಸಲಾಗುತ್ತದೆ. ಮುಖಗಳು ಮತ್ತು ನಂಬರ್ ಪ್ಲೇಟ್‌ಗಳನ್ನು ತಪ್ಪಿಸಿ.",
+  "View rewards":
+    "ಬಹುಮಾನಗಳನ್ನು ನೋಡಿ",
+  "+{n} points":
+    "+{n} ಅಂಕಗಳು",
+  "Sorted by automated check, suspicious first. The check is advice; you make the decision. Confirming awards the contributor points.":
+    "ಸ್ವಯಂಚಾಲಿತ ಪರಿಶೀಲನೆಯ ಪ್ರಕಾರ ವಿಂಗಡಿಸಲಾಗಿದೆ, ಸಂಶಯಾಸ್ಪದವು ಮೊದಲು. ಪರಿಶೀಲನೆ ಸಲಹೆ ಮಾತ್ರ; ನಿರ್ಧಾರ ನಿಮ್ಮದು. ದೃಢಪಡಿಸಿದರೆ ವರದಿಗಾರರಿಗೆ ಅಂಕಗಳು ಸಿಗುತ್ತವೆ.",
+  "photo attached":
+    "ಫೋಟೋ ಲಗತ್ತಿಸಲಾಗಿದೆ",
+  "no photo":
+    "ಫೋಟೋ ಇಲ್ಲ",
+  "Photo submitted for {street}":
+    "{street} ಗಾಗಿ ಸಲ್ಲಿಸಿದ ಫೋಟೋ",
+  "View photo":
+    "ಫೋಟೋ ನೋಡಿ",
+  "Re-run check":
+    "ಮತ್ತೆ ಪರಿಶೀಲಿಸಿ",
+  "Not checked":
+    "ಪರಿಶೀಲಿಸಿಲ್ಲ",
+  "Checking…":
+    "ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ…",
+  "Check failed":
+    "ಪರಿಶೀಲನೆ ವಿಫಲವಾಗಿದೆ",
+  "Automated credibility score {score}/100. A moderator makes the final decision.":
+    "ಸ್ವಯಂಚಾಲಿತ ವಿಶ್ವಾಸಾರ್ಹತೆ ಅಂಕ {score}/100. ಅಂತಿಮ ನಿರ್ಧಾರ ಮಾಡರೇಟರ್‌ದು.",
+  "AI review by {model} (text and photo)":
+    "{model} ಮೂಲಕ AI ಪರಿಶೀಲನೆ (ಪಠ್ಯ ಮತ್ತು ಫೋಟೋ)",
+  "AI review by {model} (text only)":
+    "{model} ಮೂಲಕ AI ಪರಿಶೀಲನೆ (ಪಠ್ಯ ಮಾತ್ರ)",
+  "AI review not configured on the server; rule checks only":
+    "ಸರ್ವರ್‌ನಲ್ಲಿ AI ಪರಿಶೀಲನೆ ಹೊಂದಿಸಿಲ್ಲ; ನಿಯಮ ಪರಿಶೀಲನೆ ಮಾತ್ರ",
+  "Checked in your browser (rules only); AI review unavailable":
+    "ನಿಮ್ಮ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಪರಿಶೀಲಿಸಲಾಗಿದೆ (ನಿಯಮಗಳು ಮಾತ್ರ); AI ಪರಿಶೀಲನೆ ಲಭ್ಯವಿಲ್ಲ",
+  "rule checks only":
+    "ನಿಯಮ ಪರಿಶೀಲನೆ ಮಾತ್ರ",
+  "Why this verdict?":
+    "ಈ ತೀರ್ಮಾನ ಏಕೆ?",
+  "Automated checks support moderators; they never confirm or reject a report on their own.":
+    "ಸ್ವಯಂಚಾಲಿತ ಪರಿಶೀಲನೆಗಳು ಮಾಡರೇಟರ್‌ಗಳಿಗೆ ಸಹಾಯ ಮಾಡುತ್ತವೆ; ಅವು ತಾವಾಗಿಯೇ ವರದಿಯನ್ನು ದೃಢಪಡಿಸುವುದಿಲ್ಲ ಅಥವಾ ತಿರಸ್ಕರಿಸುವುದಿಲ್ಲ.",
+  "Search a place in Bengaluru":
+    "ಬೆಂಗಳೂರಿನಲ್ಲಿ ಸ್ಥಳ ಹುಡುಕಿ",
+  "Use my location":
+    "ನನ್ನ ಸ್ಥಳ ಬಳಸಿ",
+  "Searching…":
+    "ಹುಡುಕಲಾಗುತ್ತಿದೆ…",
+  "Location unavailable. Use the simulated drive to try navigation.":
+    "ಸ್ಥಳ ಲಭ್ಯವಿಲ್ಲ. ನ್ಯಾವಿಗೇಶನ್ ಪ್ರಯತ್ನಿಸಲು ಅನುಕರಿಸಿದ ಪ್ರಯಾಣ ಬಳಸಿ.",
+  "You have arrived.":
+    "ನೀವು ತಲುಪಿದ್ದೀರಿ.",
+  "Off route. Rerouting…":
+    "ಮಾರ್ಗದಿಂದ ಹೊರಗಿದ್ದೀರಿ. ಹೊಸ ಮಾರ್ಗ ಹುಡುಕಲಾಗುತ್ತಿದೆ…",
+  "Location is not available in this browser.":
+    "ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಸ್ಥಳ ಲಭ್ಯವಿಲ್ಲ.",
+  "My location":
+    "ನನ್ನ ಸ್ಥಳ",
+  "Location permission was denied.":
+    "ಸ್ಥಳದ ಅನುಮತಿ ನಿರಾಕರಿಸಲಾಗಿದೆ.",
+  "Simulated cloudburst added on your route. Checking for a drier route…":
+    "ನಿಮ್ಮ ಮಾರ್ಗದಲ್ಲಿ ಅನುಕರಿಸಿದ ಮೇಘಸ್ಫೋಟ ಸೇರಿಸಲಾಗಿದೆ. ಒಣ ಮಾರ್ಗ ಹುಡುಕಲಾಗುತ್ತಿದೆ…",
+  "Navigator":
+    "ನ್ಯಾವಿಗೇಟರ್",
+  "Flood-aware directions. Routes are re-checked against live rain and confirmed reports while you drive.":
+    "ಪ್ರವಾಹ ಅರಿವಿನ ದಿಕ್ಕುಗಳು. ನೀವು ಚಲಾಯಿಸುವಾಗ ನೇರ ಮಳೆ ಮತ್ತು ದೃಢಪಟ್ಟ ವರದಿಗಳ ವಿರುದ್ಧ ಮಾರ್ಗಗಳನ್ನು ಮರುಪರಿಶೀಲಿಸಲಾಗುತ್ತದೆ.",
+  "Follow the highlighted route":
+    "ಗುರುತಿಸಿದ ಮಾರ್ಗ ಅನುಸರಿಸಿ",
+  "{km} km · about {m} min left":
+    "{km} ಕಿ.ಮೀ. · ಸುಮಾರು {m} ನಿಮಿಷ ಬಾಕಿ",
+  "water ahead: up to {cm} cm":
+    "ಮುಂದೆ ನೀರು: {cm} ಸೆಂ.ಮೀ.ವರೆಗೆ",
+  "no significant water ahead":
+    "ಮುಂದೆ ಗಮನಾರ್ಹ ನೀರಿಲ್ಲ",
+  "End":
+    "ಮುಗಿಸಿ",
+  "Route search":
+    "ಮಾರ್ಗ ಹುಡುಕಾಟ",
+  "From":
+    "ಎಲ್ಲಿಂದ",
+  "Swap":
+    "ಅದಲುಬದಲು",
+  "To":
+    "ಎಲ್ಲಿಗೆ",
+  "Find flood-aware routes":
+    "ಪ್ರವಾಹ ಅರಿವಿನ ಮಾರ್ಗಗಳನ್ನು ಹುಡುಕಿ",
+  "Routes":
+    "ಮಾರ್ಗಗಳು",
+  "Re-check now":
+    "ಈಗ ಮರುಪರಿಶೀಲಿಸಿ",
+  "Checked {time}. Re-checked every 2 minutes and whenever a weather alert changes.":
+    "{time} ಕ್ಕೆ ಪರಿಶೀಲಿಸಲಾಗಿದೆ. ಪ್ರತಿ 2 ನಿಮಿಷಕ್ಕೆ ಮತ್ತು ಹವಾಮಾನ ಎಚ್ಚರಿಕೆ ಬದಲಾದಾಗಲೆಲ್ಲಾ ಮರುಪರಿಶೀಲಿಸಲಾಗುತ್ತದೆ.",
+  "Resident reports unavailable; water is estimated from rainfall only.":
+    "ನಿವಾಸಿ ವರದಿಗಳು ಲಭ್ಯವಿಲ್ಲ; ನೀರನ್ನು ಮಳೆಯಿಂದ ಮಾತ್ರ ಅಂದಾಜಿಸಲಾಗಿದೆ.",
+  "Route {n}":
+    "ಮಾರ್ಗ {n}",
+  "Recommended":
+    "ಶಿಫಾರಸು",
+  "no water expected":
+    "ನೀರು ನಿರೀಕ್ಷಿತವಲ್ಲ",
+  "{km} km wet":
+    "{km} ಕಿ.ಮೀ. ಒದ್ದೆ",
+  "may be impassable":
+    "ಹಾದುಹೋಗಲು ಅಸಾಧ್ಯವಾಗಬಹುದು",
+  "detour":
+    "ಬಳಸುದಾರಿ",
+  "Start navigation":
+    "ನ್ಯಾವಿಗೇಶನ್ ಆರಂಭಿಸಿ",
+  "Simulate drive":
+    "ಪ್ರಯಾಣ ಅನುಕರಿಸಿ",
+  "Try rerouting":
+    "ಮರುಮಾರ್ಗ ಪ್ರಯತ್ನಿಸಿ",
+  "Add a simulated cloudburst on the road ahead to see how the navigator reacts. It changes only this page.":
+    "ನ್ಯಾವಿಗೇಟರ್ ಹೇಗೆ ಪ್ರತಿಕ್ರಿಯಿಸುತ್ತದೆ ಎಂದು ನೋಡಲು ಮುಂದಿನ ರಸ್ತೆಯಲ್ಲಿ ಅನುಕರಿಸಿದ ಮೇಘಸ್ಫೋಟ ಸೇರಿಸಿ. ಇದು ಈ ಪುಟವನ್ನು ಮಾತ್ರ ಬದಲಾಯಿಸುತ್ತದೆ.",
+  "Simulate heavy rain on my route":
+    "ನನ್ನ ಮಾರ್ಗದಲ್ಲಿ ಭಾರಿ ಮಳೆ ಅನುಕರಿಸಿ",
+  "Clear simulated rain":
+    "ಅನುಕರಿಸಿದ ಮಳೆ ತೆಗೆಯಿರಿ",
+  "Water on this route":
+    "ಈ ಮಾರ್ಗದಲ್ಲಿ ನೀರು",
+  "Unnamed road":
+    "ಹೆಸರಿಲ್ಲದ ರಸ್ತೆ",
+  "Resident report":
+    "ನಿವಾಸಿ ವರದಿ",
+  "Estimate":
+    "ಅಂದಾಜು",
+  "rain {mm} mm/hr":
+    "ಮಳೆ {mm} ಮಿ.ಮೀ./ಗಂ.",
+  "Roads from the public OSRM router and places from OpenStreetMap Nominatim. Water depths are estimates from Open-Meteo rainfall and BBMP flood-prone reference points, or depths reported by residents and confirmed by moderators. Not a safe-travel guarantee: never drive into water you cannot see the bottom of.":
+    "ರಸ್ತೆಗಳು ಸಾರ್ವಜನಿಕ OSRM ರೂಟರ್‌ನಿಂದ ಮತ್ತು ಸ್ಥಳಗಳು OpenStreetMap Nominatim ನಿಂದ. ನೀರಿನ ಆಳವು Open-Meteo ಮಳೆ ಮತ್ತು BBMP ಪ್ರವಾಹ ಪೀಡಿತ ಉಲ್ಲೇಖ ಸ್ಥಳಗಳಿಂದ ಅಂದಾಜು, ಅಥವಾ ನಿವಾಸಿಗಳು ವರದಿ ಮಾಡಿ ಮಾಡರೇಟರ್ ದೃಢಪಡಿಸಿದ ಆಳ. ಸುರಕ್ಷಿತ ಪ್ರಯಾಣದ ಖಾತರಿಯಲ್ಲ: ತಳ ಕಾಣದ ನೀರಿಗೆ ಎಂದಿಗೂ ವಾಹನ ಇಳಿಸಬೇಡಿ.",
+  "Conditions changed":
+    "ಪರಿಸ್ಥಿತಿ ಬದಲಾಗಿದೆ",
+  "A drier route is available":
+    "ಹೆಚ್ಚು ಒಣ ಮಾರ್ಗ ಲಭ್ಯವಿದೆ",
+  "Compare water on the road before you switch.":
+    "ಬದಲಾಯಿಸುವ ಮೊದಲು ರಸ್ತೆಯ ಮೇಲಿನ ನೀರನ್ನು ಹೋಲಿಸಿ.",
+  "Current route":
+    "ಪ್ರಸ್ತುತ ಮಾರ್ಗ",
+  "Suggested route":
+    "ಸೂಚಿತ ಮಾರ್ಗ",
+  "Wet stretches":
+    "ಒದ್ದೆ ಭಾಗಗಳು",
+  "Flooded spots (10 cm+)":
+    "ನೀರು ನಿಂತ ಸ್ಥಳಗಳು (10 ಸೆಂ.ಮೀ.+)",
+  "Travel time":
+    "ಪ್ರಯಾಣ ಸಮಯ",
+  "Worst spot on your route:":
+    "ನಿಮ್ಮ ಮಾರ್ಗದ ಅತ್ಯಂತ ಕೆಟ್ಟ ಸ್ಥಳ:",
+  "about {cm} cm":
+    "ಸುಮಾರು {cm} ಸೆಂ.ಮೀ.",
+  "Switched to the drier route.":
+    "ಒಣ ಮಾರ್ಗಕ್ಕೆ ಬದಲಾಯಿಸಲಾಗಿದೆ.",
+  "Switch route":
+    "ಮಾರ್ಗ ಬದಲಿಸಿ",
+  "Keep current route":
+    "ಪ್ರಸ್ತುತ ಮಾರ್ಗವನ್ನೇ ಇರಿಸಿ",
+  "Rewards":
+    "ಬಹುಮಾನಗಳು",
+  "Earn points when moderators confirm your reports, then redeem them for simulated vouchers.":
+    "ಮಾಡರೇಟರ್‌ಗಳು ನಿಮ್ಮ ವರದಿಗಳನ್ನು ದೃಢಪಡಿಸಿದಾಗ ಅಂಕಗಳನ್ನು ಗಳಿಸಿ, ನಂತರ ಅನುಕರಿಸಿದ ವೋಚರ್‌ಗಳಿಗೆ ಬದಲಾಯಿಸಿ.",
+  "Simulation.":
+    "ಅನುಕರಣೆ.",
+  "Redemptions show how a reward scheme could work. No money moves, codes have no value, and the partners named are examples, not sponsors.":
+    "ಬಹುಮಾನ ಯೋಜನೆ ಹೇಗೆ ಕೆಲಸ ಮಾಡಬಹುದು ಎಂಬುದನ್ನು ವಿನಿಮಯಗಳು ತೋರಿಸುತ್ತವೆ. ಹಣ ವರ್ಗಾವಣೆ ಇಲ್ಲ, ಕೋಡ್‌ಗಳಿಗೆ ಮೌಲ್ಯವಿಲ್ಲ, ಹೆಸರಿಸಿದ ಪಾಲುದಾರರು ಉದಾಹರಣೆಗಳು ಮಾತ್ರ, ಪ್ರಾಯೋಜಕರಲ್ಲ.",
+  "Loading rewards…":
+    "ಬಹುಮಾನಗಳನ್ನು ಲೋಡ್ ಮಾಡಲಾಗುತ್ತಿದೆ…",
+  "Sign in to collect points":
+    "ಅಂಕಗಳನ್ನು ಸಂಗ್ರಹಿಸಲು ಸೈನ್ ಇನ್ ಮಾಡಿ",
+  "Points are tied to your neighbourhood account so moderators can confirm your reports. Report from My neighbourhood after signing in.":
+    "ಮಾಡರೇಟರ್‌ಗಳು ನಿಮ್ಮ ವರದಿಗಳನ್ನು ದೃಢಪಡಿಸಲು ಅಂಕಗಳು ನಿಮ್ಮ ನೆರೆಹೊರೆ ಖಾತೆಗೆ ಸೇರಿವೆ. ಸೈನ್ ಇನ್ ಮಾಡಿದ ನಂತರ ನನ್ನ ನೆರೆಹೊರೆಯಿಂದ ವರದಿ ಮಾಡಿ.",
+  "Sign in or register":
+    "ಸೈನ್ ಇನ್ ಅಥವಾ ನೋಂದಣಿ",
+  "Go to My neighbourhood":
+    "ನನ್ನ ನೆರೆಹೊರೆಗೆ ಹೋಗಿ",
+  "Points balance":
+    "ಅಂಕಗಳ ಬಾಕಿ",
+  "{n} rewards ready to redeem":
+    "{n} ಬಹುಮಾನಗಳು ಬದಲಾಯಿಸಲು ಸಿದ್ಧ",
+  "Verified reports":
+    "ದೃಢಪಟ್ಟ ವರದಿಗಳು",
+  "{tier} tier":
+    "{tier} ಹಂತ",
+  "Next reward":
+    "ಮುಂದಿನ ಬಹುಮಾನ",
+  "Progress to the next reward":
+    "ಮುಂದಿನ ಬಹುಮಾನದತ್ತ ಪ್ರಗತಿ",
+  "{n} more points (about {r} verified reports)":
+    "ಇನ್ನೂ {n} ಅಂಕಗಳು (ಸುಮಾರು {r} ದೃಢಪಟ್ಟ ವರದಿಗಳು)",
+  "{n} more verified reports to reach {tier}":
+    "{tier} ತಲುಪಲು ಇನ್ನೂ {n} ದೃಢಪಟ್ಟ ವರದಿಗಳು",
+  "Redeem":
+    "ಬದಲಾಯಿಸಿ",
+  "Every {u} points (3 verified reports) is one reward. Its value grows with your tier.":
+    "ಪ್ರತಿ {u} ಅಂಕಗಳು (3 ದೃಢಪಟ್ಟ ವರದಿಗಳು) ಒಂದು ಬಹುಮಾನ. ನಿಮ್ಮ ಹಂತ ಏರಿದಂತೆ ಅದರ ಮೌಲ್ಯ ಹೆಚ್ಚುತ್ತದೆ.",
+  "Locked":
+    "ಲಾಕ್ ಆಗಿದೆ",
+  "Unlocks at {tier}":
+    "{tier} ನಲ್ಲಿ ಅನ್‌ಲಾಕ್ ಆಗುತ್ತದೆ",
+  "{p} points":
+    "{p} ಅಂಕಗಳು",
+  "+10% bundle":
+    "+10% ಗುಚ್ಛ",
+  "Redeeming…":
+    "ಬದಲಾಯಿಸಲಾಗುತ್ತಿದೆ…",
+  "How points work":
+    "ಅಂಕಗಳು ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತವೆ",
+  "{p} points for each report a moderator confirms.":
+    "ಮಾಡರೇಟರ್ ದೃಢಪಡಿಸುವ ಪ್ರತಿ ವರದಿಗೆ {p} ಅಂಕಗಳು.",
+  "+{p} bonus when the automated check finds photo evidence.":
+    "ಸ್ವಯಂಚಾಲಿತ ಪರಿಶೀಲನೆ ಫೋಟೋ ಪುರಾವೆ ಕಂಡರೆ +{p} ಬೋನಸ್.",
+  "Rejected or unreviewed reports earn nothing. Reports expire after 24 hours.":
+    "ತಿರಸ್ಕೃತ ಅಥವಾ ಪರಿಶೀಲಿಸದ ವರದಿಗಳಿಗೆ ಏನೂ ಸಿಗುವುದಿಲ್ಲ. ವರದಿಗಳು 24 ಗಂಟೆಗಳ ನಂತರ ಅವಧಿ ಮುಗಿಯುತ್ತವೆ.",
+  "Tier":
+    "ಹಂತ",
+  "Value per reward":
+    "ಪ್ರತಿ ಬಹುಮಾನದ ಮೌಲ್ಯ",
+  "History":
+    "ಇತಿಹಾಸ",
+  "No points yet. Submit a report in My neighbourhood; points arrive when a moderator confirms it.":
+    "ಇನ್ನೂ ಅಂಕಗಳಿಲ್ಲ. ನನ್ನ ನೆರೆಹೊರೆಯಲ್ಲಿ ವರದಿ ಸಲ್ಲಿಸಿ; ಮಾಡರೇಟರ್ ದೃಢಪಡಿಸಿದಾಗ ಅಂಕಗಳು ಬರುತ್ತವೆ.",
+  "Verified report":
+    "ದೃಢಪಟ್ಟ ವರದಿ",
+  "Reward redeemed":
+    "ಬಹುಮಾನ ಬದಲಾಯಿಸಲಾಗಿದೆ",
+  "Your simulated code:":
+    "ನಿಮ್ಮ ಅನುಕರಿಸಿದ ಕೋಡ್:",
+  "This code has no value and cannot be used with any partner. {p} points were deducted.":
+    "ಈ ಕೋಡ್‌ಗೆ ಮೌಲ್ಯವಿಲ್ಲ ಮತ್ತು ಯಾವುದೇ ಪಾಲುದಾರರೊಂದಿಗೆ ಬಳಸಲಾಗುವುದಿಲ್ಲ. {p} ಅಂಕಗಳನ್ನು ಕಡಿತಗೊಳಿಸಲಾಗಿದೆ.",
+  "Done":
+    "ಮುಗಿದಿದೆ",
+  "Road":
+    "ರಸ್ತೆ",
+  "Finding routes and checking water along them…":
+    "ಮಾರ್ಗಗಳನ್ನು ಹುಡುಕಿ ಅವುಗಳ ಮೇಲಿನ ನೀರನ್ನು ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ…",
+  "No road route found between these places.":
+    "ಈ ಸ್ಥಳಗಳ ನಡುವೆ ರಸ್ತೆ ಮಾರ್ಗ ಸಿಗಲಿಲ್ಲ.",
+  "Routing unavailable. Try again.":
+    "ಮಾರ್ಗ ಸೇವೆ ಲಭ್ಯವಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+  "Arrive at destination":
+    "ಗಮ್ಯಸ್ಥಾನ ತಲುಪಿ",
+  "Take the roundabout":
+    "ವೃತ್ತದ ಮೂಲಕ ಹೋಗಿ",
+  "Merge":
+    "ಸೇರಿಕೊಳ್ಳಿ",
+  "Keep left":
+    "ಎಡಕ್ಕೆ ಇರಿ",
+  "Keep right":
+    "ಬಲಕ್ಕೆ ಇರಿ",
+  "Turn left":
+    "ಎಡಕ್ಕೆ ತಿರುಗಿ",
+  "Turn right":
+    "ಬಲಕ್ಕೆ ತಿರುಗಿ",
+  "Turn sharp left":
+    "ತೀಕ್ಷ್ಣವಾಗಿ ಎಡಕ್ಕೆ ತಿರುಗಿ",
+  "Turn sharp right":
+    "ತೀಕ್ಷ್ಣವಾಗಿ ಬಲಕ್ಕೆ ತಿರುಗಿ",
+  "Continue straight":
+    "ನೇರವಾಗಿ ಮುಂದುವರಿಯಿರಿ",
+  "Make a U-turn":
+    "ಯು-ಟರ್ನ್ ಮಾಡಿ",
+  "Continue":
+    "ಮುಂದುವರಿಯಿರಿ",
+  "Under 10 cm":
+    "10 ಸೆಂ.ಮೀ.ಗಿಂತ ಕಡಿಮೆ",
+  "10–15 cm":
+    "10–15 ಸೆಂ.ಮೀ.",
+  "15–30 cm":
+    "15–30 ಸೆಂ.ಮೀ.",
+  "30 cm or more":
+    "30 ಸೆಂ.ಮೀ. ಅಥವಾ ಹೆಚ್ಚು",
+  "Likely genuine":
+    "ಬಹುಶಃ ನಿಜ",
+  "Needs review":
+    "ಪರಿಶೀಲನೆ ಅಗತ್ಯ",
+  "Suspicious":
+    "ಸಂಶಯಾಸ್ಪದ",
+  "AI blocked: Google does not accept requests from this server's region":
+    "AI ನಿರ್ಬಂಧಿತ: ಈ ಸರ್ವರ್‌ನ ಪ್ರದೇಶದಿಂದ ಬರುವ ವಿನಂತಿಗಳನ್ನು Google ಸ್ವೀಕರಿಸುವುದಿಲ್ಲ",
+  "AI blocked: the Gemini API key is invalid":
+    "AI ನಿರ್ಬಂಧಿತ: Gemini API ಕೀ ಅಮಾನ್ಯವಾಗಿದೆ",
+  "AI busy: Gemini rate limit reached":
+    "AI ಕಾರ್ಯನಿರತ: Gemini ಮಿತಿ ತಲುಪಿದೆ",
+  "AI timed out":
+    "AI ಸಮಯ ಮೀರಿದೆ",
+  "AI review unavailable":
+    "AI ಪರಿಶೀಲನೆ ಲಭ್ಯವಿಲ್ಲ",
+  "Checking report…":
+    "ವರದಿ ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ…",
+  "Checking photo and report…":
+    "ಫೋಟೋ ಮತ್ತು ವರದಿ ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ…",
+  "AI suggestions are blocked for this server's region. Choose a category manually.":
+    "ಈ ಸರ್ವರ್‌ನ ಪ್ರದೇಶಕ್ಕೆ AI ಸಲಹೆಗಳು ನಿರ್ಬಂಧಿತವಾಗಿವೆ. ವರ್ಗವನ್ನು ಕೈಯಾರೆ ಆರಿಸಿ.",
+  "AI assistance is not configured. Choose a category manually.":
+    "AI ಸಹಾಯ ಹೊಂದಿಸಿಲ್ಲ. ವರ್ಗವನ್ನು ಕೈಯಾರೆ ಆರಿಸಿ.",
+  "AI assistance is unavailable ({code}). Choose a category manually.":
+    "AI ಸಹಾಯ ಲಭ್ಯವಿಲ್ಲ ({code}). ವರ್ಗವನ್ನು ಕೈಯಾರೆ ಆರಿಸಿ.",
+  "AI assistance took too long. Please try again.":
+    "AI ಸಹಾಯಕ್ಕೆ ಹೆಚ್ಚು ಸಮಯ ಹಿಡಿಯಿತು. ದಯವಿಟ್ಟು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+  "Choose a JPG, PNG or WebP image under 8 MB.":
+    "8 MB ಗಿಂತ ಕಡಿಮೆಯ JPG, PNG ಅಥವಾ WebP ಚಿತ್ರ ಆರಿಸಿ.",
+  "This image could not be read. Try another photo.":
+    "ಈ ಚಿತ್ರವನ್ನು ಓದಲಾಗಲಿಲ್ಲ. ಬೇರೆ ಫೋಟೋ ಪ್ರಯತ್ನಿಸಿ.",
+  "Photo is too detailed to upload. Try a smaller image.":
+    "ಫೋಟೋ ಅಪ್‌ಲೋಡ್ ಮಾಡಲು ತುಂಬಾ ದೊಡ್ಡದು. ಚಿಕ್ಕ ಚಿತ್ರ ಪ್ರಯತ್ನಿಸಿ.",
+  "Weather corroboration":
+    "ಹವಾಮಾನ ಸಮರ್ಥನೆ",
+  "Water depth":
+    "ನೀರಿನ ಆಳ",
+  "Other reports":
+    "ಇತರ ವರದಿಗಳು",
+  "Duplicate":
+    "ಪುನರಾವರ್ತನೆ",
+  "Contributor history":
+    "ವರದಿಗಾರರ ಇತಿಹಾಸ",
+  "Photo evidence":
+    "ಫೋಟೋ ಪುರಾವೆ",
+  "AI: description vs category":
+    "AI: ವಿವರಣೆ ಮತ್ತು ವರ್ಗ",
+  "AI: photo evidence":
+    "AI: ಫೋಟೋ ಪುರಾವೆ",
+  "AI: photo authenticity":
+    "AI: ಫೋಟೋದ ನೈಜತೆ",
+  "AI: depth vs photo":
+    "AI: ಆಳ ಮತ್ತು ಫೋಟೋ",
+  "Rainfall history unavailable.":
+    "ಮಳೆಯ ಇತಿಹಾಸ ಲಭ್ಯವಿಲ್ಲ.",
+  "Live weather unavailable.":
+    "ನೇರ ಹವಾಮಾನ ಲಭ್ಯವಿಲ್ಲ.",
+  "{mm} mm of rain in the past 6 hours supports this report.":
+    "ಕಳೆದ 6 ಗಂಟೆಗಳಲ್ಲಿನ {mm} ಮಿ.ಮೀ. ಮಳೆ ಈ ವರದಿಯನ್ನು ಬೆಂಬಲಿಸುತ್ತದೆ.",
+  "{mm} mm of rain in the past 3 hours supports this report.":
+    "ಕಳೆದ 3 ಗಂಟೆಗಳಲ್ಲಿನ {mm} ಮಿ.ಮೀ. ಮಳೆ ಈ ವರದಿಯನ್ನು ಬೆಂಬಲಿಸುತ್ತದೆ.",
+  "Some rain recently ({mm} mm in 24 h). Standing water can persist.":
+    "ಇತ್ತೀಚೆಗೆ ಸ್ವಲ್ಪ ಮಳೆ (24 ಗಂಟೆಗಳಲ್ಲಿ {mm} ಮಿ.ಮೀ.). ನಿಂತ ನೀರು ಉಳಿಯಬಹುದು.",
+  "{mm} mm in 24 h; standing water can persist.":
+    "24 ಗಂಟೆಗಳಲ್ಲಿ {mm} ಮಿ.ಮೀ.; ನಿಂತ ನೀರು ಉಳಿಯಬಹುದು.",
+  "Almost no rain in the past 24 h ({mm} mm). Flooding may come from a burst pipe or drain; check carefully.":
+    "ಕಳೆದ 24 ಗಂಟೆಗಳಲ್ಲಿ ಬಹುತೇಕ ಮಳೆ ಇಲ್ಲ ({mm} ಮಿ.ಮೀ.). ನೀರು ಒಡೆದ ಪೈಪ್ ಅಥವಾ ಚರಂಡಿಯಿಂದ ಇರಬಹುದು; ಎಚ್ಚರಿಕೆಯಿಂದ ಪರಿಶೀಲಿಸಿ.",
+  "Almost no rain in 24 h ({mm} mm). Could be a burst pipe or drain.":
+    "24 ಗಂಟೆಗಳಲ್ಲಿ ಬಹುತೇಕ ಮಳೆ ಇಲ್ಲ ({mm} ಮಿ.ಮೀ.). ಒಡೆದ ಪೈಪ್ ಅಥವಾ ಚರಂಡಿ ಇರಬಹುದು.",
+  "Dry conditions; not decisive for this report type.":
+    "ಒಣ ಹವೆ; ಈ ವರದಿ ಪ್ರಕಾರಕ್ಕೆ ನಿರ್ಣಾಯಕವಲ್ಲ.",
+  "Dry conditions; a blocked drain can still cause pooling.":
+    "ಒಣ ಹವೆ; ಕಟ್ಟಿಕೊಂಡ ಚರಂಡಿಯಿಂದ ಇನ್ನೂ ನೀರು ನಿಲ್ಲಬಹುದು.",
+  "Not needed for {type} reports ({mm} mm in 24 h).":
+    "{type} ವರದಿಗಳಿಗೆ ಅಗತ್ಯವಿಲ್ಲ (24 ಗಂಟೆಗಳಲ್ಲಿ {mm} ಮಿ.ಮೀ.).",
+  "Flooding reported with almost no water depth.":
+    "ಬಹುತೇಕ ನೀರಿನ ಆಳವಿಲ್ಲದೆ ಪ್ರವಾಹ ವರದಿ ಮಾಡಲಾಗಿದೆ.",
+  "{cm} cm is exceptional for a street; needs photo or second report.":
+    "ರಸ್ತೆಗೆ {cm} ಸೆಂ.ಮೀ. ಅಸಾಧಾರಣ; ಫೋಟೋ ಅಥವಾ ಎರಡನೇ ವರದಿ ಬೇಕು.",
+  "High depth ({cm} cm) for a {type} report.":
+    "{type} ವರದಿಗೆ ಹೆಚ್ಚಿನ ಆಳ ({cm} ಸೆಂ.ಮೀ.).",
+  "{cm} cm is plausible for this category.":
+    "ಈ ವರ್ಗಕ್ಕೆ {cm} ಸೆಂ.ಮೀ. ಸಮಂಜಸ.",
+  "Contains a link or phone number, a common spam pattern.":
+    "ಲಿಂಕ್ ಅಥವಾ ಫೋನ್ ಸಂಖ್ಯೆ ಇದೆ, ಇದು ಸಾಮಾನ್ಯ ಸ್ಪ್ಯಾಮ್ ಮಾದರಿ.",
+  "Contains a link or phone number.":
+    "ಲಿಂಕ್ ಅಥವಾ ಫೋನ್ ಸಂಖ್ಯೆ ಇದೆ.",
+  "Very short or unclear description.":
+    "ತುಂಬಾ ಚಿಕ್ಕ ಅಥವಾ ಅಸ್ಪಷ್ಟ ವಿವರಣೆ.",
+  "Very short description.":
+    "ತುಂಬಾ ಚಿಕ್ಕ ವಿವರಣೆ.",
+  "Specific description provided.":
+    "ನಿರ್ದಿಷ್ಟ ವಿವರಣೆ ನೀಡಲಾಗಿದೆ.",
+  "{n} other report(s) on this street in the last 3 h agree.":
+    "ಕಳೆದ 3 ಗಂಟೆಗಳಲ್ಲಿ ಈ ರಸ್ತೆಯ {n} ಇತರ ವರದಿ(ಗಳು) ಒಪ್ಪುತ್ತವೆ.",
+  "{n} other report(s) nearby describe different conditions.":
+    "ಹತ್ತಿರದ {n} ಇತರ ವರದಿ(ಗಳು) ಬೇರೆ ಪರಿಸ್ಥಿತಿ ವಿವರಿಸುತ್ತವೆ.",
+  "No other recent reports for this street yet.":
+    "ಈ ರಸ್ತೆಗೆ ಇನ್ನೂ ಇತರ ಇತ್ತೀಚಿನ ವರದಿಗಳಿಲ್ಲ.",
+  "Same contributor already has a pending report for this street.":
+    "ಇದೇ ವರದಿಗಾರರ ಇನ್ನೊಂದು ವರದಿ ಈ ರಸ್ತೆಗೆ ಬಾಕಿ ಇದೆ.",
+  "{n} of this contributor's reports were rejected.":
+    "ಈ ವರದಿಗಾರರ {n} ವರದಿಗಳನ್ನು ತಿರಸ್ಕರಿಸಲಾಗಿದೆ.",
+  "{n} earlier reports confirmed by moderators.":
+    "ಹಿಂದಿನ {n} ವರದಿಗಳನ್ನು ಮಾಡರೇಟರ್‌ಗಳು ದೃಢಪಡಿಸಿದ್ದಾರೆ.",
+  "Little moderation history for this contributor.":
+    "ಈ ವರದಿಗಾರರ ಮಾಡರೇಶನ್ ಇತಿಹಾಸ ಕಡಿಮೆ.",
+  "No photo attached.":
+    "ಫೋಟೋ ಲಗತ್ತಿಸಿಲ್ಲ.",
+  "Photo attached but not analysed (AI check unavailable).":
+    "ಫೋಟೋ ಲಗತ್ತಿಸಲಾಗಿದೆ ಆದರೆ ವಿಶ್ಲೇಷಿಸಿಲ್ಲ (AI ಪರಿಶೀಲನೆ ಲಭ್ಯವಿಲ್ಲ).",
+  "Description fits the chosen category.":
+    "ವಿವರಣೆ ಆಯ್ದ ವರ್ಗಕ್ಕೆ ಹೊಂದುತ್ತದೆ.",
+  "Description does not fit the chosen category.":
+    "ವಿವರಣೆ ಆಯ್ದ ವರ್ಗಕ್ಕೆ ಹೊಂದುವುದಿಲ್ಲ.",
+  "Photo shows the reported condition.":
+    "ಫೋಟೋದಲ್ಲಿ ವರದಿ ಮಾಡಿದ ಸ್ಥಿತಿ ಕಾಣುತ್ತದೆ.",
+  "Photo does not show the reported condition.":
+    "ಫೋಟೋದಲ್ಲಿ ವರದಿ ಮಾಡಿದ ಸ್ಥಿತಿ ಕಾಣುವುದಿಲ್ಲ.",
+  "Photo is inconclusive.":
+    "ಫೋಟೋ ನಿರ್ಣಾಯಕವಲ್ಲ.",
+  "Photo looks like a screenshot, stock, edited or AI-generated image.":
+    "ಫೋಟೋ ಸ್ಕ್ರೀನ್‌ಶಾಟ್, ಸ್ಟಾಕ್, ಸಂಪಾದಿತ ಅಥವಾ AI ರಚಿತ ಚಿತ್ರದಂತೆ ಕಾಣುತ್ತದೆ.",
+  "Visible water ({level}) matches {cm} cm.":
+    "ಕಾಣುವ ನೀರು ({level}) {cm} ಸೆಂ.ಮೀ.ಗೆ ಹೊಂದುತ್ತದೆ.",
+  "Visible water ({level}) does not match {cm} cm.":
+    "ಕಾಣುವ ನೀರು ({level}) {cm} ಸೆಂ.ಮೀ.ಗೆ ಹೊಂದುವುದಿಲ್ಲ.",
+  "Starter":
+    "ಆರಂಭಿಕ",
+  "Bronze":
+    "ಕಂಚು",
+  "Silver":
+    "ಬೆಳ್ಳಿ",
+  "Gold":
+    "ಚಿನ್ನ",
+  "Platinum":
+    "ಪ್ಲಾಟಿನಂ",
+  "National Common Mobility Card top-up":
+    "ನ್ಯಾಷನಲ್ ಕಾಮನ್ ಮೊಬಿಲಿಟಿ ಕಾರ್ಡ್ ಟಾಪ್-ಅಪ್",
+  "Zomato wallet credit":
+    "Zomato ವಾಲೆಟ್ ಕ್ರೆಡಿಟ್",
+  "Amazon Pay gift card":
+    "Amazon Pay ಗಿಫ್ಟ್ ಕಾರ್ಡ್",
+  "Reward":
+    "ಬಹುಮಾನ",
+  "Not enough points":
+    "ಸಾಕಷ್ಟು ಅಂಕಗಳಿಲ್ಲ",
+  "Reach a higher tier to unlock this reward":
+    "ಈ ಬಹುಮಾನ ಅನ್‌ಲಾಕ್ ಮಾಡಲು ಮೇಲಿನ ಹಂತ ತಲುಪಿ",
+  "Rewards are unavailable right now.":
+    "ಬಹುಮಾನಗಳು ಈಗ ಲಭ್ಯವಿಲ್ಲ.",
+  "Could not redeem this reward.":
+    "ಈ ಬಹುಮಾನವನ್ನು ಬದಲಾಯಿಸಲಾಗಲಿಲ್ಲ.",
+  "Test alert sent by a moderator":
+    "ಮಾಡರೇಟರ್ ಕಳುಹಿಸಿದ ಪರೀಕ್ಷಾ ಎಚ್ಚರಿಕೆ",
+  "Alert settings are unavailable right now.":
+    "ಎಚ್ಚರಿಕೆ ಸೆಟ್ಟಿಂಗ್‌ಗಳು ಈಗ ಲಭ್ಯವಿಲ್ಲ.",
+  "Could not save alert settings.":
+    "ಎಚ್ಚರಿಕೆ ಸೆಟ್ಟಿಂಗ್‌ಗಳನ್ನು ಉಳಿಸಲಾಗಲಿಲ್ಲ.",
+  "Could not send a test alert.":
+    "ಪರೀಕ್ಷಾ ಎಚ್ಚರಿಕೆ ಕಳುಹಿಸಲಾಗಲಿಲ್ಲ.",
+  "Report for {place} saved in this browser tab.":
+    "{place} ಗಾಗಿ ವರದಿಯನ್ನು ಈ ಬ್ರೌಸರ್ ಟ್ಯಾಬ್‌ನಲ್ಲಿ ಉಳಿಸಲಾಗಿದೆ.",
+  "Simulated":
+    "ಅನುಕರಿಸಿದ",
+  "Rerouting unavailable. The previous route is still shown.":
+    "ಮರುಮಾರ್ಗ ಲಭ್ಯವಿಲ್ಲ. ಹಿಂದಿನ ಮಾರ್ಗವನ್ನೇ ತೋರಿಸಲಾಗುತ್ತಿದೆ.",
+  "water conditions ahead unknown":
+    "ಮುಂದಿನ ನೀರಿನ ಸ್ಥಿತಿ ತಿಳಿದಿಲ್ಲ",
+  "Weather data is missing for some stretches, so water there is unknown and those routes are not recommended over routes with known conditions.":
+    "ಕೆಲವು ಭಾಗಗಳಿಗೆ ಹವಾಮಾನ ಮಾಹಿತಿ ಇಲ್ಲ, ಆದ್ದರಿಂದ ಅಲ್ಲಿನ ನೀರು ತಿಳಿದಿಲ್ಲ; ಅಂತಹ ಮಾರ್ಗಗಳನ್ನು ತಿಳಿದ ಸ್ಥಿತಿಯ ಮಾರ್ಗಗಳಿಗಿಂತ ಶಿಫಾರಸು ಮಾಡಲಾಗುವುದಿಲ್ಲ.",
+  "water conditions unknown":
+    "ನೀರಿನ ಸ್ಥಿತಿ ತಿಳಿದಿಲ್ಲ",
+  "no data for {km} km":
+    "{km} ಕಿ.ಮೀ.ಗೆ ಮಾಹಿತಿ ಇಲ್ಲ",
 };
 
 export default kn;

@@ -19,6 +19,14 @@ Open http://localhost:3000.
 
 Checks: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`. GitHub Actions runs these on pull requests. Node 22 LTS is used by CI.
 
+## New in this version
+
+- **Navigator** (`/navigate`): source-to-destination directions (OSRM roads, Nominatim place search) scored by water on the road: depths reported by residents and confirmed by moderators, or estimates from Open-Meteo rainfall at BBMP flood-prone points. Routes are re-checked every 2 minutes and whenever a weather alert changes; while navigating (GPS or simulated drive) it re-plans when you leave the route and pops up a comparison when a drier route is clearly better. "Simulate heavy rain on my route" demonstrates rerouting.
+- **Real-time alerts**: the backend checks every area every 10 minutes and pushes level changes over Socket.IO to every open page; signed-in residents can get email alerts (Brevo/Resend HTTPS API, or SMTP on paid hosting). Moderators can send a labelled test alert.
+- **AI report checks**: every report gets an advisory credibility score with reasons (rainfall, depth, spam, agreement with other reports, contributor history, and a Gemini text + photo review when configured). Moderators see suspicious reports first.
+- **Rewards** (`/rewards`): 10 points per moderator-confirmed report (+5 with AI photo evidence); every 3 verified reports unlock a reward whose value rises with tier (Bronze ₹50 → Platinum ₹150); NCMC top-up, Zomato and Amazon Pay vouchers are **simulated**.
+- **Gemini pipeline**: one client with time budgets under Netlify's limit, background jobs, fallback model, and a breaker for region/key errors. See `../../docs/DEPLOY-OREGON.md`.
+
 ## What works
 
 - **Live weather (new):** current temperature, feels-like, humidity, wind/gusts, rain rate, past 3 h / 24 h totals and a 6-hour rain outlook for every monitored location from [Open-Meteo](https://open-meteo.com) (free, no API key, fetched from the browser every 10 minutes). "Live weather" is the default rainfall source for risk scores, routes and the CSV export; the planning scenarios remain selectable.

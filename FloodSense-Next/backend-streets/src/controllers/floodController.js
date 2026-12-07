@@ -8,6 +8,10 @@ const {
 } = require("../services/aiPredictor");
 const { broadcastAreaAlert } = require("../sockets/alertSocket");
 const { wrap, problem, text, number } = require("../security");
+const { verifyReport, parsePhoto } = require("../services/reportVerifier");
+const { pointsFor } = require("../services/rewards");
+const RewardEvent = require("../models/RewardEvent");
+const User = require("../models/User");
 const active = () => ({
   isActive: true,
   status: "confirmed",
@@ -15,7 +19,14 @@ const active = () => ({
   ...(process.env.DATA_MODE === "synthetic" ? {} : { source: "community" }),
 });
 const slug = (req) => text(req.params.slug, "area", 80).toLowerCase();
-const publicReport = (r) => ({
+// Public views get only the verdict; contributors and moderators get the reasons.
+const verificationView = (v, full) =>
+  !v
+    ? null
+    : full
+      ? v
+      : { state: v.state, verdict: v.verdict ?? null, score: v.score ?? null };
+const publicReport = (r, full = false) => ({
   id: String(r._id),
   areaSlug: r.areaSlug,
   streetId: String(r.streetId),
@@ -26,7 +37,86 @@ const publicReport = (r) => ({
   status: r.status,
   source: r.source,
   createdAt: r.createdAt,
+  hasPhoto: !!r.hasPhoto,
+  pointsAwarded: r.pointsAwarded || 0,
+  verification: verificationView(r.verification, full),
 });
+const fullReport = (r) => publicReport(r, true);
+
+// Runs after the response is sent: AI calls can take longer than the web proxy allows.
+async function runVerification(reportId) {
+  try {
+    const r = await Report.findById(reportId).select("+photo");
+    if (!r || r.status !== "pending") return;
+    const [street, area] = await Promise.all([
+      Street.findById(r.streetId).lean(),
+      Area.findOne({ slug: r.areaSlug }).lean(),
+    ]);
+    const since = new Date(Date.now() - 3 * 3600000);
+    const [nearby, history] = await Promise.all([
+      Report.find({ _id: { $ne: r._id }, streetId: r.streetId, createdAt: { $gte: since } })
+        .limit(50)
+        .lean(),
+      r.userId
+        ? Report.aggregate([
+            { $match: { userId: r.userId, status: { $in: ["confirmed", "rejected"] } } },
+            { $group: { _id: "$status", n: { $sum: 1 } } },
+          ])
+        : [],
+    ]);
+    const counts = Object.fromEntries(history.map((h) => [h._id, h.n]));
+    const point = street?.coordinates || area?.coordinates || {};
+    const verification = await verifyReport(
+      {
+        reportType: r.reportType,
+        depthCm: r.reportedWaterDepthCm,
+        description: r.description,
+        photo: r.photo?.data ? { mime: r.photo.mime, data: r.photo.data } : null,
+        lat: point.lat,
+        lng: point.lng,
+      },
+      {
+        nearby: nearby.map((n) => ({
+          reportType: n.reportType,
+          reportedWaterDepthCm: n.reportedWaterDepthCm,
+          status: n.status,
+          sameUser: !!r.userId && String(n.userId) === String(r.userId),
+        })),
+        history: { confirmed: counts.confirmed || 0, rejected: counts.rejected || 0 },
+      },
+      { budgetMs: 20000 },
+    );
+    await Report.updateOne({ _id: r._id, status: "pending" }, { $set: { verification } });
+  } catch (err) {
+    console.warn("[ReportVerifier]", JSON.stringify({ stage: "run", name: err?.name || "Error" }));
+    await Report.updateOne(
+      { _id: reportId, status: "pending" },
+      { $set: { verification: { state: "failed", checkedAt: new Date().toISOString() } } },
+    ).catch(() => {});
+  }
+}
+exports.runVerification = runVerification;
+
+/** Credits the contributor once when a moderator confirms their report. */
+async function awardPoints(report) {
+  if (!report.userId || report.source !== "community") return 0;
+  const points = pointsFor(report);
+  try {
+    await RewardEvent.create({
+      userId: report.userId,
+      type: "earn",
+      points,
+      reportId: report._id,
+      streetName: report.streetName,
+    });
+  } catch (err) {
+    if (err.code === 11000) return 0; // already credited
+    throw err;
+  }
+  await User.updateOne({ _id: report.userId }, { $inc: { points, verifiedReports: 1 } });
+  await Report.updateOne({ _id: report._id }, { $set: { pointsAwarded: points } });
+  return points;
+}
 function emit(req, r) {
   broadcastAreaAlert(req.app.get("io"), r.areaSlug, {
     type: "report:updated",
@@ -161,7 +251,7 @@ exports.mine = wrap(async (req, res) =>
         .sort({ createdAt: -1 })
         .limit(100)
         .lean()
-    ).map(publicReport),
+    ).map(fullReport),
   }),
 );
 exports.pending = wrap(async (req, res) =>
@@ -171,7 +261,7 @@ exports.pending = wrap(async (req, res) =>
         .sort({ createdAt: -1 })
         .limit(100)
         .lean()
-    ).map(publicReport),
+    ).map(fullReport),
   }),
 );
 exports.createAreaReport = wrap(async (req, res) => {
@@ -189,6 +279,7 @@ exports.createAreaReport = wrap(async (req, res) => {
   )
     throw problem(400, "Invalid report type");
   const depth = number(b.reportedWaterDepthCm, "water depth", 0, 200);
+  const photo = parsePhoto(b.photo);
   const report = await Report.create({
     areaSlug,
     streetId: street.id,
@@ -201,13 +292,17 @@ exports.createAreaReport = wrap(async (req, res) => {
     reportedBy: "Community contributor",
     status: "pending",
     source: "community",
+    hasPhoto: !!photo,
+    photo: photo ? { mime: photo.mime, data: photo.data } : undefined,
+    verification: { state: "running" },
   });
   res.status(201).json({
     success: true,
-    data: publicReport(report),
+    data: fullReport(report),
     message:
-      "Saved for moderation. Street conditions change only after confirmation.",
+      "Saved for moderation. An automated check runs now; street conditions change only after a moderator confirms.",
   });
+  setImmediate(() => void runVerification(report._id));
 });
 exports.moderate = wrap(async (req, res) => {
   const status = req.body.status;
@@ -219,13 +314,18 @@ exports.moderate = wrap(async (req, res) => {
       status: "pending",
       expiresAt: { $gt: new Date() },
     },
-    { $set: { status } },
+    // Photos are kept only for review, then deleted.
+    { $set: { status }, $unset: { photo: 1 } },
     { new: true, runValidators: true },
   );
   if (!report)
     throw problem(409, "Report is unavailable, expired, or already moderated");
-  if (status === "confirmed") emit(req, report);
-  res.json({ data: publicReport(report) });
+  let points = 0;
+  if (status === "confirmed") {
+    emit(req, report);
+    points = await awardPoints(report);
+  }
+  res.json({ data: fullReport({ ...report.toObject(), pointsAwarded: points }), pointsAwarded: points });
 });
 exports.predictFloodRisk = wrap(async (req, res) =>
   res.json({ success: true, data: calculate(req.body) }),
@@ -258,4 +358,50 @@ exports.simulateCloudburst = wrap(async (req, res) => {
   });
   emit(req, r);
   res.json({ success: true, data: publicReport(r) });
+});
+
+// Confirmed, unexpired street observations with coordinates, for the navigator.
+exports.hazards = wrap(async (req, res) => {
+  const filter = active();
+  const rows = await Report.aggregate([
+    { $match: filter },
+    { $sort: { createdAt: -1 } },
+    { $group: { _id: "$streetId", report: { $first: "$$ROOT" } } },
+    { $limit: 300 },
+  ]);
+  const streets = await Street.find({ _id: { $in: rows.map((r) => r._id).filter(Boolean) } }).lean();
+  const byId = new Map(streets.map((s) => [String(s._id), s]));
+  res.json({
+    data: rows
+      .map(({ report: r }) => {
+        const s = byId.get(String(r.streetId));
+        if (!s?.coordinates) return null;
+        return {
+          id: String(r._id),
+          areaSlug: r.areaSlug,
+          streetName: r.streetName,
+          lat: s.coordinates.lat,
+          lng: s.coordinates.lng,
+          depthCm: r.reportedWaterDepthCm,
+          reportType: r.reportType,
+          observedAt: r.createdAt,
+        };
+      })
+      .filter(Boolean),
+  });
+});
+exports.reverify = wrap(async (req, res) => {
+  const report = await Report.findOneAndUpdate(
+    { _id: id(req.params.id), status: "pending" },
+    { $set: { verification: { state: "running" } } },
+    { new: true },
+  );
+  if (!report) throw problem(409, "Only pending reports can be re-checked");
+  setImmediate(() => void runVerification(report._id));
+  res.status(202).json({ data: fullReport(report) });
+});
+exports.photo = wrap(async (req, res) => {
+  const report = await Report.findById(id(req.params.id)).select("+photo").lean();
+  if (!report?.photo?.data) throw problem(404, "No photo stored for this report");
+  res.json({ mime: report.photo.mime, data: report.photo.data });
 });

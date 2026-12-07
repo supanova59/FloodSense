@@ -3,6 +3,10 @@ import { useState } from "react";
 import { Check, MapPin, Plus, RefreshCw } from "lucide-react";
 import { getZone } from "../../lib/demo";
 import { reportAge } from "../../lib/reports";
+import {
+  VerificationBadge,
+  VerificationDetails,
+} from "../VerificationBadge";
 import { useApp } from "../AppProvider";
 import { AreaSelect, DepthBadge, PageHeader, SectionHeading } from "../ui";
 import { useT } from "../I18n";
@@ -266,7 +270,9 @@ export default function ReportsView() {
                         ? t("Sample observation")
                         : t("Community · unverified")}
                     </span>
+                    {r.verification && <VerificationBadge v={r.verification} />}
                   </div>
+                  <VerificationDetails v={r.verification} />
                 </article>
               ))
             )}
@@ -304,7 +310,7 @@ export default function ReportsView() {
                 "Approximate water depth",
                 "The nearest listed location",
                 "Whether a storm drain looks blocked",
-                "An optional photo (preview only)",
+                "An optional photo (checked automatically)",
               ].map((item) => (
                 <li key={item} className="flex gap-2">
                   <Check

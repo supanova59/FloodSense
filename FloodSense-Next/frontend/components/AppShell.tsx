@@ -5,7 +5,9 @@ import { usePathname } from "next/navigation";
 import {
   Activity,
   Droplets,
+  Gift,
   Info,
+  Navigation,
   LayoutDashboard,
   Map,
   Menu,
@@ -27,9 +29,11 @@ const NAV: { href: string; label: string; icon: typeof Map }[] = [
   { href: "/", label: "Overview", icon: LayoutDashboard },
   { href: "/neighbourhood", label: "My neighbourhood", icon: Droplets },
   { href: "/risk", label: "Risk explorer", icon: Map },
+  { href: "/navigate", label: "Navigator", icon: Navigation },
   { href: "/routes", label: "Route intelligence", icon: Route },
   { href: "/reports", label: "Community reports", icon: Users },
   { href: "/operations", label: "City operations", icon: Activity },
+  { href: "/rewards", label: "Rewards", icon: Gift },
 ];
 
 const pageKey = (path: string): string | null =>
@@ -183,6 +187,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
     introOpen,
     closeIntro,
     alerts,
+    realtimeStatus,
     notify,
   } = useApp();
   const { t } = useT();
@@ -362,7 +367,11 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               <span className="hidden text-xs text-slate-600 lg:inline">
                 {t("Bengaluru, India")}
               </span>
-              <AlertBell alerts={alerts} onToast={notify} />
+              <AlertBell
+                alerts={alerts}
+                onToast={notify}
+                realtimeStatus={realtimeStatus}
+              />
               <ModeSwitch />
             </div>
           </div>

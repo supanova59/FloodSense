@@ -41,7 +41,12 @@ async function proxy(
     const token = req.cookies.get(cookieName)?.value;
     if (token) headers.Authorization = `Bearer ${token}`;
     const body = writable ? await req.text() : undefined;
-    if (body && Buffer.byteLength(body) > 16384)
+    // Report submissions and checks may include one compressed photo.
+    const limit =
+      req.method === "POST" && ["reports", "ai/verify"].includes(endpoint)
+        ? 1300 * 1024
+        : 16384;
+    if (body && Buffer.byteLength(body) > limit)
       return NextResponse.json(
         { message: "Request too large" },
         { status: 413 },
@@ -52,9 +57,10 @@ async function proxy(
       body,
       cache: "no-store",
       redirect: "error",
-      // Give the bounded 25-second AI call time to return its result or error.
-      // Keep normal reads short so neighbourhood fallback remains responsive.
-      signal: AbortSignal.timeout(endpoint === "ai/categorise" ? 35000 : 15000),
+      // Netlify ends function calls after about 10 seconds, so the proxy must
+      // answer first. Slow AI work continues on the backend as a job that the
+      // browser polls (ai/jobs/:id); the backend answers AI requests within ~7 s.
+      signal: AbortSignal.timeout(9000),
     });
     const data = upstream.status === 204 ? null : await upstream.json();
     const sessionToken = data?.token;
@@ -102,4 +108,4 @@ async function proxy(
     );
   }
 }
-export { proxy as GET, proxy as POST, proxy as PATCH };
+export { proxy as GET, proxy as POST, proxy as PATCH, proxy as PUT };

@@ -194,7 +194,6 @@ const hi: Record<string, string> = {
 
   // ReportDialog
   "Saving…": "सहेजा जा रहा है…",
-  "Save report": "रिपोर्ट सहेजें",
 
   // RiskExplanation
   "Why this score?": "यह स्कोर क्यों?",
@@ -239,8 +238,6 @@ const hi: Record<string, string> = {
     "चुने गए क्षेत्र की सड़क स्थितियों का नक्शा",
 
   // StreetMonitor
-  "Report saved for review. It will affect street conditions after approval.":
-    "रिपोर्ट समीक्षा के लिए सहेजी गई। स्वीकृति के बाद यह सड़क की स्थिति को प्रभावित करेगी।",
   "Report confirmed.": "रिपोर्ट की पुष्टि हुई।",
   "Report rejected.": "रिपोर्ट अस्वीकार हुई।",
   "My neighbourhood": "मेरा पड़ोस",
@@ -275,8 +272,6 @@ const hi: Record<string, string> = {
   "community reports": "सामुदायिक रिपोर्ट",
   "Outlooks combine live rainfall for the area with the type of road. They are guidance, not observations. Not a safe-travel guarantee.":
     "अनुमान क्षेत्र की लाइव बारिश को सड़क के प्रकार के साथ जोड़ते हैं। ये मार्गदर्शन हैं, अवलोकन नहीं। सुरक्षित यात्रा की गारंटी नहीं।",
-  "From moderated community reports, valid for 24 hours. Unknown means no current observation. Not a safe-travel guarantee.":
-    "समीक्षित सामुदायिक रिपोर्टों से, 24 घंटे के लिए मान्य। अज्ञात का मतलब है कोई वर्तमान अवलोकन नहीं। सुरक्षित यात्रा की गारंटी नहीं।",
   "Demo: synthetic sample data.": "डेमो: कृत्रिम नमूना डेटा।",
   "Rainfall {rain} · {source}.": "बारिश {rain} · {source}।",
   "Loading conditions…": "स्थिति लोड हो रही है…",
@@ -286,7 +281,6 @@ const hi: Record<string, string> = {
   min: "मिनट",
 
   // StreetMonitor
-  "No current reading": "कोई वर्तमान रीडिंग नहीं",
   "reported water depth": "रिपोर्ट की गई पानी की गहराई",
   "Pothole details": "गड्ढों का विवरण",
   "{cm} cm example depth": "{cm} सेमी उदाहरण गहराई",
@@ -672,7 +666,7 @@ const hi: Record<string, string> = {
   "Approximate water depth": "पानी की अनुमानित गहराई",
   "The nearest listed location": "सूची में निकटतम स्थान",
   "Whether a storm drain looks blocked": "क्या बरसाती नाली जाम दिखती है",
-  "An optional photo (preview only)": "एक वैकल्पिक फ़ोटो (केवल पूर्वावलोकन)",
+  "An optional photo (checked automatically)": "एक वैकल्पिक फ़ोटो (अपने-आप जाँची जाती है)",
   Clear: "साफ़",
   Waterlogged: "जलभराव",
   Flooded: "बाढ़ग्रस्त",
@@ -697,8 +691,6 @@ const hi: Record<string, string> = {
     "डेमो रिपोर्ट नमूना प्रविष्टियों पर रीसेट हो गईं।",
   "Report for {place} saved by the report service.":
     "{place} की रिपोर्ट रिपोर्ट सेवा ने सहेज ली।",
-  "Report for {place} saved in this browser tab. Nothing was sent to a server.":
-    "{place} की रिपोर्ट इस ब्राउज़र टैब में सहेजी गई। सर्वर को कुछ नहीं भेजा गया।",
   "Snapshot exported as floodsense-snapshot.csv.":
     "स्नैपशॉट floodsense-snapshot.csv के रूप में निर्यात हुआ।",
   "Reports could not be loaded.": "रिपोर्ट लोड नहीं हो सकीं।",
@@ -904,6 +896,524 @@ const hi: Record<string, string> = {
   Thunderstorm: "आँधी-तूफ़ान",
   "Thunderstorm with hail": "ओलों के साथ आँधी-तूफ़ान",
   "Severe thunderstorm with hail": "ओलों के साथ तेज़ आँधी-तूफ़ान",
+
+  // Navigator, rewards, report checks, real-time alerts
+  "Live alert channel connected: the server pushes level changes instantly.":
+    "लाइव अलर्ट चैनल जुड़ा है: स्तर बदलते ही सर्वर तुरंत सूचना भेजता है।",
+  "Live alert channel not configured; this page checks the weather every 10 minutes.":
+    "लाइव अलर्ट चैनल सेट नहीं है; यह पेज हर 10 मिनट में मौसम जाँचता है।",
+  "Live alert channel reconnecting; this page checks the weather every 10 minutes.":
+    "लाइव अलर्ट चैनल फिर से जुड़ रहा है; यह पेज हर 10 मिनट में मौसम जाँचता है।",
+  "Alert settings saved.":
+    "अलर्ट सेटिंग्स सहेजी गईं।",
+  "Test alert sent and emailed to you.":
+    "टेस्ट अलर्ट भेजा गया और आपको ईमेल किया गया।",
+  "Test alert sent. The email was not delivered; check the email settings on the server.":
+    "टेस्ट अलर्ट भेजा गया। ईमेल नहीं पहुँचा; सर्वर की ईमेल सेटिंग्स जाँचें।",
+  "Test alert sent to everyone watching this area.":
+    "इस क्षेत्र को देख रहे सभी लोगों को टेस्ट अलर्ट भेजा गया।",
+  "Email weather alerts":
+    "ईमेल मौसम अलर्ट",
+  "The server checks rainfall for every area every 10 minutes. Open pages get alerts instantly; email reaches you even when FloodSense is closed.":
+    "सर्वर हर 10 मिनट में हर क्षेत्र की बारिश जाँचता है। खुले पेजों को अलर्ट तुरंत मिलते हैं; FloodSense बंद होने पर भी ईमेल आप तक पहुँचता है।",
+  "Email delivery is not set up on the server yet, so settings are saved but no emails are sent.":
+    "सर्वर पर ईमेल भेजना अभी सेट नहीं है, इसलिए सेटिंग्स सहेजी जाती हैं पर ईमेल नहीं भेजे जाते।",
+  "Email me when rainfall reaches the level below":
+    "बारिश नीचे दिए स्तर तक पहुँचने पर मुझे ईमेल करें",
+  "Areas":
+    "क्षेत्र",
+  "Lowest level to email":
+    "ईमेल के लिए न्यूनतम स्तर",
+  "Save alert settings":
+    "अलर्ट सेटिंग्स सहेजें",
+  "Moderator: send a test alert":
+    "मॉडरेटर: टेस्ट अलर्ट भेजें",
+  "Labelled as a test. Uses the area selected above.":
+    "टेस्ट के रूप में चिह्नित। ऊपर चुना गया क्षेत्र इस्तेमाल होता है।",
+  "Test alert level":
+    "टेस्ट अलर्ट स्तर",
+  "Push to open pages":
+    "खुले पेजों पर भेजें",
+  "Push and email me":
+    "भेजें और मुझे ईमेल करें",
+  "max water {cm} cm":
+    "अधिकतम पानी {cm} सेमी",
+  "Reported by a resident (confirmed by a moderator)":
+    "निवासी द्वारा रिपोर्ट (मॉडरेटर द्वारा पुष्टि)",
+  "Estimated from rainfall and flood-prone locations":
+    "बारिश और बाढ़-प्रवण स्थानों से अनुमानित",
+  "Other route":
+    "दूसरा रास्ता",
+  "max {cm} cm":
+    "अधिकतम {cm} सेमी",
+  "About {cm} cm of water":
+    "लगभग {cm} सेमी पानी",
+  "Rain here: {mm} mm/hr":
+    "यहाँ बारिश: {mm} मिमी/घंटा",
+  "You are here":
+    "आप यहाँ हैं",
+  "Map of routes and water on the road":
+    "रास्तों और सड़क पर पानी का नक्शा",
+  "Each report gets an automated check: rainfall at the location, the description and, if attached, a Gemini review of the photo. The photo is resized and sent once for the check; avoid faces and number plates.":
+    "हर रिपोर्ट की स्वचालित जाँच होती है: स्थान पर बारिश, विवरण और फोटो हो तो उसकी Gemini समीक्षा। फोटो छोटा करके जाँच के लिए एक बार भेजा जाता है; चेहरे और नंबर प्लेट से बचें।",
+  "Check and save":
+    "जाँचें और सहेजें",
+  "Report saved for review. An automated check is running; a moderator makes the final decision and you earn points if it is confirmed.":
+    "रिपोर्ट समीक्षा के लिए सहेजी गई। स्वचालित जाँच चल रही है; अंतिम निर्णय मॉडरेटर का है और पुष्टि होने पर आपको अंक मिलते हैं।",
+  "Report confirmed. The contributor earned {n} points.":
+    "रिपोर्ट की पुष्टि हुई। योगदानकर्ता को {n} अंक मिले।",
+  "Automated check restarted.":
+    "स्वचालित जाँच फिर से शुरू हुई।",
+  "Moderated community reports, valid for 24 hours, plus a live weather outlook for each road. Not a safe-travel guarantee.":
+    "24 घंटे तक मान्य जाँची गई सामुदायिक रिपोर्टें, साथ में हर सड़क के लिए लाइव मौसम अनुमान। सुरक्षित यात्रा की गारंटी नहीं।",
+  "No moderated report in the last 24 h":
+    "पिछले 24 घंटों में कोई जाँची गई रिपोर्ट नहीं",
+  "Photo (optional, recommended)":
+    "फोटो (वैकल्पिक, सुझाया गया)",
+  "Resized in your browser with location data removed. Gemini checks whether it shows the reported condition; a photo that does earns 5 bonus points. Moderators see it until they review the report, then it is deleted. Avoid faces and number plates.":
+    "आपके ब्राउज़र में छोटा किया जाता है और स्थान की जानकारी हटाई जाती है। Gemini जाँचता है कि फोटो में बताई गई स्थिति दिखती है या नहीं; दिखे तो 5 बोनस अंक। मॉडरेटर समीक्षा तक इसे देख सकते हैं, फिर इसे हटा दिया जाता है। चेहरे और नंबर प्लेट से बचें।",
+  "View rewards":
+    "इनाम देखें",
+  "+{n} points":
+    "+{n} अंक",
+  "Sorted by automated check, suspicious first. The check is advice; you make the decision. Confirming awards the contributor points.":
+    "स्वचालित जाँच के अनुसार क्रमबद्ध, संदिग्ध पहले। जाँच सिर्फ़ सलाह है; निर्णय आपका है। पुष्टि करने पर योगदानकर्ता को अंक मिलते हैं।",
+  "photo attached":
+    "फोटो संलग्न",
+  "no photo":
+    "कोई फोटो नहीं",
+  "Photo submitted for {street}":
+    "{street} के लिए भेजा गया फोटो",
+  "View photo":
+    "फोटो देखें",
+  "Re-run check":
+    "जाँच फिर चलाएँ",
+  "Not checked":
+    "जाँच नहीं हुई",
+  "Checking…":
+    "जाँच हो रही है…",
+  "Check failed":
+    "जाँच विफल",
+  "Automated credibility score {score}/100. A moderator makes the final decision.":
+    "स्वचालित विश्वसनीयता स्कोर {score}/100। अंतिम निर्णय मॉडरेटर का है।",
+  "AI review by {model} (text and photo)":
+    "{model} द्वारा AI समीक्षा (पाठ और फोटो)",
+  "AI review by {model} (text only)":
+    "{model} द्वारा AI समीक्षा (केवल पाठ)",
+  "AI review not configured on the server; rule checks only":
+    "सर्वर पर AI समीक्षा सेट नहीं है; केवल नियम-आधारित जाँच",
+  "Checked in your browser (rules only); AI review unavailable":
+    "आपके ब्राउज़र में जाँचा गया (केवल नियम); AI समीक्षा उपलब्ध नहीं",
+  "rule checks only":
+    "केवल नियम-आधारित जाँच",
+  "Why this verdict?":
+    "यह निष्कर्ष क्यों?",
+  "Automated checks support moderators; they never confirm or reject a report on their own.":
+    "स्वचालित जाँचें मॉडरेटर की मदद करती हैं; वे खुद कभी रिपोर्ट की पुष्टि या अस्वीकार नहीं करतीं।",
+  "Search a place in Bengaluru":
+    "बेंगलुरु में कोई जगह खोजें",
+  "Use my location":
+    "मेरा स्थान इस्तेमाल करें",
+  "Searching…":
+    "खोज रहे हैं…",
+  "Location unavailable. Use the simulated drive to try navigation.":
+    "स्थान उपलब्ध नहीं। नेविगेशन आज़माने के लिए सिम्युलेटेड ड्राइव इस्तेमाल करें।",
+  "You have arrived.":
+    "आप पहुँच गए हैं।",
+  "Off route. Rerouting…":
+    "रास्ते से हट गए। नया रास्ता खोजा जा रहा है…",
+  "Location is not available in this browser.":
+    "इस ब्राउज़र में स्थान उपलब्ध नहीं है।",
+  "My location":
+    "मेरा स्थान",
+  "Location permission was denied.":
+    "स्थान की अनुमति नहीं दी गई।",
+  "Simulated cloudburst added on your route. Checking for a drier route…":
+    "आपके रास्ते पर सिम्युलेटेड बादल फटना जोड़ा गया। सूखा रास्ता खोजा जा रहा है…",
+  "Navigator":
+    "नेविगेटर",
+  "Flood-aware directions. Routes are re-checked against live rain and confirmed reports while you drive.":
+    "बाढ़ को ध्यान में रखने वाले दिशा-निर्देश। गाड़ी चलाते समय रास्तों को लाइव बारिश और पुष्ट रिपोर्टों से दोबारा जाँचा जाता है।",
+  "Follow the highlighted route":
+    "हाइलाइट किया गया रास्ता अपनाएँ",
+  "{km} km · about {m} min left":
+    "{km} किमी · लगभग {m} मिनट बाकी",
+  "water ahead: up to {cm} cm":
+    "आगे पानी: {cm} सेमी तक",
+  "no significant water ahead":
+    "आगे खास पानी नहीं",
+  "End":
+    "समाप्त",
+  "Route search":
+    "रास्ता खोज",
+  "From":
+    "कहाँ से",
+  "Swap":
+    "अदला-बदली",
+  "To":
+    "कहाँ तक",
+  "Find flood-aware routes":
+    "बाढ़ को ध्यान में रखकर रास्ते खोजें",
+  "Routes":
+    "रास्ते",
+  "Re-check now":
+    "अभी दोबारा जाँचें",
+  "Checked {time}. Re-checked every 2 minutes and whenever a weather alert changes.":
+    "{time} पर जाँचा गया। हर 2 मिनट में और मौसम अलर्ट बदलने पर दोबारा जाँचा जाता है।",
+  "Resident reports unavailable; water is estimated from rainfall only.":
+    "निवासी रिपोर्ट उपलब्ध नहीं; पानी का अनुमान सिर्फ़ बारिश से है।",
+  "Route {n}":
+    "रास्ता {n}",
+  "Recommended":
+    "सुझाया गया",
+  "no water expected":
+    "पानी की उम्मीद नहीं",
+  "{km} km wet":
+    "{km} किमी गीला",
+  "may be impassable":
+    "पार करना असंभव हो सकता है",
+  "detour":
+    "घुमावदार रास्ता",
+  "Start navigation":
+    "नेविगेशन शुरू करें",
+  "Simulate drive":
+    "ड्राइव सिम्युलेट करें",
+  "Try rerouting":
+    "रास्ता बदलना आज़माएँ",
+  "Add a simulated cloudburst on the road ahead to see how the navigator reacts. It changes only this page.":
+    "नेविगेटर कैसे प्रतिक्रिया देता है यह देखने के लिए आगे की सड़क पर सिम्युलेटेड बादल फटना जोड़ें। इससे केवल यह पेज बदलता है।",
+  "Simulate heavy rain on my route":
+    "मेरे रास्ते पर भारी बारिश सिम्युलेट करें",
+  "Clear simulated rain":
+    "सिम्युलेटेड बारिश हटाएँ",
+  "Water on this route":
+    "इस रास्ते पर पानी",
+  "Unnamed road":
+    "बिना नाम की सड़क",
+  "Resident report":
+    "निवासी रिपोर्ट",
+  "Estimate":
+    "अनुमान",
+  "rain {mm} mm/hr":
+    "बारिश {mm} मिमी/घंटा",
+  "Roads from the public OSRM router and places from OpenStreetMap Nominatim. Water depths are estimates from Open-Meteo rainfall and BBMP flood-prone reference points, or depths reported by residents and confirmed by moderators. Not a safe-travel guarantee: never drive into water you cannot see the bottom of.":
+    "सड़कें सार्वजनिक OSRM राउटर से और जगहें OpenStreetMap Nominatim से। पानी की गहराई Open-Meteo बारिश और BBMP बाढ़-प्रवण संदर्भ बिंदुओं से अनुमानित है, या निवासियों द्वारा बताई और मॉडरेटर द्वारा पुष्ट गहराई है। सुरक्षित यात्रा की गारंटी नहीं: ऐसे पानी में कभी गाड़ी न ले जाएँ जिसका तल न दिखे।",
+  "Conditions changed":
+    "हालात बदल गए",
+  "A drier route is available":
+    "एक सूखा रास्ता उपलब्ध है",
+  "Compare water on the road before you switch.":
+    "बदलने से पहले सड़क पर पानी की तुलना करें।",
+  "Current route":
+    "मौजूदा रास्ता",
+  "Suggested route":
+    "सुझाया गया रास्ता",
+  "Wet stretches":
+    "गीले हिस्से",
+  "Flooded spots (10 cm+)":
+    "जलभराव वाली जगहें (10 सेमी+)",
+  "Travel time":
+    "यात्रा समय",
+  "Worst spot on your route:":
+    "आपके रास्ते की सबसे खराब जगह:",
+  "about {cm} cm":
+    "लगभग {cm} सेमी",
+  "Switched to the drier route.":
+    "सूखे रास्ते पर बदल दिया गया।",
+  "Switch route":
+    "रास्ता बदलें",
+  "Keep current route":
+    "मौजूदा रास्ता रखें",
+  "Rewards":
+    "इनाम",
+  "Earn points when moderators confirm your reports, then redeem them for simulated vouchers.":
+    "मॉडरेटर आपकी रिपोर्ट की पुष्टि करें तो अंक कमाएँ, फिर उन्हें सिम्युलेटेड वाउचर के लिए भुनाएँ।",
+  "Simulation.":
+    "सिम्युलेशन।",
+  "Redemptions show how a reward scheme could work. No money moves, codes have no value, and the partners named are examples, not sponsors.":
+    "भुनाना सिर्फ़ यह दिखाता है कि इनाम योजना कैसे काम कर सकती है। कोई पैसा नहीं जाता, कोड का कोई मूल्य नहीं, और बताए गए साझेदार सिर्फ़ उदाहरण हैं, प्रायोजक नहीं।",
+  "Loading rewards…":
+    "इनाम लोड हो रहे हैं…",
+  "Sign in to collect points":
+    "अंक जमा करने के लिए साइन इन करें",
+  "Points are tied to your neighbourhood account so moderators can confirm your reports. Report from My neighbourhood after signing in.":
+    "अंक आपके पड़ोस खाते से जुड़े हैं ताकि मॉडरेटर आपकी रिपोर्ट की पुष्टि कर सकें। साइन इन करके मेरा पड़ोस से रिपोर्ट करें।",
+  "Sign in or register":
+    "साइन इन या रजिस्टर करें",
+  "Go to My neighbourhood":
+    "मेरा पड़ोस पर जाएँ",
+  "Points balance":
+    "अंक शेष",
+  "{n} rewards ready to redeem":
+    "{n} इनाम भुनाने के लिए तैयार",
+  "Verified reports":
+    "पुष्ट रिपोर्टें",
+  "{tier} tier":
+    "{tier} स्तर",
+  "Next reward":
+    "अगला इनाम",
+  "Progress to the next reward":
+    "अगले इनाम की ओर प्रगति",
+  "{n} more points (about {r} verified reports)":
+    "{n} और अंक (लगभग {r} पुष्ट रिपोर्टें)",
+  "{n} more verified reports to reach {tier}":
+    "{tier} तक पहुँचने के लिए {n} और पुष्ट रिपोर्टें",
+  "Redeem":
+    "भुनाएँ",
+  "Every {u} points (3 verified reports) is one reward. Its value grows with your tier.":
+    "हर {u} अंक (3 पुष्ट रिपोर्टें) एक इनाम है। आपका स्तर बढ़ने पर इसका मूल्य बढ़ता है।",
+  "Locked":
+    "लॉक है",
+  "Unlocks at {tier}":
+    "{tier} पर खुलता है",
+  "{p} points":
+    "{p} अंक",
+  "+10% bundle":
+    "+10% बंडल",
+  "Redeeming…":
+    "भुनाया जा रहा है…",
+  "How points work":
+    "अंक कैसे काम करते हैं",
+  "{p} points for each report a moderator confirms.":
+    "मॉडरेटर द्वारा पुष्ट हर रिपोर्ट पर {p} अंक।",
+  "+{p} bonus when the automated check finds photo evidence.":
+    "स्वचालित जाँच को फोटो सबूत मिले तो +{p} बोनस।",
+  "Rejected or unreviewed reports earn nothing. Reports expire after 24 hours.":
+    "अस्वीकृत या बिना समीक्षा वाली रिपोर्टों पर कुछ नहीं मिलता। रिपोर्टें 24 घंटे बाद समाप्त हो जाती हैं।",
+  "Tier":
+    "स्तर",
+  "Value per reward":
+    "प्रति इनाम मूल्य",
+  "History":
+    "इतिहास",
+  "No points yet. Submit a report in My neighbourhood; points arrive when a moderator confirms it.":
+    "अभी कोई अंक नहीं। मेरा पड़ोस में रिपोर्ट भेजें; मॉडरेटर की पुष्टि पर अंक मिलते हैं।",
+  "Verified report":
+    "पुष्ट रिपोर्ट",
+  "Reward redeemed":
+    "इनाम भुनाया गया",
+  "Your simulated code:":
+    "आपका सिम्युलेटेड कोड:",
+  "This code has no value and cannot be used with any partner. {p} points were deducted.":
+    "इस कोड का कोई मूल्य नहीं है और इसे किसी साझेदार के साथ इस्तेमाल नहीं किया जा सकता। {p} अंक काटे गए।",
+  "Done":
+    "हो गया",
+  "Road":
+    "सड़क",
+  "Finding routes and checking water along them…":
+    "रास्ते खोजे जा रहे हैं और उन पर पानी जाँचा जा रहा है…",
+  "No road route found between these places.":
+    "इन जगहों के बीच कोई सड़क मार्ग नहीं मिला।",
+  "Routing unavailable. Try again.":
+    "रास्ता सेवा उपलब्ध नहीं। फिर कोशिश करें।",
+  "Arrive at destination":
+    "गंतव्य पर पहुँचें",
+  "Take the roundabout":
+    "गोलचक्कर से जाएँ",
+  "Merge":
+    "मिल जाएँ",
+  "Keep left":
+    "बाएँ रहें",
+  "Keep right":
+    "दाएँ रहें",
+  "Turn left":
+    "बाएँ मुड़ें",
+  "Turn right":
+    "दाएँ मुड़ें",
+  "Turn sharp left":
+    "तेज़ी से बाएँ मुड़ें",
+  "Turn sharp right":
+    "तेज़ी से दाएँ मुड़ें",
+  "Continue straight":
+    "सीधे चलते रहें",
+  "Make a U-turn":
+    "यू-टर्न लें",
+  "Continue":
+    "चलते रहें",
+  "Under 10 cm":
+    "10 सेमी से कम",
+  "10–15 cm":
+    "10–15 सेमी",
+  "15–30 cm":
+    "15–30 सेमी",
+  "30 cm or more":
+    "30 सेमी या अधिक",
+  "Likely genuine":
+    "संभवतः सही",
+  "Needs review":
+    "समीक्षा ज़रूरी",
+  "Suspicious":
+    "संदिग्ध",
+  "AI blocked: Google does not accept requests from this server's region":
+    "AI अवरुद्ध: Google इस सर्वर के क्षेत्र से अनुरोध स्वीकार नहीं करता",
+  "AI blocked: the Gemini API key is invalid":
+    "AI अवरुद्ध: Gemini API कुंजी अमान्य है",
+  "AI busy: Gemini rate limit reached":
+    "AI व्यस्त: Gemini की सीमा पूरी हो गई",
+  "AI timed out":
+    "AI का समय समाप्त",
+  "AI review unavailable":
+    "AI समीक्षा उपलब्ध नहीं",
+  "Checking report…":
+    "रिपोर्ट जाँची जा रही है…",
+  "Checking photo and report…":
+    "फोटो और रिपोर्ट जाँची जा रही है…",
+  "AI suggestions are blocked for this server's region. Choose a category manually.":
+    "इस सर्वर के क्षेत्र के लिए AI सुझाव अवरुद्ध हैं। श्रेणी खुद चुनें।",
+  "AI assistance is not configured. Choose a category manually.":
+    "AI सहायता सेट नहीं है। श्रेणी खुद चुनें।",
+  "AI assistance is unavailable ({code}). Choose a category manually.":
+    "AI सहायता उपलब्ध नहीं ({code})। श्रेणी खुद चुनें।",
+  "AI assistance took too long. Please try again.":
+    "AI सहायता में बहुत समय लगा। कृपया फिर कोशिश करें।",
+  "Choose a JPG, PNG or WebP image under 8 MB.":
+    "8 MB से कम की JPG, PNG या WebP इमेज चुनें।",
+  "This image could not be read. Try another photo.":
+    "यह इमेज पढ़ी नहीं जा सकी। दूसरा फोटो आज़माएँ।",
+  "Photo is too detailed to upload. Try a smaller image.":
+    "फोटो अपलोड के लिए बहुत बड़ा है। छोटी इमेज आज़माएँ।",
+  "Weather corroboration":
+    "मौसम से पुष्टि",
+  "Water depth":
+    "पानी की गहराई",
+  "Other reports":
+    "अन्य रिपोर्टें",
+  "Duplicate":
+    "दोहराव",
+  "Contributor history":
+    "योगदानकर्ता का इतिहास",
+  "Photo evidence":
+    "फोटो सबूत",
+  "AI: description vs category":
+    "AI: विवरण बनाम श्रेणी",
+  "AI: photo evidence":
+    "AI: फोटो सबूत",
+  "AI: photo authenticity":
+    "AI: फोटो की प्रामाणिकता",
+  "AI: depth vs photo":
+    "AI: गहराई बनाम फोटो",
+  "Rainfall history unavailable.":
+    "बारिश का इतिहास उपलब्ध नहीं।",
+  "Live weather unavailable.":
+    "लाइव मौसम उपलब्ध नहीं।",
+  "{mm} mm of rain in the past 6 hours supports this report.":
+    "पिछले 6 घंटों की {mm} मिमी बारिश इस रिपोर्ट का समर्थन करती है।",
+  "{mm} mm of rain in the past 3 hours supports this report.":
+    "पिछले 3 घंटों की {mm} मिमी बारिश इस रिपोर्ट का समर्थन करती है।",
+  "Some rain recently ({mm} mm in 24 h). Standing water can persist.":
+    "हाल में कुछ बारिश (24 घंटे में {mm} मिमी)। जमा पानी बना रह सकता है।",
+  "{mm} mm in 24 h; standing water can persist.":
+    "24 घंटे में {mm} मिमी; जमा पानी बना रह सकता है।",
+  "Almost no rain in the past 24 h ({mm} mm). Flooding may come from a burst pipe or drain; check carefully.":
+    "पिछले 24 घंटों में लगभग कोई बारिश नहीं ({mm} मिमी)। पानी फटी पाइप या नाली से हो सकता है; ध्यान से जाँचें।",
+  "Almost no rain in 24 h ({mm} mm). Could be a burst pipe or drain.":
+    "24 घंटे में लगभग कोई बारिश नहीं ({mm} मिमी)। फटी पाइप या नाली हो सकती है।",
+  "Dry conditions; not decisive for this report type.":
+    "सूखा मौसम; इस रिपोर्ट प्रकार के लिए निर्णायक नहीं।",
+  "Dry conditions; a blocked drain can still cause pooling.":
+    "सूखा मौसम; बंद नाली से फिर भी पानी जमा हो सकता है।",
+  "Not needed for {type} reports ({mm} mm in 24 h).":
+    "{type} रिपोर्टों के लिए ज़रूरी नहीं (24 घंटे में {mm} मिमी)।",
+  "Flooding reported with almost no water depth.":
+    "लगभग बिना पानी की गहराई के बाढ़ बताई गई।",
+  "{cm} cm is exceptional for a street; needs photo or second report.":
+    "सड़क के लिए {cm} सेमी असाधारण है; फोटो या दूसरी रिपोर्ट चाहिए।",
+  "High depth ({cm} cm) for a {type} report.":
+    "{type} रिपोर्ट के लिए ज़्यादा गहराई ({cm} सेमी)।",
+  "{cm} cm is plausible for this category.":
+    "इस श्रेणी के लिए {cm} सेमी विश्वसनीय है।",
+  "Contains a link or phone number, a common spam pattern.":
+    "इसमें लिंक या फ़ोन नंबर है, जो आम स्पैम का तरीका है।",
+  "Contains a link or phone number.":
+    "इसमें लिंक या फ़ोन नंबर है।",
+  "Very short or unclear description.":
+    "बहुत छोटा या अस्पष्ट विवरण।",
+  "Very short description.":
+    "बहुत छोटा विवरण।",
+  "Specific description provided.":
+    "स्पष्ट विवरण दिया गया।",
+  "{n} other report(s) on this street in the last 3 h agree.":
+    "पिछले 3 घंटों में इस सड़क की {n} अन्य रिपोर्ट सहमत हैं।",
+  "{n} other report(s) nearby describe different conditions.":
+    "पास की {n} अन्य रिपोर्ट अलग स्थिति बताती हैं।",
+  "No other recent reports for this street yet.":
+    "इस सड़क की अभी कोई अन्य हाल की रिपोर्ट नहीं।",
+  "Same contributor already has a pending report for this street.":
+    "इसी योगदानकर्ता की इस सड़क की एक रिपोर्ट पहले से लंबित है।",
+  "{n} of this contributor's reports were rejected.":
+    "इस योगदानकर्ता की {n} रिपोर्टें अस्वीकार हुईं।",
+  "{n} earlier reports confirmed by moderators.":
+    "पिछली {n} रिपोर्टों की मॉडरेटर ने पुष्टि की।",
+  "Little moderation history for this contributor.":
+    "इस योगदानकर्ता का मॉडरेशन इतिहास कम है।",
+  "No photo attached.":
+    "कोई फोटो संलग्न नहीं।",
+  "Photo attached but not analysed (AI check unavailable).":
+    "फोटो संलग्न है पर विश्लेषण नहीं हुआ (AI जाँच उपलब्ध नहीं)।",
+  "Description fits the chosen category.":
+    "विवरण चुनी गई श्रेणी से मेल खाता है।",
+  "Description does not fit the chosen category.":
+    "विवरण चुनी गई श्रेणी से मेल नहीं खाता।",
+  "Photo shows the reported condition.":
+    "फोटो में बताई गई स्थिति दिखती है।",
+  "Photo does not show the reported condition.":
+    "फोटो में बताई गई स्थिति नहीं दिखती।",
+  "Photo is inconclusive.":
+    "फोटो से कुछ तय नहीं होता।",
+  "Photo looks like a screenshot, stock, edited or AI-generated image.":
+    "फोटो स्क्रीनशॉट, स्टॉक, एडिट की हुई या AI से बनी इमेज जैसी लगती है।",
+  "Visible water ({level}) matches {cm} cm.":
+    "दिखता पानी ({level}) {cm} सेमी से मेल खाता है।",
+  "Visible water ({level}) does not match {cm} cm.":
+    "दिखता पानी ({level}) {cm} सेमी से मेल नहीं खाता।",
+  "Starter":
+    "शुरुआती",
+  "Bronze":
+    "कांस्य",
+  "Silver":
+    "रजत",
+  "Gold":
+    "स्वर्ण",
+  "Platinum":
+    "प्लैटिनम",
+  "National Common Mobility Card top-up":
+    "नेशनल कॉमन मोबिलिटी कार्ड टॉप-अप",
+  "Zomato wallet credit":
+    "Zomato वॉलेट क्रेडिट",
+  "Amazon Pay gift card":
+    "Amazon Pay गिफ्ट कार्ड",
+  "Reward":
+    "इनाम",
+  "Not enough points":
+    "पर्याप्त अंक नहीं",
+  "Reach a higher tier to unlock this reward":
+    "यह इनाम खोलने के लिए ऊँचे स्तर तक पहुँचें",
+  "Rewards are unavailable right now.":
+    "इनाम अभी उपलब्ध नहीं हैं।",
+  "Could not redeem this reward.":
+    "यह इनाम भुनाया नहीं जा सका।",
+  "Test alert sent by a moderator":
+    "मॉडरेटर द्वारा भेजा गया टेस्ट अलर्ट",
+  "Alert settings are unavailable right now.":
+    "अलर्ट सेटिंग्स अभी उपलब्ध नहीं हैं।",
+  "Could not save alert settings.":
+    "अलर्ट सेटिंग्स सहेजी नहीं जा सकीं।",
+  "Could not send a test alert.":
+    "टेस्ट अलर्ट नहीं भेजा जा सका।",
+  "Report for {place} saved in this browser tab.":
+    "{place} की रिपोर्ट इस ब्राउज़र टैब में सहेजी गई।",
+  "Simulated":
+    "सिम्युलेटेड",
+  "Rerouting unavailable. The previous route is still shown.":
+    "नया रास्ता उपलब्ध नहीं। पिछला रास्ता ही दिखाया जा रहा है।",
+  "water conditions ahead unknown":
+    "आगे पानी की स्थिति अज्ञात",
+  "Weather data is missing for some stretches, so water there is unknown and those routes are not recommended over routes with known conditions.":
+    "कुछ हिस्सों का मौसम डेटा नहीं है, इसलिए वहाँ पानी अज्ञात है और ऐसे रास्तों को ज्ञात स्थिति वाले रास्तों से ऊपर नहीं सुझाया जाता।",
+  "water conditions unknown":
+    "पानी की स्थिति अज्ञात",
+  "no data for {km} km":
+    "{km} किमी के लिए डेटा नहीं",
 };
 
 export default hi;

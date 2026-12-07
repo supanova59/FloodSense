@@ -380,3 +380,21 @@ export function streetOutlook(streetType: string, alertRank: number | null) {
     return { tone: "low" as const, text: "Rain advisory; flooding cannot be ruled out" };
   return { tone: "low" as const, text: "No weather alert; street condition unverified" };
 }
+
+/** Guess a road type from its name when the neighbourhood service does not send one. */
+export function inferStreetType(name: string, landmark = "") {
+  const text = `${name} ${landmark}`;
+  if (/underpass|\bRUB\b|subway/i.test(text)) return "Underpass";
+  if (/junction|signal|circle|flyover|loop|bridge/i.test(text)) return "Junction";
+  if (/service road/i.test(text)) return "Service Road";
+  if (/main road|ring road|highway|\bNH ?\d/i.test(text)) return "Arterial Road";
+  return "Road";
+}
+
+/** Road type for a street: the bundled reference data first, then the name. */
+export function streetTypeFor(areaSlug: string, name: string, landmark = "") {
+  return (
+    getNeighbourhood(areaSlug)?.streets.find((s) => s.name === name)?.streetType ??
+    inferStreetType(name, landmark)
+  );
+}

@@ -23,12 +23,18 @@ import {
 import { useRouter } from "next/navigation";
 import { useLiveWeather } from "../lib/useLiveWeather";
 import { ALERT_LABEL, ALERT_RANK, buildAlert } from "../lib/weather";
-import { NEIGHBOURHOODS, getNeighbourhood } from "../lib/neighbourhood";
+import {
+  NEIGHBOURHOODS,
+  getNeighbourhood,
+  streetTypeFor,
+} from "../lib/neighbourhood";
 import { WeatherNow } from "./WeatherPanel";
 import { levelStyle } from "./AlertCenter";
 import NeighbourhoodGuide, {
   OfflineStreets,
   LocalReports,
+  StreetMapLink,
+  StreetOutlook,
 } from "./NeighbourhoodGuide";
 import { useApp } from "./AppProvider";
 import AuthDialog, { type User } from "./AuthDialog";
@@ -44,6 +50,12 @@ import { DepthBadge, PageHeader } from "./ui";
 import { relativeTime } from "../lib/storage";
 import { isSampleSource } from "../lib/live";
 import { useT } from "./I18n";
+import { api } from "../lib/streetApi";
+import { VerificationBadge, VerificationDetails } from "./VerificationBadge";
+import { parseVerification, type Verification } from "../lib/verification";
+import { checkPhotoFile, compressPhoto } from "../lib/photo";
+import AlertSubscription from "./AlertSubscription";
+import Link from "next/link";
 
 type Area = { slug: string; name: string; lat?: number; lng?: number };
 type ServiceMode = "connecting" | "online" | "offline";
@@ -63,7 +75,22 @@ type Report = {
   reportedWaterDepthCm: number;
   source: string;
   createdAt: string;
+  reportType?: string;
+  hasPhoto?: boolean;
+  pointsAwarded?: number;
+  verification?: Verification | null;
 };
+const withVerification = (rows: Report[]) =>
+  rows.map((r) => ({ ...r, verification: parseVerification(r.verification) ?? null }));
+// Moderators see suspicious reports first; unchecked ones last.
+const reviewOrder = (r: Report) =>
+  r.verification?.state !== "done"
+    ? 3
+    : r.verification.verdict === "suspicious"
+      ? 0
+      : r.verification.verdict === "needs_review"
+        ? 1
+        : 2;
 type Street = {
   id: string;
   name: string;
@@ -93,35 +120,6 @@ type Dashboard = {
   reports: Report[];
   weather: { source: string; rainfallMmPerHr: number | null };
 };
-async function api<T>(
-  path: string,
-  method = "GET",
-  body?: unknown,
-): Promise<T> {
-  const res = await fetch(`/api/street/${path}`, {
-    method,
-    headers: { "Content-Type": "application/json" },
-    body: body === undefined ? undefined : JSON.stringify(body),
-    cache: "no-store",
-  });
-  let data: { message?: string } | null = null;
-  if (res.status !== 204) {
-    try {
-      data = await res.json();
-    } catch {
-      // Hosting platforms return HTML error pages on gateway timeouts.
-      throw new Error(
-        res.ok
-          ? "Unexpected response from the neighbourhood service."
-          : `Neighbourhood service is not responding (${res.status}).`,
-      );
-    }
-  }
-  if (!res.ok)
-    throw new Error(data?.message || `Request failed (${res.status})`);
-  return data as T;
-}
-
 // Set by the proxy next to the HttpOnly session cookie so the page only asks
 // "who am I?" when a session exists (avoids a 401 for every signed-out visit).
 const hasSessionHint = () =>
@@ -296,12 +294,37 @@ export default function StreetMonitor() {
       socket.disconnect();
     };
   }, [area, service]);
+  const [photo, setPhoto] = useState<File | null>(null);
+  const [photos, setPhotos] = useState<Record<string, string>>({});
   const refreshPersonal = useCallback(async () => {
     if (!user) return;
-    setMine((await api<{ data: Report[] }>("reports/mine")).data);
+    setMine(withVerification((await api<{ data: Report[] }>("reports/mine")).data));
     if (user.role === "admin")
-      setPending((await api<{ data: Report[] }>("reports/pending")).data);
+      setPending(
+        withVerification((await api<{ data: Report[] }>("reports/pending")).data).sort(
+          (a, b) => reviewOrder(a) - reviewOrder(b),
+        ),
+      );
   }, [user]);
+  // The server checks new reports in the background; poll briefly while any run.
+  const checking = [...mine, ...pending].some(
+    (r) => r.verification?.state === "running",
+  );
+  useEffect(() => {
+    if (!checking || service !== "online") return;
+    const timer = setInterval(() => void refreshPersonal().catch(() => {}), 5000);
+    const stop = setTimeout(() => clearInterval(timer), 90000);
+    return () => {
+      clearInterval(timer);
+      clearTimeout(stop);
+    };
+  }, [checking, service, refreshPersonal]);
+  async function loadPhoto(id: string) {
+    const p = await api<{ mime: string; data: string }>(`reports/${id}/photo`);
+    if (!/^image[/](jpeg|png|webp)$/.test(p.mime) || !/^[A-Za-z0-9+/]+=*$/.test(p.data))
+      throw new Error("Unsupported photo");
+    setPhotos((all) => ({ ...all, [id]: `data:${p.mime};base64,${p.data}` }));
+  }
   useEffect(() => {
     refreshPersonal().catch((e) => setError(e.message));
   }, [refreshPersonal]);
@@ -369,27 +392,44 @@ export default function StreetMonitor() {
     const form = e.currentTarget;
     const fields = Object.fromEntries(new FormData(form));
     void action(async () => {
+      const encoded = photo ? await compressPhoto(photo) : undefined;
       await api("reports", "POST", {
         ...fields,
         areaSlug: area,
         reportedWaterDepthCm: Number(fields.reportedWaterDepthCm),
+        ...(encoded ? { photo: { mime: encoded.mime, data: encoded.data } } : {}),
       });
       form.reset();
+      setPhoto(null);
       notify(
         t(
-          "Report saved for review. It will affect street conditions after approval.",
+          "Report saved for review. An automated check is running; a moderator makes the final decision and you earn points if it is confirmed.",
         ),
       );
       await refreshPersonal();
     });
   }
   async function moderate(id: string, status: string) {
-    await api(`reports/${id}/status`, "PATCH", { status });
+    const r = await api<{ pointsAwarded?: number }>(`reports/${id}/status`, "PATCH", { status });
     await refreshPersonal();
     if (area) setDashboard(await api<Dashboard>(`areas/${area}`));
+    setPhotos((all) => {
+      const rest = { ...all };
+      delete rest[id];
+      return rest;
+    });
     notify(
-      status === "confirmed" ? t("Report confirmed.") : t("Report rejected."),
+      status === "confirmed"
+        ? r.pointsAwarded
+          ? t("Report confirmed. The contributor earned {n} points.", { n: r.pointsAwarded })
+          : t("Report confirmed.")
+        : t("Report rejected."),
     );
+  }
+  async function reverify(id: string) {
+    await api(`reports/${id}/verify`, "POST", {});
+    await refreshPersonal();
+    notify(t("Automated check restarted."));
   }
   const rainfall =
     dashboard?.weather.rainfallMmPerHr != null
@@ -636,7 +676,7 @@ export default function StreetMonitor() {
                     "Outlooks combine live rainfall for the area with the type of road. They are guidance, not observations. Not a safe-travel guarantee.",
                   )
                 : t(
-                    "From moderated community reports, valid for 24 hours. Unknown means no current observation. Not a safe-travel guarantee.",
+                    "Moderated community reports, valid for 24 hours, plus a live weather outlook for each road. Not a safe-travel guarantee.",
                   )}
               {dashboard?.dataMode === "synthetic" &&
                 ` ${t("Demo: synthetic sample data.")}`}
@@ -695,6 +735,10 @@ export default function StreetMonitor() {
                       value: `${s.estimatedFloodTimeMins} ${t("min")}`,
                     },
                   ].filter(Boolean) as { label: string; value: string }[];
+                  // Streets nobody has reported on still get the live weather
+                  // outlook for their road type instead of "unknown".
+                  const observed = s.currentWaterDepthCm !== null;
+                  const roadType = streetTypeFor(area, s.name, s.landmark);
                   return (
                     <article
                       id={`street-${s.id}`}
@@ -714,30 +758,34 @@ export default function StreetMonitor() {
                             {s.landmark}
                           </p>
                         </div>
-                        <span
-                          className={`status-pill shrink-0 ${statusStyle[s.floodStatus] ?? "status-unknown"}`}
-                        >
-                          {t(
-                            s.floodStatus.charAt(0) +
-                              s.floodStatus
-                                .slice(1)
-                                .replaceAll("_", " ")
-                                .toLowerCase(),
-                          )}
-                        </span>
-                      </div>
-                      <p className="mt-3 flex items-center gap-2 text-sm">
-                        {s.currentWaterDepthCm === null ? (
-                          <span className="text-slate-600">
-                            {t("No current reading")}
+                        {observed ? (
+                          <span
+                            className={`status-pill shrink-0 ${statusStyle[s.floodStatus] ?? "status-unknown"}`}
+                          >
+                            {t(
+                              s.floodStatus.charAt(0) +
+                                s.floodStatus
+                                  .slice(1)
+                                  .replaceAll("_", " ")
+                                  .toLowerCase(),
+                            )}
                           </span>
                         ) : (
-                          <>
-                            <DepthBadge cm={s.currentWaterDepthCm} />
-                            {t("reported water depth")}
-                          </>
+                          <span className="shrink-0 rounded-md bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600">
+                            {t(roadType)}
+                          </span>
                         )}
-                      </p>
+                      </div>
+                      {observed && (
+                        <p className="mt-3 flex items-center gap-2 text-sm">
+                          <DepthBadge cm={s.currentWaterDepthCm!} />
+                          {t("reported water depth")}
+                        </p>
+                      )}
+                      <StreetOutlook
+                        streetType={roadType}
+                        alertRank={areaAlert ? alertRank : null}
+                      />
                       {facts.length > 0 && (
                         <dl className="mt-3 flex flex-wrap gap-x-5 gap-y-2 rounded-lg bg-slate-50 p-3 text-xs">
                           {facts.map((f) => (
@@ -771,15 +819,20 @@ export default function StreetMonitor() {
                           ))}
                         </details>
                       )}
-                      <p className="mt-3 text-xs text-slate-600">
-                        {t("Source: {source}", { source: t(s.source) })}
-                        {s.observedAt
-                          ? ` · ${relativeTime(s.observedAt, now || Date.now(), locale)}`
-                          : ""}
-                        {dashboard.dataMode === "synthetic" &&
-                          facts.length > 0 &&
-                          ` · ${t("sample values, not measurements")}`}
-                      </p>
+                      <div className="mt-2 flex items-center justify-between gap-3 text-xs text-slate-600">
+                        <p>
+                          {observed
+                            ? t("Source: {source}", { source: t(s.source) })
+                            : t("No moderated report in the last 24 h")}
+                          {s.observedAt
+                            ? ` · ${relativeTime(s.observedAt, now || Date.now(), locale)}`
+                            : ""}
+                          {dashboard.dataMode === "synthetic" &&
+                            facts.length > 0 &&
+                            ` · ${t("sample values, not measurements")}`}
+                        </p>
+                        <StreetMapLink query={`${s.landmark || s.name}, ${areaName}`} />
+                      </div>
                     </article>
                   );
                 })}
@@ -1039,6 +1092,36 @@ export default function StreetMonitor() {
                     maxLength={500}
                   />
                 </div>
+                <div>
+                  <label htmlFor="street-photo" className="field-label">
+                    {t("Photo (optional, recommended)")}
+                  </label>
+                  <input
+                    id="street-photo"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    className="field"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0] ?? null;
+                      setError("");
+                      if (file)
+                        try {
+                          checkPhotoFile(file);
+                        } catch (err) {
+                          e.target.value = "";
+                          setPhoto(null);
+                          setError(err instanceof Error ? err.message : "Invalid photo");
+                          return;
+                        }
+                      setPhoto(file);
+                    }}
+                  />
+                  <p className="mt-1 text-xs text-slate-600">
+                    {t(
+                      "Resized in your browser with location data removed. Gemini checks whether it shows the reported condition; a photo that does earns 5 bonus points. Moderators see it until they review the report, then it is deleted. Avoid faces and number plates.",
+                    )}
+                  </p>
+                </div>
                 <button
                   className="btn-primary"
                   disabled={busy || !dashboard?.streets.length}
@@ -1049,23 +1132,36 @@ export default function StreetMonitor() {
               </form>
             </section>
             <section className="panel p-5">
-              <h2 className="text-lg font-extrabold">{t("My submissions")}</h2>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-lg font-extrabold">{t("My submissions")}</h2>
+                <Link href="/rewards" className="text-sm font-semibold text-blue-700 underline">
+                  {t("View rewards")}
+                </Link>
+              </div>
               {mine.length ? (
                 <ul className="mt-2 divide-y divide-slate-100">
                   {mine.map((r) => (
-                    <li
-                      key={r.id}
-                      className="flex flex-wrap items-center justify-between gap-2 py-2 text-sm"
-                    >
-                      <span>
-                        <span translate="no">{r.streetName}</span> ·{" "}
-                        {r.reportedWaterDepthCm} cm
-                      </span>
-                      <span className="status-pill status-unknown">
-                        {t(
-                          r.status.charAt(0).toUpperCase() + r.status.slice(1),
-                        )}
-                      </span>
+                    <li key={r.id} className="py-2 text-sm">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span>
+                          <span translate="no">{r.streetName}</span> ·{" "}
+                          {r.reportedWaterDepthCm} cm
+                        </span>
+                        <span className="flex flex-wrap items-center gap-2">
+                          <VerificationBadge v={r.verification} />
+                          <span className="status-pill status-unknown">
+                            {t(
+                              r.status.charAt(0).toUpperCase() + r.status.slice(1),
+                            )}
+                          </span>
+                          {!!r.pointsAwarded && (
+                            <span className="status-pill status-low">
+                              {t("+{n} points", { n: r.pointsAwarded })}
+                            </span>
+                          )}
+                        </span>
+                      </div>
+                      <VerificationDetails v={r.verification} />
                     </li>
                   ))}
                 </ul>
@@ -1075,11 +1171,17 @@ export default function StreetMonitor() {
                 </p>
               )}
             </section>
+            <AlertSubscription isAdmin={user.role === "admin"} />
             {user.role === "admin" && (
               <section className="panel p-5">
                 <h2 className="text-lg font-extrabold">
                   {t("Review pending reports")}
                 </h2>
+                <p className="mt-1 text-xs text-slate-600">
+                  {t(
+                    "Sorted by automated check, suspicious first. The check is advice; you make the decision. Confirming awards the contributor points.",
+                  )}
+                </p>
                 {!pending.length && (
                   <p className="mt-3 text-sm text-slate-600">
                     {t("No reports awaiting review.")}
@@ -1090,14 +1192,38 @@ export default function StreetMonitor() {
                     key={r.id}
                     className="mt-4 space-y-2 border-t border-slate-200 pt-4"
                   >
-                    <h3 className="font-bold">
-                      <span translate="no">{r.streetName}</span> ·{" "}
-                      {r.reportedWaterDepthCm} cm
-                    </h3>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <h3 className="font-bold">
+                        <span translate="no">{r.streetName}</span> ·{" "}
+                        {r.reportedWaterDepthCm} cm
+                      </h3>
+                      <VerificationBadge v={r.verification} />
+                    </div>
                     <p className="text-sm" translate="no">
                       {r.description}
                     </p>
-                    <div className="flex gap-3">
+                    <p className="text-xs text-slate-600">
+                      {relativeTime(r.createdAt, now || Date.now(), locale)} ·{" "}
+                      {r.hasPhoto ? t("photo attached") : t("no photo")}
+                    </p>
+                    {r.hasPhoto &&
+                      (photos[r.id] ? (
+                        <img
+                          src={photos[r.id]}
+                          alt={t("Photo submitted for {street}", { street: r.streetName })}
+                          className="max-h-72 rounded-lg border border-slate-200 object-contain"
+                        />
+                      ) : (
+                        <button
+                          className="min-h-11 text-sm font-semibold text-blue-700 underline"
+                          disabled={busy}
+                          onClick={() => void action(() => loadPhoto(r.id))}
+                        >
+                          {t("View photo")}
+                        </button>
+                      ))}
+                    <VerificationDetails v={r.verification} open />
+                    <div className="flex flex-wrap gap-3">
                       <button
                         className="btn-primary"
                         disabled={busy}
@@ -1115,6 +1241,13 @@ export default function StreetMonitor() {
                         }
                       >
                         {t("Reject")}
+                      </button>
+                      <button
+                        className="btn-secondary"
+                        disabled={busy || r.verification?.state === "running"}
+                        onClick={() => void action(() => reverify(r.id))}
+                      >
+                        {t("Re-run check")}
                       </button>
                     </div>
                   </article>
